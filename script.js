@@ -972,5 +972,4 @@ toast(t("added"));
     pageCart();
   }
 
-})();
-мана
+})()
