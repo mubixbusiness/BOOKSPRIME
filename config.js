@@ -5,18 +5,28 @@
    ============================================================ */
 window.BOOKSPRIME_CONFIG = {
   SUPABASE_URL: "https://brdwbnufckcclxugmukj.supabase.co",
-  SUPABASE_PUBLISHABLE_KEY: "PASTE_PUBLISHABLE_KEY_HERE",
+  SUPABASE_PUBLISHABLE_KEY: "sb_publishable_gdwQmL5Q-dW1ZvUXw_S30A_Nk3OPAtF",
   BUCKET: "book-images",
 
   // Рақами WhatsApp барои фармоиш (бе + ва фосила)
-  WHATSAPP: "992901234567",
-  WHATSAPP_VIEW: "+992 90 123 45 67",
-  INSTAGRAM: "https://instagram.com/BOOKSPRIME.tj",
-  INSTAGRAM_VIEW: "@BOOKSPRIME.tj",
-  TELEGRAM: "https://t.me/BOOKSPRIME",
-  TELEGRAM_VIEW: "t.me/BOOKSPRIME",
-  YOUTUBE: "https://youtube.com",
-  TIKTOK: "https://tiktok.com"
+// WhatsApp
+WHATSAPP: "992119910064",
+WHATSAPP_VIEW: "+992 119 910 064",
+
+// Instagram
+INSTAGRAM: "https://instagram.com/kitobprime",
+INSTAGRAM_VIEW: "@kitobprime",
+
+// Telegram
+TELEGRAM: "https://t.me/kitobprime",
+TELEGRAM_VIEW: "@kitobprime",
+
+// Website
+WEBSITE: "https://kitobprime.ru",
+WEBSITE_VIEW: "kitobprime.ru",
+
+// TikTok
+TIKTOK: "https://www.tiktok.com/@kitobprime",
 };
 
 (function () {
