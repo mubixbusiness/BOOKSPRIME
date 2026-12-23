@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Каталог — BOOKSPRIME</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="catalog">
+  <div id="site-header"></div>
+  <main class="wrap">
+    <h1 class="page-title" data-i18n="catalog"></h1>
+    <div class="toolbar">
+      <select id="sortSel">
+        <option value="new" data-i18n="sort_new"></option>
+        <option value="cheap" data-i18n="sort_cheap"></option>
+        <option value="exp" data-i18n="sort_exp"></option>
+      </select>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="catGrid"></div>
+  </main>
+  <div id="site-footer"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
