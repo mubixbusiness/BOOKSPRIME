@@ -1,0 +1,56 @@
+
+/* =========================================
+   BOOKSPRIME — ТАХФИФҲО
+========================================= */
+
+.discounts-hero {
+  position: relative;
+  padding: 65px 30px;
+  margin: 35px 0 45px;
+  overflow: hidden;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(196,157,93,.20), transparent 35%),
+    linear-gradient(120deg, #17151d, #25212b);
+  border: 1px solid rgba(255,255,255,.09);
+  text-align: center;
+}
+
+.discounts-hero span {
+  color: #c9a66b;
+  font-size: 11px;
+  letter-spacing: 4px;
+  font-weight: 700;
+}
+
+.discounts-hero h1 {
+  color: #fff;
+  font-size: clamp(36px, 6vw, 58px);
+  margin: 15px 0;
+  font-weight: 800;
+}
+
+.discounts-hero p {
+  color: rgba(255,255,255,.65);
+  font-size: 15px;
+  margin: 0;
+}
+
+#bundlesBox {
+  width: 100%;
+  min-height: 300px;
+  margin-bottom: 60px;
+}
+
+/* Адаптивӣ */
+
+@media (max-width: 600px) {
+  .discounts-hero {
+    padding: 45px 18px;
+    margin: 22px 0 30px;
+  }
+
+  .discounts-hero p {
+    font-size: 13px;
+  }
+}

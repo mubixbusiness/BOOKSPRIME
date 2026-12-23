@@ -1,0 +1,610 @@
+
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BOOKSPRIME — Фикру мулоҳизаҳо</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .feedback-page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 55px 22px 75px;
+    }
+
+    .feedback-hero {
+      position: relative;
+      overflow: hidden;
+      padding: 55px 25px;
+      border-radius: 25px;
+      background: #151515;
+      color: white;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .feedback-hero::before {
+      content: "";
+      position: absolute;
+      width: 250px;
+      height: 250px;
+      border-radius: 50%;
+      background: #F58200;
+      filter: blur(100px);
+      opacity: .25;
+      top: -130px;
+      right: -50px;
+    }
+
+    .feedback-hero > * {
+      position: relative;
+    }
+
+    .feedback-tag {
+      display: inline-block;
+      padding: 8px 15px;
+      border: 1px solid #ffffff30;
+      border-radius: 30px;
+      color: #ffad50;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 15px;
+    }
+
+    .feedback-hero h1 {
+      font-size: clamp(30px, 5vw, 48px);
+      margin: 0 0 13px;
+      font-weight: 900;
+    }
+
+    .feedback-hero h1 span {
+      color: #F58200;
+    }
+
+    .feedback-hero p {
+      color: #ccc;
+      max-width: 550px;
+      margin: auto;
+      line-height: 1.8;
+    }
+
+    .feedback-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 35px;
+    }
+
+    .feedback-summary-card {
+      padding: 22px;
+      background: white;
+      border: 1px solid #eee;
+      border-radius: 17px;
+      text-align: center;
+      box-shadow: 0 5px 20px #00000007;
+    }
+
+    .feedback-summary-card strong {
+      display: block;
+      font-size: 28px;
+      color: #F58200;
+      margin-bottom: 5px;
+    }
+
+    .feedback-summary-card span {
+      color: #777;
+      font-size: 13px;
+    }
+
+    .feedback-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 25px;
+      align-items: start;
+    }
+
+    .feedback-section-title {
+      margin: 0 0 18px;
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .feedback-list {
+      display: grid;
+      gap: 15px;
+    }
+
+    .feedback-card {
+      background: white;
+      border: 1px solid #eee;
+      border-radius: 18px;
+      padding: 23px;
+      box-shadow: 0 5px 20px #00000007;
+      transition: .25s;
+      animation: feedbackAppear .5s ease both;
+    }
+
+    .feedback-card:hover {
+      transform: translateY(-4px);
+      border-color: #ffd3a5;
+      box-shadow: 0 12px 28px #0000000d;
+    }
+
+    .feedback-card-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .feedback-avatar {
+      width: 45px;
+      height: 45px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: #fff1e2;
+      color: #F58200;
+      font-size: 19px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .feedback-card h3 {
+      margin: 0;
+      color: #171717;
+      font-size: 16px;
+    }
+
+    .feedback-card .feedback-user-label {
+      display: block;
+      font-size: 12px;
+      color: #999;
+      margin-top: 4px;
+    }
+
+    .feedback-stars {
+      color: #F58200;
+      letter-spacing: 3px;
+      margin-bottom: 10px;
+    }
+
+    .feedback-card p {
+      color: #555;
+      line-height: 1.85;
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .feedback-side {
+      background: white;
+      border: 1px solid #eee;
+      border-radius: 20px;
+      padding: 24px;
+      position: sticky;
+      top: 20px;
+      box-shadow: 0 7px 25px #00000008;
+    }
+
+    .feedback-side-icon {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      background: #fff1e2;
+      border-radius: 14px;
+      font-size: 23px;
+      margin-bottom: 15px;
+    }
+
+    .feedback-side h2 {
+      font-size: 23px;
+      margin: 0 0 9px;
+    }
+
+    .feedback-side > p {
+      color: #777;
+      font-size: 14px;
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+
+    .feedback-write-btn {
+      width: 100%;
+      background: #F58200;
+      color: white;
+      border: 0;
+      border-radius: 12px;
+      padding: 15px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .feedback-write-btn:hover {
+      background: #151515;
+      transform: translateY(-2px);
+    }
+
+    .feedback-form {
+      display: none;
+      margin-top: 20px;
+      animation: feedbackAppear .3s ease;
+    }
+
+    .feedback-form.active {
+      display: block;
+    }
+
+    .feedback-form label {
+      display: block;
+      font-weight: 800;
+      font-size: 13px;
+      margin: 15px 0 7px;
+    }
+
+    .feedback-form input,
+    .feedback-form textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 13px;
+      border: 1px solid #e5e5e5;
+      border-radius: 11px;
+      font: inherit;
+      font-size: 14px;
+      background: #fafafa;
+      color: #222;
+      outline: none;
+      transition: .2s;
+    }
+
+    .feedback-form input:focus,
+    .feedback-form textarea:focus {
+      border-color: #F58200;
+      background: white;
+      box-shadow: 0 0 0 3px #F5820018;
+    }
+
+    .feedback-form textarea {
+      min-height: 130px;
+      resize: vertical;
+    }
+
+    .feedback-submit {
+      width: 100%;
+      margin-top: 16px;
+      background: #151515;
+      color: white;
+      border: 0;
+      border-radius: 11px;
+      padding: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .feedback-submit:hover {
+      background: #F58200;
+    }
+
+    .feedback-submit:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .feedback-status {
+      font-size: 13px;
+      line-height: 1.7;
+      margin-top: 12px;
+    }
+
+    .feedback-empty {
+      padding: 40px 20px;
+      text-align: center;
+      color: #777;
+      background: white;
+      border: 1px dashed #ddd;
+      border-radius: 18px;
+      line-height: 1.8;
+    }
+
+    .feedback-bottom-note {
+      margin-top: 25px;
+      padding: 17px;
+      background: #fff8f0;
+      border: 1px solid #ffe3c5;
+      border-radius: 14px;
+      color: #87501c;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    @keyframes feedbackAppear {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media(max-width:800px) {
+      .feedback-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .feedback-side {
+        position: static;
+      }
+    }
+
+    @media(max-width:500px) {
+      .feedback-page {
+        padding: 30px 14px 50px;
+      }
+
+      .feedback-hero {
+        padding: 40px 18px;
+      }
+
+      .feedback-summary {
+        gap: 8px;
+      }
+
+      .feedback-summary-card {
+        padding: 15px 7px;
+      }
+
+      .feedback-summary-card strong {
+        font-size: 22px;
+      }
+
+      .feedback-summary-card span {
+        font-size: 11px;
+      }
+
+      .feedback-card,
+      .feedback-side {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body data-page="feedback">
+
+  <div id="site-header"></div>
+
+  <main class="feedback-page">
+
+    <section class="feedback-hero">
+      <span class="feedback-tag">BOOKSPRIME COMMUNITY</span>
+      <h1>Фикри шумо — <span>арзишманд аст!</span></h1>
+      <p>
+        Назари худро бо мо мубодила кунед.
+        Ҳар як фикри шумо ба беҳтар шудани BOOKSPRIME кӯмак мекунад.
+      </p>
+    </section>
+
+    <section class="feedback-summary">
+      <div class="feedback-summary-card">
+        <strong id="feedbackTotalCount">—</strong>
+        <span>Фикрҳои тасдиқшуда</span>
+      </div>
+
+      <div class="feedback-summary-card">
+        <strong>♥</strong>
+        <span>Ташаккур барои боварӣ</span>
+      </div>
+
+      <div class="feedback-summary-card">
+        <strong>100%</strong>
+        <span>Арзиши назари шумо</span>
+      </div>
+    </section>
+
+    <div class="feedback-layout">
+
+      <section>
+        <h2 class="feedback-section-title">💬 Назари муштариён</h2>
+
+        <div class="feedback-list" id="feedbackList">
+          <div class="feedback-empty">
+            Фикрҳо бор шуда истодаанд...
+          </div>
+        </div>
+      </section>
+
+      <aside class="feedback-side">
+        <div class="feedback-side-icon">✍️</div>
+
+        <h2>Фикри худро нависед</h2>
+
+        <p>
+          Таҷрибаи худро нақл кунед.
+          Мо ҳар як фикри шуморо қадр мекунем.
+        </p>
+
+        <button
+          class="feedback-write-btn"
+          id="feedbackOpenBtn"
+          type="button">
+          ✍️ Навиштани фикр
+        </button>
+
+        <form class="feedback-form" id="feedbackForm">
+
+          <label for="feedbackName">Номи шумо</label>
+          <input
+            id="feedbackName"
+            type="text"
+            maxlength="100"
+            required
+            placeholder="Номи худро нависед">
+
+          <label for="feedbackText">Фикри шумо</label>
+          <textarea
+            id="feedbackText"
+            required
+            maxlength="5000"
+            placeholder="Фикри худро нависед..."></textarea>
+
+          <button
+            class="feedback-submit"
+            id="feedbackSubmit"
+            type="submit">
+            📨 Фиристодани фикр
+          </button>
+
+          <p class="feedback-status" id="feedbackStatus" role="status"></p>
+
+        </form>
+
+        <div class="feedback-bottom-note">
+          🔒 Фикри шумо баъди тасдиқи маъмур дар сайт намоён мешавад.
+        </div>
+      </aside>
+
+    </div>
+
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+
+  <script>
+  (function () {
+    "use strict";
+
+    const DB = window.BOOKSPRIME_DB;
+
+    const list = document.getElementById("feedbackList");
+    const form = document.getElementById("feedbackForm");
+    const openBtn = document.getElementById("feedbackOpenBtn");
+    const submitBtn = document.getElementById("feedbackSubmit");
+    const status = document.getElementById("feedbackStatus");
+    const totalCount = document.getElementById("feedbackTotalCount");
+
+    const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[c]);
+
+    openBtn.addEventListener("click", () => {
+      form.classList.toggle("active");
+
+      if (form.classList.contains("active")) {
+        document.getElementById("feedbackName").focus();
+      }
+    });
+
+    async function loadFeedback() {
+      try {
+        if (!DB || typeof DB.from !== "function") {
+          throw new Error("BOOKSPRIME_DB дастрас нест.");
+        }
+
+        const { data, error } = await DB
+          .from("feedbacks")
+          .select("*")
+          .eq("status", "approved")
+          .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        totalCount.textContent = data ? data.length : 0;
+
+        if (!data || data.length === 0) {
+          list.innerHTML =
+            '<div class="feedback-empty">📚 Ҳоло фикри тасдиқшуда нест.<br>Шумо аввалин шуда фикри худро нависед!</div>';
+          return;
+        }
+
+        list.innerHTML = data.map(item => `
+          <article class="feedback-card">
+            <div class="feedback-card-head">
+              <div class="feedback-avatar">
+                ${esc((item.name || "?").trim().charAt(0).toUpperCase())}
+              </div>
+              <div>
+                <h3>${esc(item.name)}</h3>
+                <span class="feedback-user-label">Муштарии BOOKSPRIME</span>
+              </div>
+            </div>
+
+            <div class="feedback-stars" aria-label="Рамзи ороишӣ">★★★★★</div>
+            <p>${esc(item.message)}</p>
+          </article>
+        `).join("");
+
+      } catch (error) {
+        console.error("Feedback loading error:", error);
+        list.innerHTML =
+          '<div class="feedback-empty">Фикрҳо бор нашуданд. Пайвасти базаи маълумотро санҷед.</div>';
+      }
+    }
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const name = document.getElementById("feedbackName").value.trim();
+      const message = document.getElementById("feedbackText").value.trim();
+
+      if (!name || !message) return;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Фиристода истодааст...";
+      status.textContent = "";
+
+      try {
+        if (!DB || typeof DB.from !== "function") {
+          throw new Error("Пайвастшавӣ ба базаи маълумот дастрас нест.");
+        }
+
+        const { error } = await DB
+          .from("feedbacks")
+          .insert([{
+            name: name,
+            message: message,
+            status: "pending"
+          }]);
+
+        if (error) throw error;
+
+        form.reset();
+        form.classList.remove("active");
+
+        status.textContent =
+          "Фикри шумо фиристода шуд. Пас аз тасдиқи маъмур дар сайт пайдо мешавад.";
+        status.style.color = "green";
+
+      } catch (error) {
+        console.error("Feedback submission error:", error);
+
+        status.textContent =
+          "Фиристодан муваффақ нашуд. Танзимоти базаи маълумотро санҷед.";
+        status.style.color = "#d93636";
+
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "📨 Фиристодани фикр";
+      }
+    });
+
+    loadFeedback();
+  })();
+  </script>
+
+</body>
+</html>

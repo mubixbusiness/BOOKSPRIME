@@ -1,0 +1,182 @@
+```html
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#151515">
+  <title>Аудиокитобҳо — BOOKSPRIME</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .audio-coming {
+      min-height: 75vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 50px 20px;
+      background:
+        radial-gradient(ellipse at 50% 40%, rgba(245,130,0,.13), transparent 55%),
+        #151515;
+    }
+
+    .audio-coming-card {
+      width: 100%;
+      max-width: 760px;
+      text-align: center;
+      padding: 65px 25px;
+      border: 1px solid rgba(245,130,0,.3);
+      border-radius: 28px;
+      background: linear-gradient(145deg, #202020, #111);
+      box-shadow: 0 20px 70px rgba(0,0,0,.35);
+      animation: audioAppear .8s ease both;
+    }
+
+    .audio-icon {
+      width: 110px;
+      height: 110px;
+      margin: 0 auto 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: rgba(245,130,0,.12);
+      border: 1px solid rgba(245,130,0,.4);
+      color: #F58200;
+      font-size: 52px;
+      animation: audioPulse 2.5s infinite;
+    }
+
+    .audio-coming-card h1 {
+      color: #fff;
+      font-size: clamp(30px, 5vw, 48px);
+      margin: 0 0 18px;
+      font-weight: 800;
+    }
+
+    .audio-coming-card h1 span {
+      color: #F58200;
+    }
+
+    .audio-coming-card p {
+      color: #bdbdbd;
+      font-size: 16px;
+      line-height: 1.8;
+      max-width: 520px;
+      margin: 0 auto 25px;
+    }
+
+    .audio-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 22px;
+      border-radius: 30px;
+      background: rgba(245,130,0,.12);
+      color: #F58200;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .audio-status i {
+      width: 8px;
+      height: 8px;
+      display: inline-block;
+      border-radius: 50%;
+      background: #F58200;
+      box-shadow: 0 0 12px #F58200;
+    }
+
+    .audio-coming-card .audio-small {
+      color: #777;
+      font-size: 12px;
+      margin-top: 35px;
+      letter-spacing: 2px;
+    }
+
+    @keyframes audioPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(245,130,0,.15);
+      }
+      50% {
+        transform: scale(1.06);
+        box-shadow: 0 0 0 18px rgba(245,130,0,0);
+      }
+    }
+
+    @keyframes audioAppear {
+      from {
+        opacity: 0;
+        transform: translateY(25px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media(max-width:600px) {
+      .audio-coming {
+        min-height: 65vh;
+        padding: 30px 15px;
+      }
+
+      .audio-coming-card {
+        padding: 45px 18px;
+      }
+
+      .audio-icon {
+        width: 90px;
+        height: 90px;
+        font-size: 42px;
+      }
+
+      .audio-coming-card p {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+
+<body data-page="audiobooks">
+
+  <!-- HEADER-и умумии BOOKSPRIME -->
+  <div id="site-header"></div>
+
+  <!-- AUDIOBOOKS -->
+  <main class="audio-coming">
+    <section class="audio-coming-card">
+
+      <div class="audio-icon">🎧</div>
+
+      <h1>Аудио<span>китобҳо</span></h1>
+
+      <p>
+        Мо барои шумо бахши махсуси аудиокитобҳоро
+        омода карда истодаем.
+        Ба наздикӣ метавонед китобҳои дӯстдоштаатонро гӯш кунед!
+      </p>
+
+      <div class="audio-status">
+        <i></i>
+        Ҳоло дар ҳоли омодасозӣ
+      </div>
+
+      <div class="audio-small">
+        BOOKSPRIME · БА НАЗДИКӢ
+      </div>
+
+    </section>
+  </main>
+
+  <!-- FOOTER-и умумии BOOKSPRIME -->
+  <div id="site-footer"></div>
+
+  <!-- SCRIPTS -->
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+
+</body>
+</html>
+```

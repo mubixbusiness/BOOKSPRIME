@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тамос бо мо — BOOKSPRIME</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="contact.css">
+</head>
+<body data-page="contact">
+
+  <div id="site-header"></div>
+
+  <main class="contact-page">
+
+    <section class="contact-hero">
+      <span class="contact-label">BOOKSPRIME · WE ARE HERE</span>
+      <h1>Тамос бо <span>мо</span></h1>
+      <p>Саволе доред? Мо ҳамеша омодаем ба шумо кӯмак кунем.</p>
+    </section>
+
+    <section class="contact-cards">
+
+      <a class="contact-card phone-card" id="phoneLink">
+        <div class="contact-icon">☎</div>
+        <span class="contact-small">БЕВОСИТА ЗАНГ ЗАНЕД</span>
+        <h2>Телефон</h2>
+        <p id="phoneNumber">+992 119 910 064</p>
+        <span class="contact-action">Занг задан ↗</span>
+      </a>
+
+      <a class="contact-card whatsapp-card" id="whatsappLink"
+         target="_blank" rel="noopener">
+        <div class="contact-icon">◉</div>
+        <span class="contact-small">МОРО ДАРЁБ КУНЕД</span>
+        <h2>WhatsApp</h2>
+        <p>Ба мо мустақим нависед</p>
+        <span class="contact-action">Кушодани чат ↗</span>
+      </a>
+
+      <a class="contact-card instagram-card" id="instagramLink"
+         target="_blank" rel="noopener">
+        <div class="contact-icon">◎</div>
+        <span class="contact-small">INSTAGRAM DIRECT</span>
+        <h2>Instagram</h2>
+        <p id="instagramName">@kitobprime</p>
+        <span class="contact-action">Навиштан дар Direct ↗</span>
+      </a>
+
+      <a class="contact-card telegram-card" id="telegramLink"
+         target="_blank" rel="noopener">
+        <div class="contact-icon">➤</div>
+        <span class="contact-small">TELEGRAM MESSENGER</span>
+        <h2>Telegram</h2>
+        <p id="telegramName">@kitobprime</p>
+        <span class="contact-action">Кушодани чат ↗</span>
+      </a>
+
+    </section>
+
+    <section class="contact-bottom">
+      <span>BOOKSPRIME</span>
+      <h2>Китоби дӯстдоштаатро пайдо кун.</h2>
+      <p>Мо барои интихоби беҳтарин ҳамеша дар паҳлӯи шумоем.</p>
+    </section>
+
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+
+  <script>
+    (() => {
+      const C = window.BOOKSPRIME_CONFIG;
+      if (!C) return;
+
+      const phone = C.WHATSAPP || "";
+      const phoneView = C.WHATSAPP_VIEW || phone;
+      const instagram = C.INSTAGRAM || "";
+      const instagramView = C.INSTAGRAM_VIEW || "";
+      const telegram = C.TELEGRAM || "";
+      const telegramView = C.TELEGRAM_VIEW || "";
+
+      document.getElementById("phoneLink").href =
+        phone ? "tel:+" + phone : "#";
+
+      document.getElementById("phoneNumber").textContent = phoneView;
+
+      document.getElementById("whatsappLink").href =
+        phone ? "https://wa.me/" + phone : "#";
+
+      document.getElementById("instagramLink").href =
+        instagram ? "https://ig.me/m/" +
+        instagram.replace(/^https?:\/\/(www\.)?instagram\.com\//, "")
+                 .replace(/^@/, "").replace(/\/$/, "") : "#";
+
+      document.getElementById("instagramName").textContent =
+        instagramView;
+
+      document.getElementById("telegramLink").href = telegram;
+      document.getElementById("telegramName").textContent =
+        telegramView;
+    })();
+  </script>
+
+</body>
+</html>

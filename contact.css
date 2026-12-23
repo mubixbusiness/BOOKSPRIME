@@ -1,0 +1,176 @@
+
+/* BOOKSPRIME — CONTACT PAGE */
+
+.contact-page {
+  max-width: 1180px;
+  margin: auto;
+  padding: 45px 22px 80px;
+}
+
+.contact-hero {
+  text-align: center;
+  padding: 75px 20px 65px;
+  border-radius: 25px;
+  background:
+    radial-gradient(circle at 80% 20%, rgba(207,170,105,.19), transparent 35%),
+    linear-gradient(130deg, #17151d, #29232b);
+  border: 1px solid rgba(201,166,107,.2);
+}
+
+.contact-label {
+  color: #c9a66b;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 4px;
+}
+
+.contact-hero h1 {
+  color: white;
+  font-size: clamp(38px, 6vw, 65px);
+  margin: 18px 0;
+  font-weight: 850;
+}
+
+.contact-hero h1 span {
+  color: #c9a66b;
+}
+
+.contact-hero p {
+  color: #c4bdc7;
+  font-size: 15px;
+}
+
+.contact-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 38px;
+}
+
+.contact-card {
+  position: relative;
+  display: block;
+  min-height: 220px;
+  padding: 30px;
+  overflow: hidden;
+  text-decoration: none;
+  color: white;
+  background: linear-gradient(145deg, #211e27, #17151c);
+  border: 1px solid rgba(201,166,107,.17);
+  border-radius: 22px;
+  transition: .3s ease;
+}
+
+.contact-card::after {
+  content: "";
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  right: -65px;
+  top: -65px;
+  background: rgba(201,166,107,.09);
+  border-radius: 50%;
+  filter: blur(4px);
+}
+
+.contact-card:hover {
+  transform: translateY(-7px);
+  border-color: #c9a66b;
+  box-shadow: 0 18px 45px rgba(0,0,0,.2);
+}
+
+.contact-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 22px;
+  border-radius: 15px;
+  color: #e2c58e;
+  background: rgba(201,166,107,.13);
+  font-size: 27px;
+}
+
+.contact-small {
+  display: block;
+  color: #c9a66b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.contact-card h2 {
+  font-size: 27px;
+  margin: 9px 0;
+}
+
+.contact-card p {
+  color: #aaa4ae;
+  font-size: 14px;
+}
+
+.contact-action {
+  display: inline-block;
+  margin-top: 15px;
+  color: #e2c58e;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.whatsapp-card .contact-icon {
+  color: #42d58a;
+}
+
+.instagram-card .contact-icon {
+  color: #e58db9;
+}
+
+.telegram-card .contact-icon {
+  color: #65bafa;
+}
+
+.contact-bottom {
+  text-align: center;
+  margin-top: 65px;
+  padding: 48px 20px;
+  border-top: 1px solid rgba(201,166,107,.2);
+}
+
+.contact-bottom span {
+  color: #c9a66b;
+  font-size: 11px;
+  letter-spacing: 4px;
+  font-weight: 800;
+}
+
+.contact-bottom h2 {
+  color: inherit;
+  font-size: clamp(23px, 4vw, 35px);
+  margin: 15px 0;
+}
+
+.contact-bottom p {
+  opacity: .65;
+  font-size: 14px;
+}
+
+@media(max-width: 650px) {
+  .contact-page {
+    padding: 25px 14px 50px;
+  }
+
+  .contact-hero {
+    padding: 55px 17px;
+  }
+
+  .contact-cards {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .contact-card {
+    min-height: 195px;
+    padding: 25px;
+  }
+}

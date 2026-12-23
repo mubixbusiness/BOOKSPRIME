@@ -1,0 +1,164 @@
+```html
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Аудиокитобҳо — BOOKSPRIME</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .audio-page {
+      min-height: 75vh;
+      padding: 55px 20px 80px;
+    }
+
+    .audio-hero {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    .audio-hero span {
+      color: #c59b55;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 4px;
+    }
+
+    .audio-hero h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      margin: 15px 0;
+      color: var(--text, #fff);
+    }
+
+    .audio-hero p {
+      color: var(--muted, #999);
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .audio-card {
+      max-width: 850px;
+      margin: 45px auto 0;
+      padding: 65px 25px;
+      text-align: center;
+      border: 1px solid rgba(197, 155, 85, .3);
+      border-radius: 24px;
+      background:
+        radial-gradient(circle at top, rgba(197,155,85,.13), transparent 55%),
+        rgba(255,255,255,.025);
+      box-shadow: 0 20px 70px rgba(0,0,0,.16);
+    }
+
+    .audio-icon {
+      width: 105px;
+      height: 105px;
+      margin: 0 auto 25px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #d5ad69;
+      background: rgba(197,155,85,.12);
+      border: 1px solid rgba(197,155,85,.35);
+      font-size: 45px;
+    }
+
+    .audio-card h2 {
+      color: var(--text, #fff);
+      font-size: 28px;
+      margin: 0 0 15px;
+    }
+
+    .audio-card p {
+      max-width: 540px;
+      margin: 0 auto;
+      color: var(--muted, #999);
+      line-height: 1.9;
+      font-size: 15px;
+    }
+
+    .audio-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 28px;
+      padding: 11px 20px;
+      border-radius: 30px;
+      color: #d5ad69;
+      background: rgba(197,155,85,.1);
+      border: 1px solid rgba(197,155,85,.25);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .audio-status i {
+      width: 7px;
+      height: 7px;
+      display: inline-block;
+      border-radius: 50%;
+      background: #d5ad69;
+    }
+
+    @media (max-width: 600px) {
+      .audio-page {
+        padding: 35px 15px 55px;
+      }
+
+      .audio-card {
+        padding: 45px 20px;
+      }
+
+      .audio-card h2 {
+        font-size: 23px;
+      }
+    }
+  </style>
+</head>
+
+<body data-page="sets">
+
+  <div id="site-header"></div>
+
+  <main class="wrap audio-page">
+
+    <section class="audio-hero">
+      <span>BOOKSPRIME AUDIO</span>
+      <h1>Аудиокитобҳо</h1>
+      <p>
+        Китобҳои дӯстдоштаатро гӯш кун.
+        Дониш ҳамеша ҳамроҳи ту бошад.
+      </p>
+    </section>
+
+    <section class="audio-card">
+
+      <div class="audio-icon">🎧</div>
+
+      <h2>Аудиокитобҳо ба зудӣ...</h2>
+
+      <p>
+        Мо бахши аудиокитобҳои BOOKSPRIME-ро омода карда истодаем.
+        Дар оянда ту метавонӣ аудиокитобҳои дӯстдоштаатро интихоб,
+        харидорӣ ва мустақиман тавассути Telegram қабул кунӣ.
+      </p>
+
+      <div class="audio-status">
+        <i></i>
+        Дар ҳоли таҳия
+      </div>
+
+    </section>
+
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+
+</body>
+</html>
+```
