@@ -1,0 +1,682 @@
+
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+  <title>BOOKSPRIME — Admin</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    :root {
+      --bg: #111827;
+      --panel: #1c2637;
+      --panel2: #222f43;
+      --orange: #F58200;
+      --text: #f4f6fb;
+      --muted: #a5b0c2;
+      --line: #354257;
+      --green: #25b987;
+      --red: #e05252;
+    }
+
+    * { box-sizing: border-box; }
+
+    body[data-page="admin"] {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 10% 0%, #27354d 0, transparent 40%),
+        radial-gradient(ellipse at 100% 100%, #38291d 0, transparent 35%),
+        var(--bg);
+      font-family: Arial, sans-serif;
+    }
+
+    .admin-page {
+      width: min(1600px, 96%);
+      margin: 0 auto;
+      padding: 28px 0 60px;
+    }
+
+    .admin-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 23px 28px;
+      margin-bottom: 20px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: linear-gradient(135deg, #202d42, #182233);
+      box-shadow: 0 15px 40px #0003;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .brand-icon {
+      display: grid;
+      place-items: center;
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ff9b24, #e86b00);
+      font-size: 27px;
+      box-shadow: 0 7px 20px #f5820040;
+    }
+
+    .admin-top h1 {
+      margin: 0;
+      font-size: 25px;
+      letter-spacing: 1px;
+    }
+
+    .admin-muted {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .admin-top p { margin: 5px 0 0; }
+
+    .admin-btn {
+      border: 0;
+      border-radius: 11px;
+      padding: 12px 18px;
+      cursor: pointer;
+      font-weight: 800;
+      background: var(--orange);
+      color: white;
+      transition: .2s;
+    }
+
+    .admin-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.1);
+    }
+
+    .admin-btn.secondary {
+      background: #344258;
+      color: white;
+      border: 1px solid #48566c;
+    }
+
+    .admin-btn.danger { background: var(--red); }
+
+    .admin-nav {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      padding: 12px;
+      margin: 0 0 20px;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: #1a2536;
+      box-shadow: 0 10px 30px #0002;
+    }
+
+    .admin-tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 58px;
+      padding: 14px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: #263449;
+      color: #cbd5e1;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .admin-tab:hover {
+      background: #34445c;
+      color: white;
+    }
+
+    .admin-tab.active {
+      color: white;
+      background: linear-gradient(135deg, #ff941c, #e96c00);
+      box-shadow: 0 7px 20px #f5820040;
+    }
+
+    .admin-panel { display: none; }
+
+    .admin-panel.active {
+      display: block;
+      animation: panelIn .25s ease;
+    }
+
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-heading {
+      margin-bottom: 20px;
+    }
+
+    .panel-heading h2 {
+      margin: 0 0 6px;
+      font-size: 23px;
+    }
+
+    .books-workspace {
+      display: grid;
+      grid-template-columns: minmax(320px, .85fr) minmax(0, 1.5fr);
+      align-items: start;
+      gap: 20px;
+    }
+
+    .admin-card {
+      min-width: 0;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(145deg, #202d40, #192536);
+      box-shadow: 0 12px 32px #0002;
+    }
+
+    .admin-card h3 {
+      margin: 0 0 17px;
+      font-size: 18px;
+    }
+
+    .admin-field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 15px;
+      min-width: 0;
+    }
+
+    .admin-field label {
+      color: #dce4ef;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .admin-field input:not([type="checkbox"]):not([type="file"]),
+    .admin-field textarea,
+    .admin-field select {
+      width: 100%;
+      min-width: 0;
+      padding: 13px 14px;
+      border: 1px solid #43516a;
+      border-radius: 10px;
+      outline: none;
+      background: #131e2e;
+      color: white;
+      font: inherit;
+      transition: .2s;
+    }
+
+    .admin-field input:focus,
+    .admin-field textarea:focus,
+    .admin-field select:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px #f5820020;
+    }
+
+    .admin-field input::placeholder,
+    .admin-field textarea::placeholder {
+      color: #77869c;
+    }
+
+    .admin-field textarea {
+      min-height: 105px;
+      resize: vertical;
+    }
+
+    .admin-field input[type="file"] {
+      width: 100%;
+      padding: 12px;
+      border: 1px dashed #58677e;
+      border-radius: 10px;
+      background: #131e2e;
+      color: var(--muted);
+    }
+
+    .admin-cover {
+      display: block;
+      width: 110px;
+      height: 145px;
+      margin-top: 8px;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #131e2e;
+    }
+
+    .admin-cover[hidden] { display: none; }
+
+    .check-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin: 8px 0 17px;
+    }
+
+    .check-row label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #dce4ef;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .check-row input {
+      accent-color: var(--orange);
+      width: 17px;
+      height: 17px;
+    }
+
+    .admin-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    #cancelBtn[hidden] { display: none; }
+
+    .book-list-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .book-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 35px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 9px;
+      background: #f5820020;
+      color: #ffab4d;
+      font-weight: 900;
+    }
+
+    .admin-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    .admin-table {
+      width: 100%;
+      min-width: 570px;
+      border-collapse: collapse;
+    }
+
+    .admin-table th,
+    .admin-table td {
+      padding: 13px 11px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      color: #e5eaf2;
+      font-size: 13px;
+      vertical-align: middle;
+    }
+
+    .admin-table th {
+      background: #263449;
+      color: #ffb45e;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .admin-table tr:last-child td { border-bottom: 0; }
+    .admin-table tbody tr:hover { background: #ffffff08; }
+
+    .admin-table td img {
+      width: 48px;
+      height: 62px;
+      object-fit: cover;
+      border-radius: 7px;
+      background: #111827;
+    }
+
+    .act {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: var(--orange);
+      color: white;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-ghost {
+      background: #344258;
+      color: #e7edf7;
+    }
+
+    .btn-danger { background: #bd414b; }
+
+    .btn:hover { filter: brightness(1.15); }
+
+    .tag-on, .tag-off {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .tag-on {
+      background: #25b98720;
+      color: #5de0b1;
+    }
+
+    .tag-off {
+      background: #e0525220;
+      color: #ff9292;
+    }
+
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .admin-stat {
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #202d40;
+    }
+
+    .admin-stat strong {
+      display: block;
+      margin-top: 7px;
+      color: #ffab4d;
+      font-size: 27px;
+    }
+
+    .admin-message, .bundle-message {
+      margin: 10px 0;
+      font-size: 13px;
+    }
+
+    .msg.ok { color: #5de0b1; }
+    .msg.err { color: #ff9292; }
+
+    hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 20px 0;
+    }
+
+    @media(max-width: 1000px) {
+      .books-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media(max-width: 650px) {
+      .admin-page {
+        width: 94%;
+        padding-top: 14px;
+      }
+
+      .admin-top {
+        padding: 17px;
+      }
+
+      .admin-top h1 { font-size: 20px; }
+
+      .brand-icon {
+        width: 45px;
+        height: 45px;
+      }
+
+      .admin-nav { gap: 8px; padding: 8px; }
+
+      .admin-tab {
+        min-height: 52px;
+        padding: 10px 5px;
+        font-size: 12px;
+        gap: 5px;
+      }
+
+      .admin-card { padding: 16px; }
+
+      .admin-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .admin-btn { padding: 11px 13px; }
+    }
+  </style>
+</head>
+
+<body data-page="admin" hidden>
+
+  <main class="admin-page">
+
+    <header class="admin-top">
+      <div class="brand-area">
+        <div class="brand-icon">📚</div>
+        <div>
+          <h1>BOOKSPRIME</h1>
+          <p class="admin-muted">Панели идоракунии мағозаи китоб</p>
+        </div>
+      </div>
+
+      <button class="admin-btn secondary" id="logoutBtn" type="button">
+        Баромадан ↗
+      </button>
+    </header>
+
+    <div id="msg" class="admin-message" role="status"></div>
+
+    <nav class="admin-nav">
+      <button class="admin-tab active" type="button" data-tab="booksPanel">
+        📚 Китобҳо
+      </button>
+
+      <button class="admin-tab" type="button" data-tab="feedbackPanel">
+        💬 Фикру мулоҳизаҳо
+      </button>
+    </nav>
+
+    <!-- BOOKS -->
+
+    <section class="admin-panel active" id="booksPanel">
+
+      <div class="panel-heading">
+        <h2>📚 Идоракунии китобҳо</h2>
+        <p class="admin-muted">
+          Китоб илова кун, таҳрир намо ё аз мағоза хориҷ кун.
+        </p>
+      </div>
+
+      <div class="books-workspace">
+
+        <!-- LEFT: ADD BOOK -->
+
+        <section class="admin-card">
+          <h3 id="formTitle">➕ Иловаи китоби нав</h3>
+
+          <form id="bookForm">
+            <input type="hidden" id="bookId">
+
+            <div class="admin-field">
+              <label for="title">Номи китоб</label>
+              <input id="title" type="text" required placeholder="Номи китоб">
+            </div>
+
+            <div class="admin-field">
+              <label for="author">Муаллиф</label>
+              <input id="author" type="text" placeholder="Номи муаллиф">
+            </div>
+
+            <div class="admin-field">
+              <label for="price">Нарх (сомонӣ)</label>
+              <input id="price" type="number" min="0" step="0.01" required placeholder="Масалан: 120">
+            </div>
+
+            <div class="admin-field">
+              <label for="old_price">Нархи пешина</label>
+              <input id="old_price" type="number" min="0" step="0.01" placeholder="Ихтиёрӣ">
+            </div>
+
+            <div class="admin-field">
+              <label for="category">Категория</label>
+              <input id="category" type="text" placeholder="Масалан: Роман">
+            </div>
+
+            <div class="admin-field">
+              <label for="image">Расми муқова</label>
+              <input id="image" type="file" accept="image/jpeg,image/png,image/webp">
+              <img id="preview" class="admin-cover" alt="Пешнамоиши муқова" hidden>
+            </div>
+
+            <div class="admin-field">
+              <label for="description">Тавсифи китоб</label>
+              <textarea id="description" required placeholder="Дар бораи китоб маълумот навис..."></textarea>
+            </div>
+
+            <div class="check-row">
+              <label>
+                <input id="is_popular" type="checkbox">
+                Китоби машҳур
+              </label>
+
+              <label>
+                <input id="is_active" type="checkbox" checked>
+                Дар мағоза фаъол бошад
+              </label>
+            </div>
+
+            <div class="admin-actions">
+              <button class="admin-btn" id="saveBtn" type="submit">
+                💾 Сабт кардан
+              </button>
+
+              <button class="admin-btn secondary" id="cancelBtn" type="button" hidden>
+                Бекор кардан
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- RIGHT: BOOK LIST -->
+
+        <section class="admin-card">
+          <div class="book-list-head">
+            <h3>📖 Китобҳои мағоза</h3>
+            <span class="book-count" id="count">0</span>
+          </div>
+
+          <p id="listLoader" class="admin-muted">
+            Рӯйхат бор шуда истодааст...
+          </p>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Расм</th>
+                  <th>Номи китоб</th>
+                  <th>Нарх</th>
+                  <th>Ҳолат</th>
+                  <th>Амалҳо</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </section>
+
+    <!-- FEEDBACK -->
+
+    <section class="admin-panel" id="feedbackPanel">
+
+      <div class="panel-heading">
+        <h2>💬 Фикру мулоҳизаҳои муштариён</h2>
+        <p class="admin-muted">
+          Фикрҳоро бин, тасдиқ кун, рад намо ё нест кун.
+        </p>
+      </div>
+
+      <section class="admin-card">
+        <div id="feedbackMsg" class="bundle-message" role="status"></div>
+
+        <div class="admin-stats">
+          <div class="admin-stat">
+            <span class="admin-muted">Ҳамагӣ</span>
+            <strong id="feedbackTotal">0</strong>
+          </div>
+
+          <div class="admin-stat">
+            <span class="admin-muted">Интизорӣ</span>
+            <strong id="feedbackPending">0</strong>
+          </div>
+
+          <div class="admin-stat">
+            <span class="admin-muted">Нашршуда</span>
+            <strong id="feedbackApproved">0</strong>
+          </div>
+
+          <div class="admin-stat">
+            <span class="admin-muted">Радшуда</span>
+            <strong id="feedbackRejected">0</strong>
+          </div>
+        </div>
+
+        <p id="feedbackLoader" class="admin-muted">
+          Фикру мулоҳизаҳо бор шуда истодаанд...
+        </p>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Ном</th>
+                <th>Фикру мулоҳиза</th>
+                <th>Сана</th>
+                <th>Ҳолат</th>
+                <th>Амалҳо</th>
+              </tr>
+            </thead>
+            <tbody id="feedbackRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+
+</body>
+</html>

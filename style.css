@@ -1,0 +1,2013 @@
+/* BOOKSPRIME — рангҳо аз сурат */
+:root{
+  --orange:#F58200;
+  --orange-d:#e07400;
+  --black:#151515;
+  --line-dark:#2a2a2a;
+  --bg:#fff;
+  --gray:#F7F7F7;
+  --text:#222;
+  --border:#EAEAEA;
+  --shadow:0 4px 18px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);background:var(--bg);line-height:1.5}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+button{font-family:inherit;cursor:pointer;border:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+svg{width:1em;height:1em;flex:none}
+
+/* ---------- Header ---------- */
+.top{background:var(--black);color:#fff}
+.top-in{display:flex;align-items:center;gap:24px;padding:14px 24px;max-width:1240px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px}
+.logo svg{width:56px;height:56px;color:var(--orange)}
+.logo b{display:block;font-size:34px;line-height:1;font-weight:800;color:var(--orange)}
+.logo small{display:block;font-size:12px;color:#fff;margin-top:4px}
+.search{flex:1;max-width:400px;margin:0 auto;position:relative}
+.search svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);font-size:22px;color:var(--black)}
+.search input{width:100%;padding:15px 20px 15px 52px;border-radius:40px;border:0;background:#F7F7F7;font-size:15px;color:var(--text);outline:none}
+.search input:focus{box-shadow:0 0 0 3px rgba(245,130,0,.5)}
+.top-right{display:flex;align-items:center;gap:22px;margin-left:auto}
+.langs{display:flex;gap:8px}
+.langs button{background:var(--line-dark);color:#fff;font-weight:700;font-size:14px;padding:9px 13px;border-radius:9px}
+.langs button.on{background:var(--orange)}
+.cart-link{position:relative;font-size:34px;display:flex;color:#fff}
+.cart-link .cnt{position:absolute;top:-8px;right:-10px;min-width:20px;height:20px;border-radius:10px;background:#e53935;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.mainnav{background:var(--black);border-top:1px solid var(--line-dark)}
+.mainnav .in{max-width:1240px;margin:0 auto;padding:8px 24px;display:flex;justify-content:space-between;gap:6px;overflow-x:auto;scrollbar-width:none}
+.mainnav .in::-webkit-scrollbar{display:none}
+.mainnav a{display:flex;align-items:center;gap:9px;color:#fff;font-weight:600;font-size:15px;padding:12px 16px;border-radius:10px;white-space:nowrap;transition:.2s}
+.mainnav a svg{font-size:20px;color:var(--orange)}
+.mainnav a:hover{background:var(--line-dark)}
+.mainnav a.on{background:var(--orange)}
+.mainnav a.on svg{color:#fff}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--orange);color:#fff;font-weight:700;font-size:17px;padding:16px 30px;border-radius:14px;transition:.2s;box-shadow:0 6px 18px rgba(245,130,0,.35)}
+.btn:hover{background:var(--orange-d);transform:translateY(-2px)}
+.btn svg{font-size:22px}
+.btn-sm{font-size:14px;padding:10px 20px;border-radius:9px;box-shadow:none;width:auto}
+.btn-ghost{background:var(--gray);color:var(--text);box-shadow:none;border:1px solid var(--border)}
+.btn-ghost:hover{background:#eee}
+.btn-danger{background:#e53935;box-shadow:none}
+.btn-danger:hover{background:#c62828}
+
+/* ---------- Hero ---------- */
+.hero{background:linear-gradient(90deg,rgba(21,21,21,.96) 0%,rgba(21,21,21,.7) 55%,rgba(21,21,21,.35) 100%),url("images/hero.jpg") center/cover,var(--black);color:#fff;overflow:hidden}
+.hero .wrap{display:flex;align-items:center;justify-content:space-between;gap:30px;min-height:360px;padding-top:40px;padding-bottom:40px}
+.hero h1{font-size:clamp(32px,4.4vw,52px);line-height:1.15;font-weight:800;max-width:620px}
+.hero h1 span{color:var(--orange)}
+.hero p{font-size:22px;margin:18px 0 30px;max-width:460px}
+.hero-cover{width:230px;flex:none;transform:rotate(4deg);filter:drop-shadow(0 24px 30px rgba(0,0,0,.6))}
+.hero-cover img{border-radius:4px 10px 10px 4px;width:100%;aspect-ratio:3/4;object-fit:cover}
+
+/* ---------- Features ---------- */
+.features{margin:-1px auto 0;max-width:1210px;background:var(--gray);border-radius:0 0 24px 24px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:22px 30px;box-shadow:var(--shadow)}
+.feat{display:flex;align-items:center;gap:14px;font-weight:700;font-size:15px}
+.feat svg{font-size:48px;color:var(--orange)}
+
+/* ---------- Sections ---------- */
+.sec{padding:34px 0 10px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px}
+.sec-head h2{font-size:30px;font-weight:800;padding-left:14px;border-left:5px solid var(--orange);line-height:1.1}
+.sec-head a{color:var(--orange);font-weight:700;display:flex;align-items:center;gap:6px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.book-card{background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px;transition:.25s;border:1px solid transparent}
+.book-card:hover{transform:translateY(-4px);border-color:var(--border)}
+.book-card .cover{position:relative;display:block;background:var(--gray);border-radius:8px;overflow:hidden;aspect-ratio:3/4}
+.book-card .cover img{width:100%;height:100%;object-fit:cover}
+.badge{position:absolute;top:8px;right:8px;background:var(--orange);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:7px;z-index:2}
+.badge.sale{left:8px;right:auto;background:#e53935}
+.b-title{font-weight:600;font-size:14px;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.8em}
+.b-author{font-size:12px;color:#777}
+.b-price{font-weight:800;font-size:16px}
+.b-price s{font-weight:500;font-size:13px;color:#999;margin-left:4px}
+.book-card .btn-sm{margin-top:4px}
+
+/* ---------- Promo ---------- */
+.promo{margin:30px auto 0;max-width:1210px;background:linear-gradient(90deg,var(--black),#2b1a08);border-radius:22px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px 34px}
+.promo .tag{width:78px;height:78px;border-radius:16px;background:var(--orange);display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;transform:rotate(-12deg);flex:none}
+.promo .txt{flex:1;margin-left:14px}
+.promo h3{color:var(--orange);font-size:32px;font-weight:800}
+.promo p{font-size:18px}
+
+/* ---------- Footer ---------- */
+.footer{background:var(--black);color:#fff;margin-top:30px}
+.footer .cols{display:grid;grid-template-columns:1.3fr 1fr 1.2fr 1.2fr;gap:30px;padding:36px 24px 20px;max-width:1240px;margin:0 auto}
+.footer h4{font-size:15px;margin-bottom:12px}
+.footer li{list-style:none;margin-bottom:8px;font-size:14px;color:#ddd}
+.footer li a:hover{color:var(--orange)}
+.footer .contact li{display:flex;align-items:center;gap:10px}
+.footer .contact svg,.socials svg{font-size:24px}
+.socials{display:flex;gap:12px;flex-wrap:wrap}
+.socials a{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px}
+.s-yt{background:#e53935}.s-ig{background:linear-gradient(45deg,#f9a02c,#e1306c,#833ab4)}.s-tg{background:#2aabee}.s-tt{background:#000;border:1px solid #333}
+.copy{border-top:1px solid var(--line-dark);padding:16px 24px;max-width:1240px;margin:0 auto;font-size:13px;color:#ddd}
+.to-top{position:fixed;right:20px;bottom:20px;width:52px;height:52px;border-radius:50%;background:#2c2c2c;color:#fff;font-size:26px;display:none;align-items:center;justify-content:center;z-index:50;box-shadow:var(--shadow)}
+.to-top.show{display:flex}
+
+/* ---------- Pages ---------- */
+.page-title{font-size:32px;font-weight:800;padding-left:14px;border-left:5px solid var(--orange);margin:30px 0 18px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:20px}
+.toolbar input,.toolbar select{padding:12px 16px;border:1px solid var(--border);border-radius:10px;font-size:15px;background:#fff;color:var(--text);outline:none}
+.toolbar input{flex:1;min-width:200px}
+.toolbar input:focus,.toolbar select:focus{border-color:var(--orange)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.chip{background:var(--gray);border:1px solid var(--border);padding:8px 16px;border-radius:20px;font-weight:600;font-size:14px;color:var(--text)}
+.chip.on,.chip:hover{background:var(--orange);color:#fff;border-color:var(--orange)}
+.notice{background:var(--gray);border:1px solid var(--border);border-radius:14px;padding:30px;text-align:center;grid-column:1/-1}
+.notice.error{background:#fdecea;border-color:#f5c2be;color:#a12622}
+.loader{grid-column:1/-1;text-align:center;padding:40px}
+.loader::after{content:"";display:inline-block;width:34px;height:34px;border:4px solid var(--border);border-top-color:var(--orange);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.detail{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:40px;margin:30px 0}
+.detail .pic{background:var(--gray);border-radius:16px;padding:24px;box-shadow:var(--shadow)}
+.detail .pic img{width:100%;border-radius:6px;box-shadow:0 14px 30px rgba(0,0,0,.25)}
+.detail h1{font-size:32px;line-height:1.2;margin-bottom:8px}
+.detail .meta{color:#666;margin-bottom:14px}
+.detail .price{font-size:32px;font-weight:800;color:var(--orange);margin-bottom:18px}
+.detail .price s{font-size:18px;color:#999;font-weight:500}
+.detail .desc{white-space:pre-line;margin-bottom:24px;max-width:70ch}
+.back{display:inline-flex;gap:6px;align-items:center;font-weight:700;color:var(--orange);margin-top:24px}
+
+/* 3D gallery */
+.gallery-bg{background:radial-gradient(circle at 50% 0,#2b2b2b,var(--black));color:#fff;padding:20px 0 50px;min-height:70vh}
+.gallery-bg .page-title{color:#fff}
+.g-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:50px 30px;perspective:1400px;padding:20px 0}
+.g-item{text-align:center}
+.g-book{position:relative;width:170px;margin:0 auto 20px;aspect-ratio:3/4;transform-style:preserve-3d;transform:rotateY(-28deg) rotateX(4deg);transition:transform .6s cubic-bezier(.2,.8,.2,1);display:block}
+.g-book:hover{transform:rotateY(-6deg) rotateX(0) translateZ(30px) scale(1.06)}
+.g-book img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:3px 8px 8px 3px;box-shadow:12px 16px 28px rgba(0,0,0,.6)}
+.g-book::before{content:"";position:absolute;left:0;top:2px;bottom:2px;width:22px;background:linear-gradient(90deg,#111,#444);transform:rotateY(-90deg) translateZ(11px) translateX(-11px);transform-origin:left;border-radius:2px}
+.g-book::after{content:"";position:absolute;right:0;top:3px;bottom:3px;width:20px;background:repeating-linear-gradient(0deg,#f2ede4 0 2px,#d8d2c6 2px 3px);transform:rotateY(90deg) translateZ(0);transform-origin:right;border-radius:0 2px 2px 0}
+.g-item h3{font-size:15px;margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.g-item .p{color:var(--orange);font-weight:800;margin-bottom:10px}
+
+/* Cart */
+.cart-wrap{display:grid;grid-template-columns:1fr 340px;gap:24px;margin:20px 0 40px;align-items:start}
+.cart-item{display:grid;grid-template-columns:70px 1fr auto;gap:14px;align-items:center;background:#fff;border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:12px}
+.cart-item img{width:70px;aspect-ratio:3/4;object-fit:cover;border-radius:6px}
+.cart-item h3{font-size:15px}
+.qty{display:inline-flex;align-items:center;gap:10px;margin-top:8px}
+.qty button{width:30px;height:30px;border-radius:8px;background:var(--gray);border:1px solid var(--border);font-size:18px;font-weight:700}
+.qty button:hover{background:var(--orange);color:#fff}
+.cart-item .sum{text-align:right;font-weight:800}
+.cart-item .rm{display:block;margin-top:8px;background:none;color:#e53935;font-size:13px;font-weight:600}
+.summary{background:var(--gray);border-radius:16px;padding:22px;position:sticky;top:12px}
+.summary .row{display:flex;justify-content:space-between;font-size:20px;font-weight:800;margin-bottom:18px}
+.summary .btn{width:100%}
+.summary .btn+.btn{margin-top:10px}
+.empty{text-align:center;padding:60px 20px;background:var(--gray);border-radius:18px}
+.empty svg{font-size:70px;color:var(--orange);margin-bottom:10px}
+.empty h2{margin-bottom:8px}
+.empty .btn{margin-top:18px}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(20px);background:var(--black);color:#fff;padding:12px 22px;border-radius:12px;opacity:0;pointer-events:none;transition:.3s;z-index:100;font-weight:600}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+/* ---------- Admin ---------- */
+.admin-top{background:var(--black);color:#fff}
+.admin-top .in{max-width:1240px;margin:0 auto;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+.admin-top b{color:var(--orange);font-size:24px}
+.login-box{max-width:420px;margin:60px auto;background:#fff;border:1px solid var(--border);border-radius:18px;padding:30px;box-shadow:var(--shadow)}
+.login-box h1{margin-bottom:18px}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.field input[type=text],.field input[type=email],.field input[type=password],.field input[type=number],.field textarea,.field select{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font:inherit;outline:none}
+.field input:focus,.field textarea:focus{border-color:var(--orange)}
+.field textarea{min-height:150px;resize:vertical}
+.field .hint{font-size:12px;color:#777;margin-top:4px}
+.msg{padding:12px 14px;border-radius:10px;margin-bottom:14px;font-weight:600;font-size:14px;display:none}
+.msg.ok{display:block;background:#e8f5e9;color:#1b5e20}
+.msg.err{display:block;background:#fdecea;color:#a12622}
+.admin-grid{display:grid;grid-template-columns:420px 1fr;gap:24px;margin:24px 0 50px;align-items:start}
+.panel{background:#fff;border:1px solid var(--border);border-radius:16px;padding:22px}
+.panel h2{margin-bottom:16px;font-size:20px}
+.step{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--orange);color:#fff;font-size:13px;align-items:center;justify-content:center;margin-right:8px}
+.preview{width:110px;aspect-ratio:3/4;object-fit:cover;border-radius:8px;margin-top:8px;border:1px solid var(--border)}
+details.more{margin-bottom:14px}
+details.more summary{cursor:pointer;font-weight:700;margin-bottom:10px}
+.checks{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:6px}
+.checks label{font-weight:600;font-size:14px;display:flex;gap:6px;align-items:center}
+.admin-table{width:100%;border-collapse:collapse;font-size:14px}
+.admin-table th,.admin-table td{padding:10px 8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
+.admin-table img{width:44px;aspect-ratio:3/4;object-fit:cover;border-radius:4px}
+.admin-table .act{display:flex;gap:6px}
+.tag-off{background:#eee;color:#666;padding:2px 8px;border-radius:6px;font-size:12px}
+.tbl-scroll{overflow-x:auto}
+
+/* ---------- Responsive ---------- */
+@media(max-width:1000px){
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .features{grid-template-columns:repeat(2,1fr)}
+  .footer .cols{grid-template-columns:1fr 1fr}
+  .admin-grid,.cart-wrap{grid-template-columns:1fr}
+  .summary{position:static}
+}
+@media(max-width:720px){
+  .top-in{flex-wrap:wrap;gap:12px;padding:12px 16px}
+  .logo svg{width:44px;height:44px}.logo b{font-size:26px}
+  .search{order:3;flex-basis:100%;max-width:none}
+  .top-right{gap:14px}
+  .mainnav .in{padding:6px 12px;justify-content:flex-start}
+  .mainnav a{padding:10px 12px;font-size:14px}
+  .hero .wrap{flex-direction:column;align-items:flex-start;min-height:0;padding-top:30px}
+  .hero p{font-size:18px}
+  .hero-cover{width:150px;align-self:center}
+  .grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .features{grid-template-columns:1fr 1fr;padding:16px;border-radius:0 0 16px 16px}
+  .feat{font-size:13px}.feat svg{font-size:34px}
+  .sec-head h2{font-size:22px}
+  .promo{flex-direction:column;text-align:center;padding:22px 18px}
+  .promo .txt{margin:0}.promo h3{font-size:24px}
+  .detail{grid-template-columns:1fr;gap:20px}
+  .footer .cols{grid-template-columns:1fr}
+  .cart-item{grid-template-columns:60px 1fr}
+  .cart-item .sum{grid-column:1/-1;text-align:left}
+  .g-grid{grid-template-columns:repeat(2,1fr);gap:40px 10px}
+  .g-book{width:130px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+
+/* BOOKSPRIME — Transparent cart notification */
+.toast {
+  position: fixed;
+  bottom: 35px;
+  left: 50%;
+  transform: translate(-50%, 20px);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 20px;
+  background: transparent !important;
+  color: var(--ink, #24231f);
+  border: none !important;
+  box-shadow: none !important;
+  opacity: 0;
+  visibility: hidden;
+  z-index: 99999;
+  transition: all .3s ease;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.toast.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+.toast-check {
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e5f8eb;
+  color: #219653;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.toast-text {
+  color: inherit;
+}
+
+/* BOOKSPRIME — Premium catalog categories */
+
+.catalog-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 11px;
+  margin: 24px 0 30px;
+}
+
+.catalog-chips .chip {
+  appearance: none;
+  border: 1px solid rgba(36, 35, 31, 0.14);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink, #24231f);
+  padding: 12px 21px;
+  border-radius: 999px;
+  font-family: var(--sans, Arial, sans-serif);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.025em;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.catalog-chips .chip:hover {
+  border-color: #f58200;
+  color: #c66a00;
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(36, 35, 31, 0.07);
+}
+
+.catalog-chips .chip.on {
+  background: #24231f;
+  border-color: #24231f;
+  color: #fff;
+  box-shadow: 0 7px 20px rgba(36, 35, 31, 0.14);
+}
+
+@media (max-width: 600px) {
+  .catalog-chips {
+    gap: 8px;
+    margin: 18px 0 23px;
+  }
+
+  .catalog-chips .chip {
+    padding: 10px 15px;
+    font-size: 12px;
+  }
+}
+
+
+   BOOKSPRIME — PREMIUM BUNDLE ADMIN
+========================================= */
+
+.bundle-admin {
+  position: relative;
+  overflow: hidden;
+}
+
+.bundle-admin > h2 {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+}
+
+.bundle-admin > h2::after {
+  content: "";
+  display: block;
+  width: 55px;
+  height: 4px;
+  background: var(--orange);
+  border-radius: 20px;
+  margin-top: 12px;
+}
+
+.bundle-admin .hint {
+  color: #777;
+  line-height: 1.7;
+}
+
+.bundle-admin form {
+  margin-top: 25px;
+  max-width: 850px;
+}
+
+.bundle-admin .field {
+  margin-bottom: 22px;
+}
+
+.bundle-admin .field label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 9px;
+}
+
+.bundle-admin input:not([type="checkbox"]),
+.bundle-admin textarea,
+.bundle-admin select {
+  width: 100%;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  padding: 13px 15px;
+  background: #fafafa;
+  color: #222;
+  outline: none;
+  transition: .2s ease;
+  font: inherit;
+}
+
+.bundle-admin input:focus,
+.bundle-admin textarea:focus,
+.bundle-admin select:focus {
+  border-color: var(--orange);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(245,130,0,.10);
+}
+
+.bundle-admin textarea {
+  min-height: 105px;
+  resize: vertical;
+}
+
+.bundle-admin select[multiple] {
+  min-height: 220px;
+  background: #fff;
+}
+
+.bundle-admin select[multiple] option {
+  padding: 10px;
+  border-radius: 6px;
+}
+
+.bundle-admin .checks {
+  padding: 16px;
+  border-radius: 12px;
+  background: #fff8ef;
+  border: 1px solid #ffe5c5;
+}
+
+.bundle-admin .preview {
+  width: 170px;
+  height: 170px;
+  object-fit: cover;
+  border-radius: 14px;
+  margin-top: 14px;
+  border: 1px solid #eee;
+  box-shadow: 0 8px 25px rgba(0,0,0,.08);
+}
+
+.bundle-admin #bundleRows tr {
+  transition: background .2s ease;
+}
+
+.bundle-admin #bundleRows tr:hover {
+  background: #fffaf4;
+}
+
+.bundle-admin #bundleRows td {
+  padding: 15px 12px;
+  vertical-align: middle;
+}
+
+.bundle-admin #bundleRows td:first-child b {
+  font-size: 14px;
+}
+
+.bundle-admin #bundleRows .hint {
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.bundle-admin .divider {
+  border-top: 1px solid #eee;
+}
+
+.bundle-admin #bundleSaveBtn {
+  min-width: 220px;
+}
+
+.bundle-admin #bundleCancelBtn {
+  min-width: 130px;
+}
+
+@media(max-width:600px) {
+  .bundle-admin {
+    padding: 18px;
+  }
+
+  .bundle-admin > h2 {
+    font-size: 21px;
+  }
+
+  .bundle-admin #bundleRows td {
+    padding: 11px 8px;
+    font-size: 12px;
+  }
+
+  .bundle-admin .act {
+    gap: 6px;
+  }
+
+  .bundle-admin .act .btn {
+    font-size: 11px;
+    padding: 7px 9px;
+  }
+
+  .bundle-admin #bundleSaveBtn,
+  .bundle-admin #bundleCancelBtn {
+    width: 100%;
+  }
+}
+
+/* =========================================
+   BOOKSPRIME — PREMIUM BUNDLE ADMIN
+========================================= */
+
+.bundle-admin {
+  position: relative;
+  overflow: hidden;
+}
+
+.bundle-admin > h2 {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+}
+
+.bundle-admin > h2::after {
+  content: "";
+  display: block;
+  width: 55px;
+  height: 4px;
+  background: var(--orange);
+  border-radius: 20px;
+  margin-top: 12px;
+}
+
+.bundle-admin .hint {
+  color: #777;
+  line-height: 1.7;
+}
+
+.bundle-admin form {
+  margin-top: 25px;
+  max-width: 850px;
+}
+
+.bundle-admin .field {
+  margin-bottom: 22px;
+}
+
+.bundle-admin .field label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 9px;
+}
+
+.bundle-admin input:not([type="checkbox"]),
+.bundle-admin textarea,
+.bundle-admin select {
+  width: 100%;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  padding: 13px 15px;
+  background: #fafafa;
+  color: #222;
+  outline: none;
+  transition: .2s ease;
+  font: inherit;
+}
+
+.bundle-admin input:focus,
+.bundle-admin textarea:focus,
+.bundle-admin select:focus {
+  border-color: var(--orange);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(245,130,0,.10);
+}
+
+.bundle-admin textarea {
+  min-height: 105px;
+  resize: vertical;
+}
+
+.bundle-admin select[multiple] {
+  min-height: 220px;
+  background: #fff;
+}
+
+.bundle-admin select[multiple] option {
+  padding: 10px;
+  border-radius: 6px;
+}
+
+.bundle-admin .checks {
+  padding: 16px;
+  border-radius: 12px;
+  background: #fff8ef;
+  border: 1px solid #ffe5c5;
+}
+
+.bundle-admin .preview {
+  width: 170px;
+  height: 170px;
+  object-fit: cover;
+  border-radius: 14px;
+  margin-top: 14px;
+  border: 1px solid #eee;
+  box-shadow: 0 8px 25px rgba(0,0,0,.08);
+}
+
+.bundle-admin #bundleRows tr {
+  transition: background .2s ease;
+}
+
+.bundle-admin #bundleRows tr:hover {
+  background: #fffaf4;
+}
+
+.bundle-admin #bundleRows td {
+  padding: 15px 12px;
+  vertical-align: middle;
+}
+
+.bundle-admin #bundleRows td:first-child b {
+  font-size: 14px;
+}
+
+.bundle-admin #bundleRows .hint {
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.bundle-admin .divider {
+  border-top: 1px solid #eee;
+}
+
+.bundle-admin #bundleSaveBtn {
+  min-width: 220px;
+}
+
+.bundle-admin #bundleCancelBtn {
+  min-width: 130px;
+}
+
+@media(max-width:600px) {
+  .bundle-admin {
+    padding: 18px;
+  }
+
+  .bundle-admin > h2 {
+    font-size: 21px;
+  }
+
+  .bundle-admin #bundleRows td {
+    padding: 11px 8px;
+    font-size: 12px;
+  }
+
+  .bundle-admin .act {
+    gap: 6px;
+  }
+
+  .bundle-admin .act .btn {
+    font-size: 11px;
+    padding: 7px 9px;
+  }
+
+  .bundle-admin #bundleSaveBtn,
+  .bundle-admin #bundleCancelBtn {
+    width: 100%;
+  }
+}
+
+/* =========================================
+   BOOKSPRIME — PREMIUM BUNDLE ADMIN
+========================================= */
+
+.bundle-admin {
+  position: relative;
+  overflow: hidden;
+}
+
+.bundle-admin > h2 {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+}
+
+.bundle-admin > h2::after {
+  content: "";
+  display: block;
+  width: 55px;
+  height: 4px;
+  background: var(--orange);
+  border-radius: 20px;
+  margin-top: 12px;
+}
+
+.bundle-admin .hint {
+  color: #777;
+  line-height: 1.7;
+}
+
+.bundle-admin form {
+  margin-top: 25px;
+  max-width: 850px;
+}
+
+.bundle-admin .field {
+  margin-bottom: 22px;
+}
+
+.bundle-admin .field label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 9px;
+}
+
+.bundle-admin input:not([type="checkbox"]),
+.bundle-admin textarea,
+.bundle-admin select {
+  width: 100%;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  padding: 13px 15px;
+  background: #fafafa;
+  color: #222;
+  outline: none;
+  transition: .2s ease;
+  font: inherit;
+}
+
+.bundle-admin input:focus,
+.bundle-admin textarea:focus,
+.bundle-admin select:focus {
+  border-color: var(--orange);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(245,130,0,.10);
+}
+
+.bundle-admin textarea {
+  min-height: 105px;
+  resize: vertical;
+}
+
+.bundle-admin select[multiple] {
+  min-height: 220px;
+  background: #fff;
+}
+
+.bundle-admin select[multiple] option {
+  padding: 10px;
+  border-radius: 6px;
+}
+
+.bundle-admin .checks {
+  padding: 16px;
+  border-radius: 12px;
+  background: #fff8ef;
+  border: 1px solid #ffe5c5;
+}
+
+.bundle-admin .preview {
+  width: 170px;
+  height: 170px;
+  object-fit: cover;
+  border-radius: 14px;
+  margin-top: 14px;
+  border: 1px solid #eee;
+  box-shadow: 0 8px 25px rgba(0,0,0,.08);
+}
+
+.bundle-admin #bundleRows tr {
+  transition: background .2s ease;
+}
+
+.bundle-admin #bundleRows tr:hover {
+  background: #fffaf4;
+}
+
+.bundle-admin #bundleRows td {
+  padding: 15px 12px;
+  vertical-align: middle;
+}
+
+.bundle-admin #bundleRows td:first-child b {
+  font-size: 14px;
+}
+
+.bundle-admin #bundleRows .hint {
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.bundle-admin .divider {
+  border-top: 1px solid #eee;
+}
+
+.bundle-admin #bundleSaveBtn {
+  min-width: 220px;
+}
+
+.bundle-admin #bundleCancelBtn {
+  min-width: 130px;
+}
+
+@media(max-width:600px) {
+  .bundle-admin {
+    padding: 18px;
+  }
+
+  .bundle-admin > h2 {
+    font-size: 21px;
+  }
+
+  .bundle-admin #bundleRows td {
+    padding: 11px 8px;
+    font-size: 12px;
+  }
+
+  .bundle-admin .act {
+    gap: 6px;
+  }
+
+  .bundle-admin .act .btn {
+    font-size: 11px;
+    padding: 7px 9px;
+  }
+
+  .bundle-admin #bundleSaveBtn,
+  .bundle-admin #bundleCancelBtn {
+    width: 100%;
+  }
+}
+
+/* =========================================
+   BOOKSPRIME — PREMIUM 3D BUNDLE SCENE
+========================================= */
+
+.bp3d-visual {
+  position: relative;
+  min-height: 390px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 65%, #fff 0%, #fff8ef 48%, #f5eee5 100%);
+  border-radius: 20px;
+  perspective: 1100px;
+}
+
+.bp3d-scene {
+  position: relative;
+  width: 100%;
+  height: 390px;
+  perspective: 1100px;
+  transform-style: preserve-3d;
+}
+
+.bp3d-stage {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.bp3d-glow {
+  position: absolute;
+  width: 65%;
+  height: 65%;
+  left: 17%;
+  top: 15%;
+  background: radial-gradient(ellipse, rgba(245,130,0,.16), transparent 70%);
+  filter: blur(25px);
+}
+
+.bp3d-ground-shadow {
+  position: absolute;
+  width: 75%;
+  height: 35px;
+  left: 12%;
+  bottom: 55px;
+  border-radius: 50%;
+  background: rgba(35,25,15,.20);
+  filter: blur(18px);
+  transform: rotateX(65deg);
+}
+
+/* Китобҳо */
+
+.bp3d-books {
+  position: absolute;
+  left: 5%;
+  bottom: 78px;
+  width: 56%;
+  height: 245px;
+  transform-style: preserve-3d;
+}
+
+.bp3d-book {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% + (var(--book-index) - (var(--book-total) - 1) / 2) * 48px);
+  width: 112px;
+  height: 176px;
+  transform-style: preserve-3d;
+  transform-origin: bottom center;
+  transform:
+    translateX(-50%)
+    rotateY(calc((var(--book-index) - (var(--book-total) - 1) / 2) * -9deg))
+    rotateZ(calc((var(--book-index) - (var(--book-total) - 1) / 2) * 2deg))
+    translateZ(calc(var(--book-index) * -5px));
+  transition: transform .45s ease;
+  filter: drop-shadow(8px 12px 8px rgba(0,0,0,.18));
+}
+
+.bp3d-book-main {
+  width: 128px;
+  height: 202px;
+  z-index: 5;
+  transform:
+    translateX(-50%)
+    translateY(-8px)
+    rotateY(-5deg)
+    rotateZ(-2deg)
+    translateZ(35px);
+}
+
+.bp3d-book-cover {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 3px 5px 5px 3px;
+  background: #eee;
+  transform: translateZ(9px);
+  box-shadow: inset -5px 0 8px rgba(0,0,0,.2);
+}
+
+.bp3d-book-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.bp3d-book-spine {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: -9px;
+  width: 10px;
+  background: linear-gradient(90deg,#777,#ddd 45%,#555);
+  transform: rotateY(-90deg);
+  transform-origin: right;
+}
+
+.bp3d-book-pages {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  right: -7px;
+  width: 8px;
+  background: repeating-linear-gradient(
+    180deg,#fff 0,#fff 2px,#ddd 3px
+  );
+  transform: rotateY(90deg);
+  transform-origin: left;
+}
+
+.bp3d-no-cover {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 10px;
+  text-align: center;
+  font-weight: 800;
+  background: #222;
+  color: white;
+}
+
+/* Қуттии туҳфа */
+
+.bp3d-gift-box-area {
+  position: absolute;
+  right: 12%;
+  bottom: 83px;
+  width: 130px;
+  height: 130px;
+  transform-style: preserve-3d;
+  transform: rotateY(-18deg);
+}
+
+.bp3d-box {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  filter: drop-shadow(9px 14px 8px rgba(0,0,0,.2));
+}
+
+.bp3d-box-front {
+  position: absolute;
+  width: 110px;
+  height: 92px;
+  left: 10px;
+  bottom: 0;
+  background: linear-gradient(135deg,#e85d24,#a92316);
+  border: 1px solid rgba(100,0,0,.2);
+  transform: translateZ(30px);
+}
+
+.bp3d-box-side {
+  position: absolute;
+  width: 30px;
+  height: 92px;
+  right: -20px;
+  bottom: 0;
+  background: linear-gradient(90deg,#921b12,#65120d);
+  transform: rotateY(90deg);
+  transform-origin: left;
+}
+
+.bp3d-box-top {
+  position: absolute;
+  width: 110px;
+  height: 30px;
+  left: 10px;
+  bottom: 92px;
+  background: linear-gradient(135deg,#ff8950,#c93620);
+  transform: rotateX(90deg) translateZ(15px);
+  transform-origin: bottom;
+}
+
+.bp3d-box-ribbon {
+  position: absolute;
+  width: 17px;
+  height: 100%;
+  left: 46px;
+  background: linear-gradient(90deg,#ffd778,#fff0ad,#d99b30);
+}
+
+.bp3d-box-bow {
+  position: absolute;
+  width: 55px;
+  height: 30px;
+  left: 28px;
+  top: -17px;
+}
+
+.bp3d-box-bow span {
+  position: absolute;
+  width: 30px;
+  height: 20px;
+  border: 7px solid #e6b34c;
+  border-radius: 50% 50% 10% 50%;
+}
+
+.bp3d-box-bow span:first-child {
+  left: 0;
+  transform: rotate(25deg);
+}
+
+.bp3d-box-bow span:last-child {
+  right: 0;
+  transform: scaleX(-1) rotate(25deg);
+}
+
+.bp3d-box-emblem {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%,-50%);
+  color: #fff0b0;
+  font-family: Georgia,serif;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+/* Китоби туҳфагӣ */
+
+.bp3d-gift-book {
+  position: absolute;
+  right: 27%;
+  bottom: 85px;
+  width: 83px;
+  height: 135px;
+  transform: rotateZ(12deg) rotateY(-12deg);
+  transform-origin: bottom center;
+  z-index: 8;
+  filter: drop-shadow(7px 9px 6px rgba(0,0,0,.2));
+}
+
+.bp3d-gift-book-cover {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #fff;
+  transform: translateZ(7px);
+}
+
+.bp3d-gift-book-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bp3d-gift-book-spine {
+  position: absolute;
+  left: -7px;
+  top: 0;
+  width: 8px;
+  height: 100%;
+  background: #c7a15c;
+  transform: rotateY(-90deg);
+  transform-origin: right;
+}
+
+.bp3d-gift-book-pages {
+  position: absolute;
+  right: -5px;
+  top: 3px;
+  height: calc(100% - 6px);
+  width: 6px;
+  background: repeating-linear-gradient(180deg,#fff 0,#fff 2px,#ddd 3px);
+  transform: rotateY(90deg);
+  transform-origin: left;
+}
+
+.bp3d-gift-tag {
+  position: absolute;
+  z-index: 5;
+  top: -17px;
+  right: -15px;
+  padding: 5px 9px;
+  background: #f58200;
+  color: white;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .5px;
+}
+
+.bp3d-gift-title {
+  position: absolute;
+  top: 100%;
+  left: -30px;
+  width: 145px;
+  padding-top: 8px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: #333;
+}
+
+.bp3d-empty-books {
+  position: absolute;
+  left: 20%;
+  bottom: 40px;
+  color: #777;
+  font-weight: 900;
+  letter-spacing: 3px;
+}
+
+.bp3d-scene-caption {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 14px;
+  display: flex;
+  justify-content: space-between;
+  color: #8a7968;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.bp3d-bundle-card:hover .bp3d-book {
+  filter: drop-shadow(10px 15px 9px rgba(0,0,0,.22));
+}
+
+.bp3d-bundle-card:hover .bp3d-book-main {
+  transform:
+    translateX(-50%)
+    translateY(-13px)
+    rotateY(-10deg)
+    rotateZ(-3deg)
+    translateZ(45px);
+}
+
+@media(max-width:600px) {
+  .bp3d-visual,
+  .bp3d-scene {
+    min-height: 330px;
+    height: 330px;
+  }
+
+  .bp3d-books {
+    left: 0;
+    width: 65%;
+    transform: scale(.82);
+    transform-origin: bottom left;
+  }
+
+  .bp3d-gift-box-area {
+    right: 5%;
+    transform: scale(.78) rotateY(-18deg);
+    transform-origin: bottom right;
+  }
+
+  .bp3d-gift-book {
+    right: 23%;
+    transform: scale(.82) rotateZ(12deg);
+    transform-origin: bottom center;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .bp3d-book {
+    transition: none;
+  }
+}
+
+/* =========================================
+   BOOKSPRIME — COMPACT GIFT BUNDLE CARDS
+========================================= */
+
+/* Се набор дар як қатор */
+#catGrid:has(.bp-fan-card) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  align-items: stretch;
+}
+
+.bp-fan-card {
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 17px;
+  box-shadow: 0 5px 22px rgba(0,0,0,.07);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.bp-fan-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px rgba(0,0,0,.11);
+}
+
+/* Қисми тасвир */
+.bp-fan-visual {
+  position: relative;
+  height: 225px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 48% 75%, #fff 0%, #fff8ef 55%, #f5eee5 100%);
+  border-bottom: 1px solid #f0e8df;
+}
+
+.bp-fan-topline {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 20;
+}
+
+.bp-fan-brand {
+  color: #25211d;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+}
+
+.bp-fan-edition {
+  padding: 5px 9px;
+  background: #fff;
+  border: 1px solid #f0dfca;
+  border-radius: 20px;
+  color: #a45b0b;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.bp-fan-stage {
+  position: absolute;
+  inset: 36px 8px 28px;
+}
+
+/* Гурӯҳи китобҳо */
+.bp-fan-books {
+  position: absolute;
+  left: 2%;
+  bottom: 0;
+  width: 69%;
+  height: 160px;
+}
+
+.bp-fan-book {
+  position: absolute;
+  left: 43%;
+  bottom: 5px;
+  width: 78px;
+  height: 116px;
+  transform-origin: bottom center;
+  transform:
+    translateX(var(--fan-x))
+    rotate(var(--fan-rotate));
+  z-index: calc(10 + var(--fan-index));
+  transition: transform .3s ease;
+  filter: drop-shadow(4px 7px 5px rgba(0,0,0,.20));
+}
+
+.bp-fan-cover {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 3px 5px 5px 3px;
+  background: #eee;
+  border-left: 4px solid rgba(0,0,0,.17);
+  box-shadow: inset -4px 0 5px rgba(0,0,0,.12);
+}
+
+.bp-fan-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bp-fan-cover span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  text-align: center;
+  font-size: 9px;
+  font-weight: 800;
+  background: #292929;
+  color: #fff;
+}
+
+/* Туҳфа */
+.bp-fan-gift {
+  position: absolute;
+  right: 2%;
+  bottom: 7px;
+  width: 75px;
+  text-align: center;
+  z-index: 30;
+}
+
+.bp-fan-gift-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  margin-bottom: 7px;
+  padding: 5px 7px;
+  border-radius: 20px;
+  background: var(--orange);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 900;
+  box-shadow: 0 3px 8px rgba(245,130,0,.25);
+}
+
+.bp-fan-gift-cover {
+  width: 68px;
+  height: 101px;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 3px 5px 5px 3px;
+  background: #eee;
+  border-left: 4px solid rgba(0,0,0,.18);
+  box-shadow: 5px 8px 10px rgba(0,0,0,.2);
+  transform: rotate(5deg);
+}
+
+.bp-fan-gift-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bp-fan-gift-cover span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 5px;
+  font-size: 9px;
+  font-weight: 800;
+  background: #fff2dc;
+}
+
+.bp-fan-gift-name {
+  margin-top: 8px;
+  color: #6f5841;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.bp-fan-empty {
+  position: absolute;
+  inset: 35px 0 0;
+  display: grid;
+  place-items: center;
+  color: #aaa;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 3px;
+}
+
+.bp-fan-bottom {
+  position: absolute;
+  left: 13px;
+  right: 13px;
+  bottom: 9px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: #8b7967;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.bp-fan-gift-note {
+  color: #d87500;
+}
+
+/* Маълумоти набор */
+.bp-fan-card .bundle-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 15px;
+  gap: 8px;
+}
+
+.bp-fan-card .bundle-info h3 {
+  width: 100%;
+  color: #222;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.bp-fan-card .bundle-info p {
+  color: #777;
+  font-size: 12px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.bp-fan-card .bundle-count {
+  color: #777;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.bp-fan-card .bundle-price {
+  color: var(--orange);
+  font-size: 22px;
+  font-weight: 900;
+  margin-top: auto;
+}
+
+.bp-fan-card .bundle-buy-btn {
+  width: 100%;
+  margin-top: 5px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+/* Андозаи экранҳои миёна */
+@media(max-width: 1000px) {
+  #catGrid:has(.bp-fan-card) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+/* Телефон */
+@media(max-width: 600px) {
+  #catGrid:has(.bp-fan-card) {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .bp-fan-card {
+    max-width: 420px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .bp-fan-visual {
+    height: 230px;
+  }
+
+  .bp-fan-book {
+    width: 82px;
+    height: 122px;
+  }
+
+  .bp-fan-gift {
+    width: 80px;
+  }
+
+  .bp-fan-gift-cover {
+    width: 72px;
+    height: 105px;
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  .bp-fan-card,
+  .bp-fan-book {
+    transition: none;
+  }
+}
+.admin-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.admin-tab {
+  padding: 17px;
+  border: 1px solid #e9e9e9;
+  border-radius: 14px;
+  background: #fff;
+  color: #333;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.admin-tab:hover,
+.admin-tab.active {
+  background: #F58200;
+  color: #fff;
+  border-color: #F58200;
+  box-shadow: 0 7px 18px rgba(245,130,0,.18);
+}
+
+.admin-panel {
+  display: none;
+}
+
+.admin-panel.active {
+  display: block;
+}
+
+@media(max-width:500px) {
+  .admin-tab {
+    padding: 13px 8px;
+    font-size: 13px;
+  }
+}
+
+/* BOOKSPRIME — FIXED ADMIN WORKSPACE */
+
+/* Саҳифаи админ дар як экран мемонад */
+body[data-page="admin"] {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.admin-page {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+
+.admin-top,
+.admin-nav {
+  flex-shrink: 0;
+}
+
+.admin-panel.active {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-heading {
+  flex-shrink: 0;
+  margin-bottom: 14px;
+}
+
+.books-workspace {
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: minmax(320px, .85fr) minmax(0, 1.5fr);
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.books-workspace > .admin-card {
+  min-height: 0;
+}
+
+/* Чап — иловаи китоб */
+.books-workspace > .admin-card:first-child {
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--orange) #263449;
+}
+
+/* Рост — рӯйхати китобҳо */
+.books-workspace > .admin-card:last-child {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.book-list-head {
+  flex-shrink: 0;
+}
+
+#listLoader {
+  flex-shrink: 0;
+}
+
+.admin-table-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--orange) #263449;
+}
+
+.admin-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+/* Барои телефон */
+@media(max-width: 1000px) {
+  body[data-page="admin"] {
+    height: auto;
+    min-height: 100vh;
+    overflow: auto;
+  }
+
+  .admin-page {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
+  .admin-panel.active {
+    overflow: visible;
+  }
+
+  .books-workspace {
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+
+  .books-workspace > .admin-card {
+    height: auto;
+  }
+
+  .books-workspace > .admin-card:last-child {
+    min-height: 400px;
+  }
+
+  .admin-table-wrap {
+    max-height: 65vh;
+  }
+}
+
+/* BOOKSPRIME — BOOK LIST SCROLL FIX */
+
+@media (min-width: 1001px) {
+  .books-workspace {
+    align-items: start;
+    overflow: visible;
+  }
+
+  /* Чап — форма дар ҷояш мемонад */
+  .books-workspace > .admin-card:first-child {
+    position: sticky;
+    top: 15px;
+    max-height: calc(100vh - 170px);
+    overflow-y: auto;
+  }
+
+  /* Рост — рӯйхати китобҳо мустақилона ҳаракат мекунад */
+  .books-workspace > .admin-card:last-child {
+    height: calc(100vh - 170px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .book-list-head,
+  #listLoader {
+    flex-shrink: 0;
+  }
+
+  .books-workspace > .admin-card:last-child .admin-table-wrap {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: auto;
+  }
+
+  .admin-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+}
+
+/* Телефон */
+@media (max-width: 1000px) {
+  body[data-page="admin"] {
+    height: auto;
+    overflow: auto;
+  }
+
+  .admin-page {
+    height: auto;
+    overflow: visible;
+  }
+
+  .admin-panel.active {
+    overflow: visible;
+  }
+
+  .books-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .books-workspace > .admin-card {
+    position: static;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .books-workspace > .admin-card:last-child .admin-table-wrap {
+    max-height: 65vh;
+    overflow: auto;
+  }
+}
+/* BOOKSPRIME — SCROLL FIX */
+
+body[data-page="admin"] {
+  min-height: 100vh;
+  height: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.admin-page {
+  min-height: 100vh;
+  height: auto;
+  overflow: visible;
+}
+
+.admin-panel.active {
+  display: block;
+  overflow: visible;
+}
+
+.books-workspace {
+  display: grid;
+  grid-template-columns: minmax(320px, .85fr) minmax(0, 1.5fr);
+  align-items: start;
+  gap: 20px;
+  overflow: visible;
+}
+
+/* Формаи чап */
+.books-workspace > .admin-card:first-child {
+  position: sticky;
+  top: 15px;
+  max-height: calc(100vh - 30px);
+  overflow-y: auto;
+}
+
+/* Рӯйхати китобҳои рост */
+.books-workspace > .admin-card:last-child {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 30px);
+  overflow: hidden;
+  min-height: 300px;
+}
+
+.book-list-head,
+#listLoader {
+  flex-shrink: 0;
+}
+
+.books-workspace > .admin-card:last-child .admin-table-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: auto;
+}
+
+/* Сарлавҳаи ҷадвал */
+.admin-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #fff;
+}
+
+/* Телефон */
+@media (max-width: 1000px) {
+  .books-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .books-workspace > .admin-card:first-child {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .books-workspace > .admin-card:last-child {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .books-workspace > .admin-card:last-child .admin-table-wrap {
+    max-height: 65vh;
+    overflow: auto;
+  }
+}
+/* BOOKSPRIME — BOOK OPTIONS */
+
+.book-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 18px 0;
+}
+
+.book-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 17px 18px;
+  min-height: 75px;
+  background: #f8f8f8;
+  border: 1px solid #e5e5e5;
+  border-radius: 15px;
+  transition: .2s ease;
+}
+
+.book-option:hover {
+  border-color: #f58200;
+  background: #fffaf4;
+}
+
+.book-option-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.book-option-info strong {
+  font-size: 15px;
+  color: #151515;
+}
+
+.book-option-info small {
+  font-size: 12px;
+  color: #777;
+}
+
+.book-option input[type="checkbox"] {
+  width: 23px;
+  height: 23px;
+  accent-color: #f58200;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+@media(max-width:600px) {
+  .book-options {
+    grid-template-columns: 1fr;
+  }
+}
+/* BOOKSPRIME — PREMIUM BOOK SWITCHES */
+
+.book-options {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 13px;
+  margin: 22px 0;
+}
+
+.book-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 92px;
+  padding: 17px;
+  border: 1px solid #354257;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #26364d, #1b293c);
+  cursor: pointer;
+  transition: .25s ease;
+}
+
+.book-option:hover {
+  border-color: #F58200;
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #30415a, #202f43);
+}
+
+.book-option:has(input:checked) {
+  border-color: #F58200;
+  background: linear-gradient(135deg, #47351f, #253044);
+  box-shadow: 0 5px 20px #f5820018;
+}
+
+.book-option-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: #f5820020;
+  font-size: 23px;
+}
+
+.book-option-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.book-option-info strong {
+  color: #fff;
+  font-size: 15px;
+}
+
+.book-option-info small {
+  color: #a5b0c2;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* SWITCH */
+
+.custom-switch {
+  position: relative;
+  width: 54px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.custom-switch input {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 2;
+  margin: 0;
+}
+
+.switch-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 30px;
+  background: #46546a;
+  transition: .25s;
+}
+
+.switch-track::before {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  left: 4px;
+  top: 4px;
+  border-radius: 50%;
+  background: white;
+  transition: .25s;
+}
+
+.custom-switch input:checked + .switch-track {
+  background: #F58200;
+}
+
+.custom-switch input:checked + .switch-track::before {
+  transform: translateX(24px);
+}
+
+.custom-switch input:focus-visible + .switch-track {
+  outline: 3px solid #ffb45e;
+  outline-offset: 3px;
+}
