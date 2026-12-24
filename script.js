@@ -587,6 +587,55 @@ toast(t("added"));
   }
 
   const loader = '<div class="loader"></div>';
+  /* ---------- HOME PAGE ---------- */
+
+async function pageHome() {
+  const newGrid = $("#newGrid");
+  const popGrid = $("#popGrid");
+  const popSec = $("#popSec");
+
+  if (!newGrid) return;
+
+  newGrid.innerHTML = loader;
+
+  try {
+    await loadBooks();
+
+    // Ҳамаи китобҳои фаъол
+    const books = [...BOOKS];
+
+    // Китобҳои нав
+    const newest = [...books].sort((a, b) =>
+      new Date(b.created_at || 0) - new Date(a.created_at || 0)
+    );
+
+    newGrid.innerHTML = newest.length
+      ? newest.map(card).join("")
+      : `<div class="notice">${t("empty_catalog")}</div>`;
+
+    // Китобҳои машҳур
+    const popular = books.filter(book =>
+      book.is_popular === true
+    );
+
+    if (popSec && popGrid) {
+      if (popular.length) {
+        popSec.hidden = false;
+        popGrid.innerHTML = popular.map(card).join("");
+      } else {
+        popSec.hidden = true;
+        popGrid.innerHTML = "";
+      }
+    }
+
+  } catch (error) {
+    console.error("BOOKSPRIME HOME ERROR:", error);
+
+    newGrid.innerHTML = errBox(error);
+
+    if (popSec) popSec.hidden = true;
+  }
+}
 
   /* ---------- Catalog Categories ---------- */
 
@@ -956,20 +1005,18 @@ toast(t("added"));
 
   /* ---------- Init ---------- */
 
-  buildHeader();
-  buildFooter();
-  applyI18n();
+buildHeader();
+buildFooter();
+applyI18n();
 
-  if (page === "home") {
-    if (typeof pageHome === "function") {
-      pageHome();
-    }
-  } else if (page === "catalog") {
-    pageCatalog();
-  } else if (page === "book") {
-    pageBook();
-  } else if (page === "cart") {
-    pageCart();
-  }
+if (page === "home") {
+  pageHome();
+} else if (page === "catalog") {
+  pageCatalog();
+} else if (page === "book") {
+  pageBook();
+} else if (page === "cart") {
+  pageCart();
+}
 
-})()
+})();
