@@ -1,5 +1,5 @@
 
-/* BOOKSPRIME — Admin Dashboard + Bundles */
+/* BOOKSPRIME — Admin Dashboard + Bundles + Russian Books */
 (function () {
   "use strict";
 
@@ -258,7 +258,12 @@
     $("#rows").innerHTML = books.map(b => `
       <tr>
         <td><img src="${esc(b.image_url)}" alt=""></td>
-        <td>${esc(b.title)}</td>
+        <td>
+          ${esc(b.title)}
+          ${b.is_russian
+            ? '<small class="tag-on">Русӣ</small>'
+            : ''}
+        </td>
         <td>${Number(b.price)}</td>
         <td>
           ${b.is_active
@@ -285,6 +290,9 @@
     $("#saveBtn").textContent = "💾 Сабт кардан";
     $("#cancelBtn").hidden = true;
     $("#is_active").checked = true;
+
+    const russianCheckbox = $("#is_russian");
+    if (russianCheckbox) russianCheckbox.checked = false;
   }
 
   function rowClick(e) {
@@ -305,6 +313,11 @@
 
       $("#is_popular").checked = !!b.is_popular;
       $("#is_active").checked = !!b.is_active;
+
+      const russianCheckbox = $("#is_russian");
+      if (russianCheckbox) {
+        russianCheckbox.checked = !!b.is_russian;
+      }
 
       $("#preview").src = b.image_url;
       $("#preview").hidden = false;
@@ -359,6 +372,8 @@
     let newUrl = null;
 
     try {
+      const russianCheckbox = $("#is_russian");
+
       const row = {
         title,
         price,
@@ -367,7 +382,8 @@
         author: $("#author").value.trim() || null,
         category: $("#category").value.trim() || null,
         is_popular: $("#is_popular").checked,
-        is_active: $("#is_active").checked
+        is_active: $("#is_active").checked,
+        is_russian: russianCheckbox ? russianCheckbox.checked : false
       };
 
       if (file) {
