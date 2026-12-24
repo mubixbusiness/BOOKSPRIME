@@ -1,3 +1,4 @@
+```javascript
 /* BOOKSPRIME — Customer Website Script */
 (function () {
   "use strict";
@@ -8,7 +9,6 @@
 
   function playCartSound(type = "add") {
     if (!soundContext) return;
-
     if (soundContext.state === "suspended") soundContext.resume();
 
     const oscillator = soundContext.createOscillator();
@@ -274,6 +274,7 @@
   /* ---------- Cart ---------- */
 
   let BOOKS = [];
+  let PUBLIC_BUNDLES = [];
 
   const getCart = () => {
     try {
@@ -403,8 +404,8 @@
           <div class="in">
             ${navItem("index.html", "home", t("nav_home"), page === "home")}
             ${navItem("catalog.html", "list", t("nav_catalog"), isCatalog && !filter && !sort)}
-            ${navItem("index.html#bundleSec", "gift", t("nav_bundles"), false)}
-            ${navItem("index.html#russianSec", "list", t("nav_russian"), false)}
+            ${navItem("bundles.html", "gift", t("nav_bundles"), page === "bundles")}
+            ${navItem("russian.html", "list", t("nav_russian"), page === "russian")}
             ${navItem("catalog.html?sort=new", "fire", t("nav_new"), isCatalog && sort === "new")}
             ${navItem("catalog.html?filter=popular", "star", t("nav_pop"), isCatalog && filter === "popular")}
             ${navItem("index.html#feedbackPanel", "chat", t("nav_fb"), false)}
@@ -464,7 +465,8 @@
             <ul>
               <li><a href="index.html">${t("nav_home")}</a></li>
               <li><a href="catalog.html">${t("nav_catalog")}</a></li>
-              <li><a href="index.html#bundleSec">${t("nav_bundles")}</a></li>
+              <li><a href="bundles.html">${t("nav_bundles")}</a></li>
+              <li><a href="russian.html">${t("nav_russian")}</a></li>
               <li><a href="contact.html">${t("nav_contact")}</a></li>
             </ul>
           </div>
@@ -602,6 +604,17 @@
 
   const loader = '<div class="loader"></div>';
 
+  /* ---------- Russian Book Detection ---------- */
+
+  function isRussianBook(book) {
+    const value = String(
+      book.language ?? book.lang ?? book.book_language ??
+      book.edition_language ?? book.language_code ?? ""
+    ).toLowerCase().trim();
+
+    return ["ru", "rus", "russian", "рус", "русский", "русский язык"].includes(value);
+  }
+
   /* ---------- HOME PAGE ---------- */
 
   async function pageHome() {
@@ -610,8 +623,10 @@
     const popSec = $("#popSec");
     const bundleGrid = $("#bundleGrid");
     const russianGrid = $("#russianGrid");
-    const bundleSec = $("#bundleSec");
-    const russianSec = $("#russianSec");
+
+    // ID-ҳо мувофиқи index.html
+    const bundleSec = $("#bundleSection");
+    const russianSec = $("#russianSection");
 
     if (!newGrid) return;
 
@@ -637,12 +652,12 @@
         popGrid.innerHTML = popular.map(card).join("");
       }
 
-      // Китобҳои русӣ танҳо бо забони муайяншуда интихоб мешаванд.
+      // Пешнамоиши китобҳои русӣ
       const russianBooks = books.filter(isRussianBook);
 
       if (russianGrid) {
         russianGrid.innerHTML = russianBooks.length
-          ? russianBooks.map(card).join("")
+          ? russianBooks.slice(0, 5).map(card).join("")
           : `<div class="notice">${
               lang === "ru" ? "Русские книги пока не добавлены."
               : lang === "en" ? "No Russian-language books yet."
@@ -652,7 +667,7 @@
 
       if (russianSec) russianSec.hidden = false;
 
-      // Наборҳои сохташуда аз Admin Panel.
+      // Пешнамоиши наборҳои Admin Panel
       if (bundleGrid) {
         const { data: bundles, error: bundleError } = await DB
           .from("book_bundles")
@@ -665,7 +680,7 @@
         PUBLIC_BUNDLES = bundles || [];
 
         bundleGrid.innerHTML = PUBLIC_BUNDLES.length
-          ? PUBLIC_BUNDLES.map(bundleCard).join("")
+          ? PUBLIC_BUNDLES.slice(0, 3).map(bundleCard).join("")
           : `<div class="notice">${
               lang === "ru" ? "Наборы пока не добавлены."
               : lang === "en" ? "No bundles yet."
@@ -678,17 +693,34 @@
       console.error("BOOKSPRIME HOME ERROR:", error);
       newGrid.innerHTML = errBox(error);
       if (bundleGrid) bundleGrid.innerHTML = errBox(error);
-      if (russianGrid) russianGrid.innerHTML = `<div class="notice">${t("err_load")}</div>`;
+      if (russianGrid) russianGrid.innerHTML = errBox(error);
     }
   }
 
-  function isRussianBook(book) {
-    const value = String(
-      book.language ?? book.lang ?? book.book_language ??
-      book.edition_language ?? book.language_code ?? ""
-    ).toLowerCase().trim();
+  /* ---------- RUSSIAN BOOKS PAGE ---------- */
 
-    return ["ru", "rus", "russian", "рус", "русский", "русский язык"].includes(value);
+  async function pageRussian() {
+    const root = $("#russianRoot");
+    if (!root) return;
+
+    root.innerHTML = loader;
+
+    try {
+      await loadBooks();
+
+      const russianBooks = BOOKS.filter(isRussianBook);
+
+      root.innerHTML = russianBooks.length
+        ? russianBooks.map(card).join("")
+        : `<div class="notice">${
+            lang === "ru" ? "Русские книги пока не добавлены."
+            : lang === "en" ? "No Russian-language books yet."
+            : "Ҳоло китоби русӣ илова нашудааст."
+          }</div>`;
+    } catch (error) {
+      console.error("RUSSIAN BOOKS ERROR:", error);
+      root.innerHTML = errBox(error);
+    }
   }
 
   /* ---------- Catalog Categories ---------- */
@@ -922,8 +954,6 @@
 
   /* ---------- PREMIUM BUNDLES ---------- */
 
-  let PUBLIC_BUNDLES = [];
-
   function bundleBookList(bundle) {
     const ids = Array.isArray(bundle.book_ids)
       ? bundle.book_ids.map(String)
@@ -1146,7 +1176,6 @@
       return;
     }
 
-    // Шумораи умумии китобҳо дар сабад.
     const bookCount = cart.reduce(
       (sum, item) => sum + (
         item.type === "bundle"
@@ -1300,7 +1329,6 @@
       </div>
     `;
 
-    // Фармоиш тавассути WhatsApp.
     $("#orderBtn").onclick = () => {
       const lines = cart.map(item => {
         if (item.type === "bundle") {
@@ -1414,6 +1442,9 @@
     pageCart();
   } else if (page === "bundles") {
     pageBundles();
+  } else if (page === "russian") {
+    pageRussian();
   }
 
 })();
+```
