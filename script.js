@@ -1278,7 +1278,7 @@ async function pageBundles() {
     await loadBooks();
 
     const { data, error } = await DB
-      .from("bundles")
+      .from("book_bundles")
       .select("*")
       .eq("is_active", true)
       .order("created_at", { ascending: false });
