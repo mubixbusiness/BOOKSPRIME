@@ -1,4 +1,4 @@
-```javascript
+
 /* BOOKSPRIME — Customer Website Script */
 (function () {
   "use strict";
@@ -9,7 +9,10 @@
 
   function playCartSound(type = "add") {
     if (!soundContext) return;
-    if (soundContext.state === "suspended") soundContext.resume();
+
+    if (soundContext.state === "suspended") {
+      soundContext.resume().catch(() => {});
+    }
 
     const oscillator = soundContext.createOscillator();
     const gain = soundContext.createGain();
@@ -37,15 +40,19 @@
     oscillator.stop(now + 0.26);
   }
 
-  const C = window.BOOKSPRIME_CONFIG;
-  const DB = window.BOOKSPRIME_DB;
+  // Safe configuration
+  const C = window.BOOKSPRIME_CONFIG || {};
+  const DB = window.BOOKSPRIME_DB || null;
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;",
-    '"': "&quot;", "'": "&#39;"
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
   }[c]));
 
   const page = document.body.dataset.page;
@@ -53,8 +60,9 @@
 
   /* ---------- Icons ---------- */
 
+  // FIXED: missing backtick before SVG
   const s = (p, extra = "") =>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
       stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
       ${extra}>${p}</svg>`;
 
@@ -449,6 +457,15 @@
     const footer = $("#site-footer");
     if (!footer) return;
 
+    const whatsapp = String(C.WHATSAPP || "").replace(/\D/g, "");
+    const whatsappView = C.WHATSAPP_VIEW || C.WHATSAPP || "";
+    const instagram = C.INSTAGRAM || "";
+    const instagramView = C.INSTAGRAM_VIEW || "Instagram";
+    const telegram = C.TELEGRAM || "";
+    const telegramView = C.TELEGRAM_VIEW || "Telegram";
+    const youtube = C.YOUTUBE || "";
+    const tiktok = C.TIKTOK || "";
+
     footer.innerHTML = `
       <footer class="footer" id="contact">
         <div class="cols">
@@ -474,35 +491,43 @@
           <div class="contact">
             <h4>${t("contact_us")}</h4>
             <ul>
-              <li>
-                ${ICON.phone}
-                <a href="https://wa.me/${encodeURIComponent(C.WHATSAPP)}"
-                   target="_blank" rel="noopener">
-                  ${esc(C.WHATSAPP_VIEW)}
-                </a>
-              </li>
-              <li>
-                ${ICON.ig}
-                <a href="${esc(C.INSTAGRAM)}" target="_blank" rel="noopener">
-                  ${esc(C.INSTAGRAM_VIEW)}
-                </a>
-              </li>
-              <li>
-                ${ICON.tg}
-                <a href="${esc(C.TELEGRAM)}" target="_blank" rel="noopener">
-                  ${esc(C.TELEGRAM_VIEW)}
-                </a>
-              </li>
+              ${whatsapp ? `
+                <li>
+                  ${ICON.phone}
+                  <a href="https://wa.me/${encodeURIComponent(whatsapp)}"
+                     target="_blank" rel="noopener">
+                    ${esc(whatsappView)}
+                  </a>
+                </li>
+              ` : ""}
+
+              ${instagram ? `
+                <li>
+                  ${ICON.ig}
+                  <a href="${esc(instagram)}" target="_blank" rel="noopener">
+                    ${esc(instagramView)}
+                  </a>
+                </li>
+              ` : ""}
+
+              ${telegram ? `
+                <li>
+                  ${ICON.tg}
+                  <a href="${esc(telegram)}" target="_blank" rel="noopener">
+                    ${esc(telegramView)}
+                  </a>
+                </li>
+              ` : ""}
             </ul>
           </div>
 
           <div>
             <h4>${t("socials")}</h4>
             <div class="socials">
-              ${C.YOUTUBE ? `<a class="s-yt" href="${esc(C.YOUTUBE)}" target="_blank" rel="noopener" aria-label="YouTube">${ICON.yt}</a>` : ""}
-              <a class="s-ig" href="${esc(C.INSTAGRAM)}" target="_blank" rel="noopener" aria-label="Instagram">${ICON.ig}</a>
-              <a class="s-tg" href="${esc(C.TELEGRAM)}" target="_blank" rel="noopener" aria-label="Telegram">${ICON.tg}</a>
-              <a class="s-tt" href="${esc(C.TIKTOK)}" target="_blank" rel="noopener" aria-label="TikTok">${ICON.tt}</a>
+              ${youtube ? `<a class="s-yt" href="${esc(youtube)}" target="_blank" rel="noopener" aria-label="YouTube">${ICON.yt}</a>` : ""}
+              ${instagram ? `<a class="s-ig" href="${esc(instagram)}" target="_blank" rel="noopener" aria-label="Instagram">${ICON.ig}</a>` : ""}
+              ${telegram ? `<a class="s-tg" href="${esc(telegram)}" target="_blank" rel="noopener" aria-label="Telegram">${ICON.tg}</a>` : ""}
+              ${tiktok ? `<a class="s-tt" href="${esc(tiktok)}" target="_blank" rel="noopener" aria-label="TikTok">${ICON.tt}</a>` : ""}
             </div>
           </div>
         </div>
@@ -525,7 +550,7 @@
       );
 
       window.addEventListener("scroll", () =>
-        up.classList.toggle("show", scrollY > 400)
+        up.classList.toggle("show", window.scrollY > 400)
       );
     }
   }
@@ -581,7 +606,7 @@
         <a href="book.html?id=${encodeURIComponent(book.id)}" class="cover">
           ${isNew(book) ? `<span class="badge">${t("new")}</span>` : ""}
           ${isSale(book) ? `<span class="badge sale">${t("sale")}</span>` : ""}
-          <img loading="lazy" src="${esc(book.image_url)}" alt="${esc(book.title)}">
+          <img loading="lazy" src="${esc(book.image_url || "")}" alt="${esc(book.title)}">
         </a>
 
         <a class="b-title" href="book.html?id=${encodeURIComponent(book.id)}">
@@ -624,7 +649,6 @@
     const bundleGrid = $("#bundleGrid");
     const russianGrid = $("#russianGrid");
 
-    // ID-ҳо мувофиқи index.html
     const bundleSec = $("#bundleSection");
     const russianSec = $("#russianSection");
 
@@ -652,7 +676,6 @@
         popGrid.innerHTML = popular.map(card).join("");
       }
 
-      // Пешнамоиши китобҳои русӣ
       const russianBooks = books.filter(isRussianBook);
 
       if (russianGrid) {
@@ -667,7 +690,6 @@
 
       if (russianSec) russianSec.hidden = false;
 
-      // Пешнамоиши наборҳои Admin Panel
       if (bundleGrid) {
         const { data: bundles, error: bundleError } = await DB
           .from("book_bundles")
@@ -874,9 +896,7 @@
       );
     }
 
-    const booksHTML = list.map(card).join("");
-
-    grid.innerHTML = booksHTML || `
+    grid.innerHTML = list.map(card).join("") || `
       <div class="notice">
         ${BOOKS.length ? t("nothing") : t("empty_catalog")}
       </div>
@@ -921,7 +941,7 @@
     box.innerHTML = `
       <div class="detail">
         <div class="pic">
-          <img src="${esc(data.image_url)}" alt="${esc(data.title)}">
+          <img src="${esc(data.image_url || "")}" alt="${esc(data.title)}">
         </div>
 
         <div>
@@ -1330,6 +1350,19 @@
     `;
 
     $("#orderBtn").onclick = () => {
+      const whatsapp = String(C.WHATSAPP || "").replace(/\D/g, "");
+
+      if (!whatsapp) {
+        toast(
+          lang === "ru"
+            ? "Номер WhatsApp не настроен."
+            : lang === "en"
+              ? "WhatsApp number is not configured."
+              : "Рақами WhatsApp дар config.js танзим нашудааст."
+        );
+        return;
+      }
+
       const lines = cart.map(item => {
         if (item.type === "bundle") {
           const included = (item.books || [])
@@ -1371,7 +1404,7 @@
         `${t("order_hello")}\n${lines.join("\n")}\n${t("total")}: ${total} TJS\n${deliveryLine}`;
 
       const url =
-        `https://wa.me/${encodeURIComponent(C.WHATSAPP)}?text=${encodeURIComponent(orderText)}`;
+        `https://wa.me/${encodeURIComponent(whatsapp)}?text=${encodeURIComponent(orderText)}`;
 
       window.open(url, "_blank", "noopener");
     };
@@ -1385,23 +1418,26 @@
   /* ---------- Global Clicks ---------- */
 
   document.addEventListener("click", event => {
-    const bundleAdd = event.target.closest("[data-bundle-add]");
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const bundleAdd = target.closest("[data-bundle-add]");
 
     if (bundleAdd) {
       addBundleToCart(bundleAdd.dataset.bundleAdd);
       return;
     }
 
-    const add = event.target.closest("[data-add]");
+    const add = target.closest("[data-add]");
 
     if (add) {
       addToCart(add.dataset.add);
       return;
     }
 
-    const inc = event.target.closest("[data-inc]");
-    const dec = event.target.closest("[data-dec]");
-    const remove = event.target.closest("[data-rm]");
+    const inc = target.closest("[data-inc]");
+    const dec = target.closest("[data-dec]");
+    const remove = target.closest("[data-rm]");
 
     if (inc || dec || remove) {
       let cart = getCart();
@@ -1414,8 +1450,8 @@
       const item = cart.find(x => String(x.id) === String(id));
       if (!item) return;
 
-      if (inc) item.qty++;
-      if (dec) item.qty--;
+      if (inc) item.qty = Number(item.qty || 0) + 1;
+      if (dec) item.qty = Number(item.qty || 0) - 1;
 
       if (remove || item.qty < 1) {
         cart = cart.filter(x => String(x.id) !== String(id));
@@ -1447,4 +1483,3 @@
   }
 
 })();
-```
