@@ -110,7 +110,7 @@
 
     .admin-nav {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
       padding: 12px;
       margin: 0 0 20px;
@@ -160,9 +160,7 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .panel-heading {
-      margin-bottom: 20px;
-    }
+    .panel-heading { margin-bottom: 20px; }
 
     .panel-heading h2 {
       margin: 0 0 6px;
@@ -374,7 +372,6 @@
     }
 
     .btn-danger { background: #bd414b; }
-
     .btn:hover { filter: brightness(1.15); }
 
     .tag-on, .tag-off {
@@ -424,6 +421,104 @@
     .msg.ok { color: #5de0b1; }
     .msg.err { color: #ff9292; }
 
+    /* BUNDLES */
+
+    .bundle-books-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      max-height: 420px;
+      overflow-y: auto;
+      padding: 3px;
+    }
+
+    .bundle-book-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #131e2e;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .bundle-book-option:has(input:checked) {
+      border-color: var(--orange);
+      background: #f5820015;
+    }
+
+    .bundle-book-option input {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      accent-color: var(--orange);
+    }
+
+    .bundle-book-option img {
+      width: 43px;
+      height: 58px;
+      object-fit: cover;
+      border-radius: 5px;
+      flex-shrink: 0;
+      background: #263449;
+    }
+
+    .bundle-book-info {
+      min-width: 0;
+    }
+
+    .bundle-book-info strong {
+      display: block;
+      font-size: 12px;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .bundle-book-info small {
+      display: block;
+      color: var(--muted);
+      margin-top: 5px;
+      font-size: 11px;
+    }
+
+    .bundle-selection-count {
+      margin: 10px 0;
+      color: #ffb45e;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .bundle-price-preview {
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px dashed #58677e;
+      border-radius: 10px;
+      background: #131e2e;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .bundle-price-preview strong {
+      color: #ffab4d;
+      font-size: 20px;
+    }
+
+    .bundle-table-books {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .bundle-table-books img {
+      width: 30px !important;
+      height: 42px !important;
+      border-radius: 4px !important;
+    }
+
     hr {
       border: 0;
       border-top: 1px solid var(--line);
@@ -431,9 +526,7 @@
     }
 
     @media(max-width: 1000px) {
-      .books-workspace {
-        grid-template-columns: 1fr;
-      }
+      .books-workspace { grid-template-columns: 1fr; }
     }
 
     @media(max-width: 650px) {
@@ -442,10 +535,7 @@
         padding-top: 14px;
       }
 
-      .admin-top {
-        padding: 17px;
-      }
-
+      .admin-top { padding: 17px; }
       .admin-top h1 { font-size: 20px; }
 
       .brand-icon {
@@ -453,13 +543,13 @@
         height: 45px;
       }
 
-      .admin-nav { gap: 8px; padding: 8px; }
+      .admin-nav { gap: 7px; padding: 8px; }
 
       .admin-tab {
         min-height: 52px;
-        padding: 10px 5px;
-        font-size: 12px;
-        gap: 5px;
+        padding: 9px 3px;
+        font-size: 11px;
+        gap: 3px;
       }
 
       .admin-card { padding: 16px; }
@@ -469,190 +559,313 @@
       }
 
       .admin-btn { padding: 11px 13px; }
+
+      .bundle-books-list {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 
 <body data-page="admin" hidden>
 
-  <main class="admin-page">
+<main class="admin-page">
 
-    <header class="admin-top">
-      <div class="brand-area">
-        <div class="brand-icon">📚</div>
-        <div>
-          <h1>BOOKSPRIME</h1>
-          <p class="admin-muted">Панели идоракунии мағозаи китоб</p>
-        </div>
+  <header class="admin-top">
+    <div class="brand-area">
+      <div class="brand-icon">📚</div>
+      <div>
+        <h1>BOOKSPRIME</h1>
+        <p class="admin-muted">Панели идоракунии мағозаи китоб</p>
       </div>
+    </div>
 
-      <button class="admin-btn secondary" id="logoutBtn" type="button">
-        Баромадан ↗
-      </button>
-    </header>
+    <button class="admin-btn secondary" id="logoutBtn" type="button">
+      Баромадан ↗
+    </button>
+  </header>
 
-    <div id="msg" class="admin-message" role="status"></div>
+  <div id="msg" class="admin-message" role="status"></div>
 
-    <nav class="admin-nav">
-      <button class="admin-tab active" type="button" data-tab="booksPanel">
-        📚 Китобҳо
-      </button>
+  <nav class="admin-nav">
+    <button class="admin-tab active" type="button" data-tab="booksPanel">
+      📚 Китобҳо
+    </button>
 
-      <button class="admin-tab" type="button" data-tab="feedbackPanel">
-        💬 Фикру мулоҳизаҳо
-      </button>
-    </nav>
+    <button class="admin-tab" type="button" data-tab="feedbackPanel">
+      💬 Фикру мулоҳизаҳо
+    </button>
 
-    <!-- BOOKS -->
+    <button class="admin-tab" type="button" data-tab="bundlesPanel">
+      📦 Наборҳо
+    </button>
+  </nav>
 
-    <section class="admin-panel active" id="booksPanel">
+  <!-- BOOKS -->
 
-      <div class="panel-heading">
-        <h2>📚 Идоракунии китобҳо</h2>
-        <p class="admin-muted">
-          Китоб илова кун, таҳрир намо ё аз мағоза хориҷ кун.
-        </p>
-      </div>
+  <section class="admin-panel active" id="booksPanel">
 
-      <div class="books-workspace">
+    <div class="panel-heading">
+      <h2>📚 Идоракунии китобҳо</h2>
+      <p class="admin-muted">
+        Китоб илова кун, таҳрир намо ё аз мағоза хориҷ кун.
+      </p>
+    </div>
 
-        <!-- LEFT: ADD BOOK -->
-
-        <section class="admin-card">
-          <h3 id="formTitle">➕ Иловаи китоби нав</h3>
-
-          <form id="bookForm">
-            <input type="hidden" id="bookId">
-
-            <div class="admin-field">
-              <label for="title">Номи китоб</label>
-              <input id="title" type="text" required placeholder="Номи китоб">
-            </div>
-
-            <div class="admin-field">
-              <label for="author">Муаллиф</label>
-              <input id="author" type="text" placeholder="Номи муаллиф">
-            </div>
-
-            <div class="admin-field">
-              <label for="price">Нарх (сомонӣ)</label>
-              <input id="price" type="number" min="0" step="0.01" required placeholder="Масалан: 120">
-            </div>
-
-            <div class="admin-field">
-              <label for="old_price">Нархи пешина</label>
-              <input id="old_price" type="number" min="0" step="0.01" placeholder="Ихтиёрӣ">
-            </div>
-
-            <div class="admin-field">
-              <label for="category">Категория</label>
-              <input id="category" type="text" placeholder="Масалан: Роман">
-            </div>
-
-            <div class="admin-field">
-              <label for="image">Расми муқова</label>
-              <input id="image" type="file" accept="image/jpeg,image/png,image/webp">
-              <img id="preview" class="admin-cover" alt="Пешнамоиши муқова" hidden>
-            </div>
-
-            <div class="admin-field">
-              <label for="description">Тавсифи китоб</label>
-              <textarea id="description" required placeholder="Дар бораи китоб маълумот навис..."></textarea>
-            </div>
-
-            <div class="check-row">
-              <label>
-                <input id="is_popular" type="checkbox">
-                Китоби машҳур
-              </label>
-
-              <label>
-                <input id="is_active" type="checkbox" checked>
-                Дар мағоза фаъол бошад
-              </label>
-            </div>
-
-            <div class="admin-actions">
-              <button class="admin-btn" id="saveBtn" type="submit">
-                💾 Сабт кардан
-              </button>
-
-              <button class="admin-btn secondary" id="cancelBtn" type="button" hidden>
-                Бекор кардан
-              </button>
-            </div>
-          </form>
-        </section>
-
-        <!-- RIGHT: BOOK LIST -->
-
-        <section class="admin-card">
-          <div class="book-list-head">
-            <h3>📖 Китобҳои мағоза</h3>
-            <span class="book-count" id="count">0</span>
-          </div>
-
-          <p id="listLoader" class="admin-muted">
-            Рӯйхат бор шуда истодааст...
-          </p>
-
-          <div class="admin-table-wrap">
-            <table class="admin-table">
-              <thead>
-                <tr>
-                  <th>Расм</th>
-                  <th>Номи китоб</th>
-                  <th>Нарх</th>
-                  <th>Ҳолат</th>
-                  <th>Амалҳо</th>
-                </tr>
-              </thead>
-              <tbody id="rows"></tbody>
-            </table>
-          </div>
-        </section>
-
-      </div>
-    </section>
-
-    <!-- FEEDBACK -->
-
-    <section class="admin-panel" id="feedbackPanel">
-
-      <div class="panel-heading">
-        <h2>💬 Фикру мулоҳизаҳои муштариён</h2>
-        <p class="admin-muted">
-          Фикрҳоро бин, тасдиқ кун, рад намо ё нест кун.
-        </p>
-      </div>
+    <div class="books-workspace">
 
       <section class="admin-card">
-        <div id="feedbackMsg" class="bundle-message" role="status"></div>
+        <h3 id="formTitle">➕ Иловаи китоби нав</h3>
 
-        <div class="admin-stats">
-          <div class="admin-stat">
-            <span class="admin-muted">Ҳамагӣ</span>
-            <strong id="feedbackTotal">0</strong>
+        <form id="bookForm">
+          <input type="hidden" id="bookId">
+
+          <div class="admin-field">
+            <label for="title">Номи китоб</label>
+            <input id="title" type="text" required placeholder="Номи китоб">
           </div>
 
-          <div class="admin-stat">
-            <span class="admin-muted">Интизорӣ</span>
-            <strong id="feedbackPending">0</strong>
+          <div class="admin-field">
+            <label for="author">Муаллиф</label>
+            <input id="author" type="text" placeholder="Номи муаллиф">
           </div>
 
-          <div class="admin-stat">
-            <span class="admin-muted">Нашршуда</span>
-            <strong id="feedbackApproved">0</strong>
+          <div class="admin-field">
+            <label for="price">Нарх (сомонӣ)</label>
+            <input id="price" type="number" min="0" step="0.01" required placeholder="120">
           </div>
 
-          <div class="admin-stat">
-            <span class="admin-muted">Радшуда</span>
-            <strong id="feedbackRejected">0</strong>
+          <div class="admin-field">
+            <label for="old_price">Нархи пешина</label>
+            <input id="old_price" type="number" min="0" step="0.01" placeholder="Ихтиёрӣ">
           </div>
+
+          <div class="admin-field">
+            <label for="category">Категория</label>
+            <input id="category" type="text" placeholder="Масалан: Роман">
+          </div>
+
+          <div class="admin-field">
+            <label for="image">Расми муқова</label>
+            <input id="image" type="file" accept="image/jpeg,image/png,image/webp">
+            <img id="preview" class="admin-cover" alt="Пешнамоиши муқова" hidden>
+          </div>
+
+          <div class="admin-field">
+            <label for="description">Тавсифи китоб</label>
+            <textarea id="description" required placeholder="Дар бораи китоб маълумот навис..."></textarea>
+          </div>
+
+          <div class="check-row">
+            <label>
+              <input id="is_popular" type="checkbox">
+              Китоби машҳур
+            </label>
+
+            <label>
+              <input id="is_active" type="checkbox" checked>
+              Дар мағоза фаъол бошад
+            </label>
+          </div>
+
+          <div class="admin-actions">
+            <button class="admin-btn" id="saveBtn" type="submit">
+              💾 Сабт кардан
+            </button>
+
+            <button class="admin-btn secondary" id="cancelBtn" type="button" hidden>
+              Бекор кардан
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="admin-card">
+        <div class="book-list-head">
+          <h3>📖 Китобҳои мағоза</h3>
+          <span class="book-count" id="count">0</span>
         </div>
 
-        <p id="feedbackLoader" class="admin-muted">
-          Фикру мулоҳизаҳо бор шуда истодаанд...
+        <p id="listLoader" class="admin-muted">
+          Рӯйхат бор шуда истодааст...
+        </p>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Расм</th>
+                <th>Номи китоб</th>
+                <th>Нарх</th>
+                <th>Ҳолат</th>
+                <th>Амалҳо</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </section>
+
+  <!-- FEEDBACK -->
+
+  <section class="admin-panel" id="feedbackPanel">
+
+    <div class="panel-heading">
+      <h2>💬 Фикру мулоҳизаҳои муштариён</h2>
+      <p class="admin-muted">
+        Фикрҳоро бин, тасдиқ кун, рад намо ё нест кун.
+      </p>
+    </div>
+
+    <section class="admin-card">
+      <div id="feedbackMsg" class="bundle-message" role="status"></div>
+
+      <div class="admin-stats">
+        <div class="admin-stat">
+          <span class="admin-muted">Ҳамагӣ</span>
+          <strong id="feedbackTotal">0</strong>
+        </div>
+
+        <div class="admin-stat">
+          <span class="admin-muted">Интизорӣ</span>
+          <strong id="feedbackPending">0</strong>
+        </div>
+
+        <div class="admin-stat">
+          <span class="admin-muted">Нашршуда</span>
+          <strong id="feedbackApproved">0</strong>
+        </div>
+
+        <div class="admin-stat">
+          <span class="admin-muted">Радшуда</span>
+          <strong id="feedbackRejected">0</strong>
+        </div>
+      </div>
+
+      <p id="feedbackLoader" class="admin-muted">
+        Фикру мулоҳизаҳо бор шуда истодаанд...
+      </p>
+
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Ном</th>
+              <th>Фикру мулоҳиза</th>
+              <th>Сана</th>
+              <th>Ҳолат</th>
+              <th>Амалҳо</th>
+            </tr>
+          </thead>
+          <tbody id="feedbackRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+
+  <!-- BUNDLES -->
+
+  <section class="admin-panel" id="bundlesPanel">
+
+    <div class="panel-heading">
+      <h2>📦 Идоракунии наборҳо</h2>
+      <p class="admin-muted">
+        Аз китобҳои мавҷуда набор соз ва нархи тахфифиро муайян кун.
+      </p>
+    </div>
+
+    <div class="books-workspace">
+
+      <section class="admin-card">
+        <h3>➕ Сохтани набор</h3>
+
+        <form id="bundleForm">
+          <input type="hidden" id="bundleId">
+
+          <div class="admin-field">
+            <label for="bundleName">Номи набор</label>
+            <input id="bundleName" type="text" required placeholder="Масалан: Набори рушди шахсӣ">
+          </div>
+
+          <div class="admin-field">
+            <label for="bundleDescription">Тавсиф</label>
+            <textarea id="bundleDescription" placeholder="Тавсифи набор..."></textarea>
+          </div>
+
+          <hr>
+
+          <h3>📚 Интихоби китобҳо</h3>
+          <p class="admin-muted">
+            Китобҳои лозимиро аз рӯйхати китобҳои мавҷуда интихоб кун.
+          </p>
+
+          <p id="bundleBooksLoader" class="admin-muted">
+            Китобҳо бор шуда истодаанд...
+          </p>
+
+          <div id="bundleBooksList" class="bundle-books-list"></div>
+
+          <div id="bundleSelectionCount" class="bundle-selection-count">
+            0 китоб интихоб шудааст
+          </div>
+
+          <hr>
+
+          <div class="admin-field">
+            <label for="bundleGiftBook">🎁 Китоби тӯҳфа</label>
+            <select id="bundleGiftBook">
+              <option value="">Бе тӯҳфа</option>
+            </select>
+          </div>
+
+          <hr>
+
+          <div class="admin-field">
+            <label for="bundleOldPrice">Нархи пешина (сомонӣ)</label>
+            <input id="bundleOldPrice" type="number" min="0" step="0.01" placeholder="Масалан: 385">
+          </div>
+
+          <div class="admin-field">
+            <label for="bundlePrice">Нархи ҳозира (сомонӣ)</label>
+            <input id="bundlePrice" type="number" min="0" step="0.01" required placeholder="Масалан: 289">
+          </div>
+
+          <div id="bundlePricePreview" class="bundle-price-preview">
+            Нархи наборро ворид кун.
+          </div>
+
+          <div class="check-row">
+            <label>
+              <input id="bundleActive" type="checkbox" checked>
+              Дар сайт фаъол бошад
+            </label>
+          </div>
+
+          <div id="bundleMsg" class="bundle-message" role="status"></div>
+
+          <div class="admin-actions">
+            <button class="admin-btn" type="submit" id="bundleSaveBtn">
+              💾 Сабти набор
+            </button>
+
+            <button class="admin-btn secondary" type="button" id="bundleCancelBtn">
+              Тоза кардан
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="admin-card">
+        <div class="book-list-head">
+          <h3>📦 Наборҳои сохташуда</h3>
+          <span class="book-count" id="bundleCount">0</span>
+        </div>
+
+        <p id="bundleLoader" class="admin-muted">
+          Наборҳо бор шуда истодаанд...
         </p>
 
         <div class="admin-table-wrap">
@@ -660,23 +873,25 @@
             <thead>
               <tr>
                 <th>Ном</th>
-                <th>Фикру мулоҳиза</th>
-                <th>Сана</th>
+                <th>Китобҳо</th>
+                <th>Нарх</th>
                 <th>Ҳолат</th>
                 <th>Амалҳо</th>
               </tr>
             </thead>
-            <tbody id="feedbackRows"></tbody>
+            <tbody id="bundleRows"></tbody>
           </table>
         </div>
       </section>
-    </section>
 
-  </main>
+    </div>
+  </section>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js"></script>
-  <script src="admin.js"></script>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="admin.js"></script>
 
 </body>
 </html>
