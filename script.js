@@ -1,6 +1,7 @@
 /* BOOKSPRIME — Customer Website Script */
 (function () {
   "use strict";
+
 // BOOKSPRIME — Sound Effects
 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
 const soundContext = AudioContextClass ? new AudioContextClass() : null;
@@ -37,6 +38,7 @@ function playCartSound(type = "add") {
   oscillator.start(now);
   oscillator.stop(now + 0.26);
 }
+
   const C = window.BOOKSPRIME_CONFIG;
   const DB = window.BOOKSPRIME_DB;
 
@@ -311,9 +313,9 @@ function playCartSound(type = "add") {
       });
     }
 
-   setCart(cart);
-playCartSound("add");
-toast(t("added"));
+    setCart(cart);
+    playCartSound("add");
+    toast(t("added"));
   }
 
   function toast(message) {
@@ -587,55 +589,56 @@ toast(t("added"));
   }
 
   const loader = '<div class="loader"></div>';
+
   /* ---------- HOME PAGE ---------- */
 
-async function pageHome() {
-  const newGrid = $("#newGrid");
-  const popGrid = $("#popGrid");
-  const popSec = $("#popSec");
+  async function pageHome() {
+    const newGrid = $("#newGrid");
+    const popGrid = $("#popGrid");
+    const popSec = $("#popSec");
 
-  if (!newGrid) return;
+    if (!newGrid) return;
 
-  newGrid.innerHTML = loader;
+    newGrid.innerHTML = loader;
 
-  try {
-    await loadBooks();
+    try {
+      await loadBooks();
 
-    // Ҳамаи китобҳои фаъол
-    const books = [...BOOKS];
+      // Ҳамаи китобҳои фаъол
+      const books = [...BOOKS];
 
-    // Китобҳои нав
-    const newest = [...books].sort((a, b) =>
-      new Date(b.created_at || 0) - new Date(a.created_at || 0)
-    );
+      // Китобҳои нав
+      const newest = [...books].sort((a, b) =>
+        new Date(b.created_at || 0) - new Date(a.created_at || 0)
+      );
 
-    newGrid.innerHTML = newest.length
-      ? newest.map(card).join("")
-      : `<div class="notice">${t("empty_catalog")}</div>`;
+      newGrid.innerHTML = newest.length
+        ? newest.map(card).join("")
+        : `<div class="notice">${t("empty_catalog")}</div>`;
 
-    // Китобҳои машҳур
-    const popular = books.filter(book =>
-      book.is_popular === true
-    );
+      // Китобҳои машҳур
+      const popular = books.filter(book =>
+        book.is_popular === true
+      );
 
-    if (popSec && popGrid) {
-      if (popular.length) {
-        popSec.hidden = false;
-        popGrid.innerHTML = popular.map(card).join("");
-      } else {
-        popSec.hidden = true;
-        popGrid.innerHTML = "";
+      if (popSec && popGrid) {
+        if (popular.length) {
+          popSec.hidden = false;
+          popGrid.innerHTML = popular.map(card).join("");
+        } else {
+          popSec.hidden = true;
+          popGrid.innerHTML = "";
+        }
       }
+
+    } catch (error) {
+      console.error("BOOKSPRIME HOME ERROR:", error);
+
+      newGrid.innerHTML = errBox(error);
+
+      if (popSec) popSec.hidden = true;
     }
-
-  } catch (error) {
-    console.error("BOOKSPRIME HOME ERROR:", error);
-
-    newGrid.innerHTML = errBox(error);
-
-    if (popSec) popSec.hidden = true;
   }
-}
 
   /* ---------- Catalog Categories ---------- */
 
@@ -877,8 +880,8 @@ async function pageHome() {
     const box = $("#cartBox");
     if (!box) return;
 
-    // Сабадҳои кӯҳнаи наборҳоро аз намоиш хориҷ мекунем.
-    let cart = getCart().filter(item => item.type !== "bundle");
+    // Танҳо китобҳоро ҳисоб мекунем; наборҳо ба ин пешниҳод дохил нестанд.
+    const cart = getCart().filter(item => item.type !== "bundle");
 
     if (cart.length !== getCart().length) {
       setCart(cart);
@@ -896,8 +899,42 @@ async function pageHome() {
       return;
     }
 
+    // Шумораи умумии нусхаҳои китобҳо дар сабад.
+    const bookCount = cart.reduce(
+      (sum, item) => sum + Math.max(0, Number(item.qty) || 0),
+      0
+    );
+
+    const freeDelivery = bookCount >= 3;
+    const remaining = Math.max(0, 3 - bookCount);
+    const progress = Math.min(100, (bookCount / 3) * 100);
+
+    const deliveryTitle = lang === "ru"
+      ? "Бесплатная доставка"
+      : lang === "en"
+        ? "Free delivery"
+        : "Доставкаи ройгон";
+
+    const deliveryMessage = freeDelivery
+      ? (lang === "ru"
+          ? "🎉 Поздравляем! Доставка бесплатная!"
+          : lang === "en"
+            ? "🎉 Congratulations! Your delivery is free!"
+            : "🎉 Табрик! Шумо доставкаи ройгон гирифтед!")
+      : (lang === "ru"
+          ? `Добавьте ещё ${remaining} ${remaining === 1 ? "книгу" : "книги"} — и доставка будет бесплатной!`
+          : lang === "en"
+            ? `Add ${remaining} more book${remaining === 1 ? "" : "s"} to get free delivery!`
+            : `Боз ${remaining} китоб илова кунед — доставка ройгон мешавад!`);
+
+    const countLabel = lang === "ru"
+      ? "книг"
+      : lang === "en"
+        ? "books"
+        : "китоб";
+
     const total = cart.reduce(
-      (sum, item) => sum + Number(item.price) * Number(item.qty),
+      (sum, item) => sum + Number(item.price || 0) * Number(item.qty || 0),
       0
     );
 
@@ -906,21 +943,21 @@ async function pageHome() {
         <div>
           ${cart.map(item => `
             <div class="cart-item">
-              <img src="${esc(item.image_url)}" alt="">
+              <img src="${esc(item.image_url || "")}" alt="${esc(item.title || "")}">
 
               <div>
-                <h3>${esc(item.title)}</h3>
+                <h3>${esc(item.title || "")}</h3>
                 <div>${money(item.price)}</div>
 
                 <div class="qty">
                   <button data-dec="${esc(item.id)}" aria-label="-">−</button>
-                  <b>${Number(item.qty)}</b>
+                  <b>${Number(item.qty) || 0}</b>
                   <button data-inc="${esc(item.id)}" aria-label="+">+</button>
                 </div>
               </div>
 
               <div class="sum">
-                ${money(Number(item.price) * Number(item.qty))}
+                ${money(Number(item.price || 0) * Number(item.qty || 0))}
                 <button class="rm" data-rm="${esc(item.id)}">
                   ${t("remove")}
                 </button>
@@ -930,6 +967,43 @@ async function pageHome() {
         </div>
 
         <aside class="summary">
+          <div style="
+            background:#fff4e8;
+            border:1px solid #ffd2a3;
+            border-radius:14px;
+            padding:16px;
+            margin-bottom:18px;
+            color:#222;
+          ">
+            <div style="font-size:17px;font-weight:800;margin-bottom:9px;">
+              🚚 ${deliveryTitle}
+            </div>
+
+            <div style="font-size:14px;margin-bottom:12px;">
+              ${deliveryMessage}
+            </div>
+
+            <div style="height:9px;background:#eadbca;border-radius:20px;overflow:hidden;">
+              <div style="
+                width:${progress}%;
+                height:100%;
+                background:#F58200;
+                border-radius:20px;
+                transition:width .3s;
+              "></div>
+            </div>
+
+            <div style="font-size:12px;font-weight:700;margin-top:9px;color:#9b5200;">
+              ${bookCount} / 3 ${countLabel}
+            </div>
+
+            ${freeDelivery ? `
+              <div style="color:#168348;font-weight:800;margin-top:10px;">
+                ✓ ${lang === "ru" ? "Доставка бесплатная" : lang === "en" ? "Free delivery unlocked" : "Доставка ройгон шуд!"}
+              </div>
+            ` : ""}
+          </div>
+
           <div class="row">
             <span>${t("total")}</span>
             <span>${money(total)}</span>
@@ -946,13 +1020,22 @@ async function pageHome() {
       </div>
     `;
 
+    // Фармоиш тавассути WhatsApp.
     $("#orderBtn").onclick = () => {
       const lines = cart.map(item =>
-        `• ${item.title} × ${item.qty} = ${Number(item.price) * Number(item.qty)} TJS`
+        `• ${item.title} × ${item.qty} = ${Number(item.price || 0) * Number(item.qty || 0)} TJS`
       );
 
+      const deliveryLine = freeDelivery
+        ? (lang === "ru" ? "🚚 Доставка: БЕСПЛАТНО" : lang === "en" ? "🚚 Delivery: FREE" : "🚚 Доставка: РОЙГОН")
+        : (lang === "ru"
+            ? `🚚 До бесплатной доставки осталось ${remaining} книг.`
+            : lang === "en"
+              ? `🚚 Add ${remaining} more book(s) for free delivery.`
+              : `🚚 Барои доставкаи ройгон боз ${remaining} китоб илова кардан лозим аст.`);
+
       const orderText =
-        `${t("order_hello")}\n${lines.join("\n")}\n${t("total")}: ${total} TJS`;
+        `${t("order_hello")}\n${lines.join("\n")}\n${t("total")}: ${total} TJS\n${deliveryLine}`;
 
       const url =
         `https://wa.me/${encodeURIComponent(C.WHATSAPP)}?text=${encodeURIComponent(orderText)}`;
@@ -1005,18 +1088,18 @@ async function pageHome() {
 
   /* ---------- Init ---------- */
 
-buildHeader();
-buildFooter();
-applyI18n();
+  buildHeader();
+  buildFooter();
+  applyI18n();
 
-if (page === "home") {
-  pageHome();
-} else if (page === "catalog") {
-  pageCatalog();
-} else if (page === "book") {
-  pageBook();
-} else if (page === "cart") {
-  pageCart();
-}
+  if (page === "home") {
+    pageHome();
+  } else if (page === "catalog") {
+    pageCatalog();
+  } else if (page === "book") {
+    pageBook();
+  } else if (page === "cart") {
+    pageCart();
+  }
 
 })();
