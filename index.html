@@ -77,18 +77,6 @@
       margin-top: 13px;
     }
 
-    #newSec,
-    #popSec,
-    #bundleSection,
-    #russianSection {
-      scroll-margin-top: 100px;
-    }
-
-    #bundleGrid,
-    #russianGrid {
-      min-height: 80px;
-    }
-
     @media(max-width: 600px) {
       .delivery-banner {
         margin: 22px 15px;
@@ -129,6 +117,7 @@
   <!-- DELIVERY ANNOUNCEMENT -->
   <section class="delivery-banner">
     <div class="delivery-content">
+
       <span class="delivery-label">🚚 ХАБАРИ ХУШ!</span>
 
       <h2>
@@ -142,73 +131,9 @@
       <p class="delivery-note">
         BOOKSPRIME — Баҳри дониш, барои оянда!
       </p>
+
     </div>
   </section>
-
-  <!-- MAIN CONTENT -->
-  <main class="wrap">
-
-    <!-- NEW BOOKS -->
-    <section class="sec" id="newSec">
-      <div class="sec-head">
-        <h2 data-i18n="new_books">Китобҳои нав</h2>
-
-        <a href="catalog.html?sort=new">
-          <span data-i18n="all_new">Ҳамаи китобҳои нав</span>
-          <span data-icon="arrow"></span>
-        </a>
-      </div>
-
-      <div class="grid" id="newGrid">
-        <div class="loader"></div>
-      </div>
-    </section>
-
-    <!-- POPULAR BOOKS -->
-    <section class="sec" id="popSec" hidden>
-      <div class="sec-head">
-        <h2 data-i18n="pop_books">Китобҳои машҳур</h2>
-
-        <a href="catalog.html?filter=popular">
-          <span data-i18n="all_books">Ҳамаи китобҳо</span>
-          <span data-icon="arrow"></span>
-        </a>
-      </div>
-
-      <div class="grid" id="popGrid"></div>
-    </section>
-
-    <!-- SPECIAL BUNDLES -->
-    <section class="sec" id="bundleSection">
-      <div class="sec-head">
-        <h2>📦 Наборҳои махсус</h2>
-
-        <a href="bundles.html">
-          Ҳамаи наборҳо →
-        </a>
-      </div>
-
-      <div class="grid" id="bundleGrid">
-        <div class="loader"></div>
-      </div>
-    </section>
-
-    <!-- RUSSIAN BOOKS -->
-    <section class="sec" id="russianSection">
-      <div class="sec-head">
-        <h2>🇷🇺 Китобҳои русӣ</h2>
-
-        <a href="russian.html">
-          Ҳамаи китобҳои русӣ →
-        </a>
-      </div>
-
-      <div class="grid" id="russianGrid">
-        <div class="loader"></div>
-      </div>
-    </section>
-
-  </main>
 
   <!-- FOOTER -->
   <div id="site-footer"></div>
