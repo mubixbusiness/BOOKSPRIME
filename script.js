@@ -984,157 +984,306 @@
       </div>
     `;
   }
+/* =========================================
+   BOOKSPRIME — PREMIUM BUNDLES
+========================================= */
 
-  /* ---------- PREMIUM BUNDLES ---------- */
+function bundleBookList(bundle) {
+  const ids = Array.isArray(bundle.book_ids)
+    ? bundle.book_ids.map(String)
+    : [];
 
-  function bundleBookList(bundle) {
-    const ids = Array.isArray(bundle.book_ids)
-      ? bundle.book_ids.map(String)
-      : [];
+  return ids
+    .map(id => BOOKS.find(book => String(book.id) === id))
+    .filter(Boolean);
+}
 
-    return ids
-      .map(id => BOOKS.find(book => String(book.id) === id))
-      .filter(Boolean);
+function bundleGift(bundle) {
+  if (!bundle.gift_text && !bundle.gift_image_url) {
+    return null;
   }
 
-  function bundleGift(bundle) {
-    if (
-      bundle.gift_book_id === null ||
-      bundle.gift_book_id === undefined ||
-      bundle.gift_book_id === ""
-    ) return null;
+  return {
+    title: bundle.gift_text || "Туҳфа",
+    name: bundle.gift_text || "Туҳфа",
+    image_url: bundle.gift_image_url || ""
+  };
+}
 
-    return BOOKS.find(
-      book => String(book.id) === String(bundle.gift_book_id)
-    ) || null;
+function bundlePrice(bundle) {
+  return Number(bundle.bundle_price || 0);
+}
+
+function bundleOriginalPrice(bundle, books) {
+  const total = books.reduce(
+    (sum, book) => sum + Number(book.price || 0),
+    0
+  );
+
+  return total > bundlePrice(bundle) ? total : 0;
+}
+
+function bundleItems(bundle) {
+  const books = bundleBookList(bundle).map(book => ({
+    title: book.title,
+    image: book.image_url,
+    price: book.price,
+    type: "book"
+  }));
+
+  const gift = bundleGift(bundle);
+
+  if (gift) {
+    books.push({
+      title: gift.title,
+      image: gift.image_url,
+      price: 0,
+      type: "gift"
+    });
   }
 
-  function bundleOriginalPrice(bundle, books) {
-    const total = books.reduce(
-      (sum, book) => sum + Number(book.price || 0),
-      0
-    );
+  return books;
+}
 
-    return total > Number(bundle.price || 0) ? total : 0;
-  }
+function bundleCard(bundle) {
+  const books = bundleBookList(bundle);
+  const oldPrice = bundleOriginalPrice(bundle, books);
+  const price = bundlePrice(bundle);
 
-  function bundleCard(bundle) {
-    const books = bundleBookList(bundle);
-    const gift = bundleGift(bundle);
+  const discount = oldPrice
+    ? Math.round((1 - price / oldPrice) * 100)
+    : 0;
 
-    const oldPrice = bundleOriginalPrice(bundle, books);
-    const discount = oldPrice
-      ? Math.max(0, Math.round((1 - Number(bundle.price) / oldPrice) * 100))
-      : 0;
+  return `
+    <article class="bp-premium-card">
 
-    const bookCount = books.length;
-
-    const coverHtml = books.map((book, i) => `
-      <div class="bp-book" style="--i:${i}">
-        <img
-          src="${esc(book.image_url || "")}"
-          alt="${esc(book.title || book.name || "Китоб")}"
-          loading="lazy">
-        <span>${esc(book.title || book.name || "")}</span>
+      <div class="bp-premium-top">
+        <span class="bp-premium-tag">🎁 КОМПЛЕКТ</span>
+        <span class="bp-premium-count">
+          ${books.length} КИТОБ
+        </span>
       </div>
-    `).join("");
 
-    const giftHtml = gift ? `
-      <div class="bp-gift">
-        <div class="bp-gift-badge">
-          ${ICON.gift}<b>ТУҲФА</b>
+      <button
+        type="button"
+        class="bp-premium-preview"
+        data-bundle-open="${esc(bundle.id)}">
+
+        <div class="bp-premium-books">
+          ${books.slice(0, 6).map((book, i) => `
+            <div class="bp-premium-book"
+                 style="--book-index:${i}">
+              <img
+                src="${esc(book.image_url || "")}"
+                alt="${esc(book.title)}"
+                loading="lazy">
+            </div>
+          `).join("")}
         </div>
-        <img
-          src="${esc(gift.image_url || "")}"
-          alt="${esc(gift.title || gift.name || "Китоби туҳфа")}"
-          loading="lazy">
-        <strong>${esc(gift.title || gift.name || "Китоби туҳфагӣ")}</strong>
+
+        <span class="bp-premium-open">
+          Дидани комплект →
+        </span>
+      </button>
+
+      <div class="bp-premium-content">
+
+        <h2>${esc(bundle.title)}</h2>
+
+        <div class="bp-premium-price">
+          ${money(price)}
+          ${oldPrice ? `
+            <del>${money(oldPrice)}</del>
+          ` : ""}
+        </div>
+
+        ${discount ? `
+          <span class="bp-premium-discount">
+            −${discount}% ТАХФИФ
+          </span>
+        ` : ""}
+
+        <button
+          class="bp-premium-buy"
+          type="button"
+          data-bundle-add="${esc(bundle.id)}">
+          ${ICON.cart}
+          Ба корзина
+        </button>
+
       </div>
-    ` : "";
+    </article>
+  `;
+}
 
-    return `
-      <article class="bp-bundle-card">
-        <div class="bp-card-glow"></div>
+/* ---------- MODAL ---------- */
 
-        <div class="bp-topline">
-          <span class="bp-label">${ICON.gift}<b>Набор</b></span>
+function renderBundleModal(bundle, index = 0) {
+  const books = bundleBookList(bundle);
+  const items = bundleItems(bundle);
+  const selected = items[index] || items[0];
 
-          <div class="bp-meta">
-            ${ICON.list}
-            <b>${bookCount} китоб</b>
-            ${discount ? `<i></i><span class="bp-discount">${ICON.fire} -${discount}%</span>` : ""}
+  if (!selected) return "";
+
+  const price = bundlePrice(bundle);
+  const oldPrice = bundleOriginalPrice(bundle, books);
+  const gift = bundleGift(bundle);
+
+  const titles = books.map(book => book.title).join("; ");
+
+  return `
+    <div class="bp-modal-overlay" data-bundle-modal>
+
+      <div class="bp-modal">
+
+        <button
+          type="button"
+          class="bp-modal-close"
+          data-modal-close>
+          ×
+        </button>
+
+        <h2 class="bp-modal-heading">КОМПЛЕКТ</h2>
+
+        <div class="bp-modal-layout">
+
+          <div class="bp-modal-left">
+
+            <div class="bp-modal-main-image"
+                 data-main-image>
+              ${selected.image ? `
+                <img
+                  src="${esc(selected.image)}"
+                  alt="${esc(selected.title)}">
+              ` : `<span>🎁</span>`}
+            </div>
+
+            <div class="bp-modal-thumbs">
+
+              ${items.map((item, i) => `
+                <button
+                  type="button"
+                  class="bp-modal-thumb ${i === index ? "active" : ""}"
+                  data-gallery-index="${i}">
+
+                  ${item.image ? `
+                    <img src="${esc(item.image)}"
+                         alt="${esc(item.title)}">
+                  ` : `<span>🎁</span>`}
+
+                  ${item.type === "gift" ? `
+                    <small>ТУҲФА</small>
+                  ` : ""}
+                </button>
+              `).join("")}
+
+            </div>
+
+            <div class="bp-modal-selected">
+              ${esc(selected.title)}
+              ${selected.type === "gift"
+                ? '<span>🎁 РОЙГОН</span>'
+                : ""}
+            </div>
+
+          </div>
+
+          <div class="bp-modal-info">
+
+            <span class="bp-modal-popular">
+              НАБОРИ МАХСУС
+            </span>
+
+            <h1>${esc(bundle.title)}</h1>
+
+            <div class="bp-modal-orange">
+              ${books.length} КИТОБ · ${money(price)}
+            </div>
+
+            <p class="bp-modal-description">
+              ${books.length} китоб дар як комплект.
+              ${titles ? `Китобҳо: ${esc(titles)}.` : ""}
+              ${gift ? `Туҳфа: ${esc(gift.title)}.` : ""}
+            </p>
+
+            <div class="bp-modal-divider"></div>
+
+            <div class="bp-modal-detail">
+              <span>📖 Дар комплект:</span>
+              <b>${books.length} китоб</b>
+            </div>
+
+            <div class="bp-modal-detail">
+              <span>💰 Нарх:</span>
+              <b>${money(price)}</b>
+            </div>
+
+            ${gift ? `
+              <div class="bp-modal-detail">
+                <span>🎁 Туҳфа:</span>
+                <b>${esc(gift.title)}</b>
+              </div>
+            ` : ""}
+
+            ${bundle.ends_at ? `
+              <div class="bp-modal-detail">
+                <span>📅 То санаи:</span>
+                <b>${new Date(bundle.ends_at)
+                  .toLocaleDateString("tg-TJ")}</b>
+              </div>
+            ` : ""}
+
+          </div>
+
+        </div>
+
+        <div class="bp-modal-price">
+          <span>Нарх</span>
+          <div>
+            ${money(price)}
+            ${oldPrice ? `
+              <del>${money(oldPrice)}</del>
+            ` : ""}
           </div>
         </div>
 
-        <div class="bp-visual">
-          <div class="bp-books">
-            ${coverHtml}
-          </div>
-          ${giftHtml}
-        </div>
+        <button
+          type="button"
+          class="bp-modal-buy"
+          data-bundle-add="${esc(bundle.id)}">
+          ${ICON.cart}
+          Ба корзина
+        </button>
 
-        <div class="bp-content">
-          <h3>${esc(bundle.name || "Набори махсус")}</h3>
+      </div>
+    </div>
+  `;
+}
 
-          <p>${esc(bundle.description || "")}</p>
+/* ---------- LOAD BUNDLES ---------- */
 
-          <div class="bp-benefits">
-            <span><b>ϟ</b> Сифати баланд</span>
-            <span><b>♢</b> Интихоби махсус</span>
-            <span><b>▤</b> Дониши бузург</span>
-          </div>
+async function pageBundles() {
+  const root = $("#bundlesRoot") || $("#bundleGrid");
+  if (!root) return;
 
-          <div class="bp-pricebox">
-            <strong>${money(bundle.price)}</strong>
-            ${oldPrice ? `<s>${money(oldPrice)}</s>` : ""}
-          </div>
+  root.innerHTML =
+    '<div class="bp-loading">Наборҳо бор шуда истодаанд...</div>';
 
-          <button
-            class="bp-buy"
-            type="button"
-            data-bundle-add="${esc(bundle.id)}">
-            ${ICON.cart}<span>Харидани набор</span>
-          </button>
-        </div>
-      </article>
-    `;
+  if (!DB) {
+    root.innerHTML = errBox({ message: "cfg" });
+    return;
   }
 
-  async function pageBundles() {
-    // Supports both old and current HTML IDs
-    const root = $("#bundlesRoot") || $("#bundleGrid");
-    if (!root) return;
-
-    root.innerHTML = '<div class="bp-loading">Наборҳо бор шуда истодаанд...</div>';
-
-    if (!DB) {
-      root.innerHTML = errBox({ message: "cfg" });
-      return;
-    }
-
-    try {
-      await loadBooks();
-    } catch (bookError) {
-      console.error("BOOKSPRIME BOOKS ERROR:", bookError);
-      root.innerHTML = errBox(bookError);
-      return;
-    }
+  try {
+    await loadBooks();
 
     const { data, error } = await DB
-      .from("book_bundles")
+      .from("bundles")
       .select("*")
       .eq("is_active", true)
       .order("created_at", { ascending: false });
 
-    if (error) {
-      console.error("BOOKSPRIME BUNDLES:", error);
-      root.innerHTML = `
-        <div class="bp-error">
-          Наборҳо бор нашуданд. Танзими дастрасии public барои ҷадвали book_bundles-ро санҷед.
-        </div>
-      `;
-      return;
-    }
+    if (error) throw error;
 
     PUBLIC_BUNDLES = data || [];
 
@@ -1149,48 +1298,107 @@
       return;
     }
 
-    root.innerHTML = PUBLIC_BUNDLES.map(bundleCard).join("");
+    root.innerHTML = `
+      <div class="bp-premium-grid">
+        ${PUBLIC_BUNDLES.map(bundleCard).join("")}
+      </div>
+    `;
+
+  } catch (error) {
+    console.error("BUNDLES ERROR:", error);
+
+    root.innerHTML = `
+      <div class="bp-error">
+        Наборҳо бор нашуданд.
+        ${esc(error.message)}
+      </div>
+    `;
   }
 
-  function addBundleToCart(id) {
-    const bundle = PUBLIC_BUNDLES.find(
-      item => String(item.id) === String(id)
-    );
+  root.addEventListener("click", event => {
+    const open = event.target.closest("[data-bundle-open]");
+    const close = event.target.closest("[data-modal-close]");
+    const thumb = event.target.closest("[data-gallery-index]");
 
-    if (!bundle) return;
+    if (open) {
+      const bundle = PUBLIC_BUNDLES.find(
+        x => String(x.id) === open.dataset.bundleOpen
+      );
 
-    const books = bundleBookList(bundle);
-    const gift = bundleGift(bundle);
-    const cartId = `bundle:${bundle.id}`;
-
-    const cart = getCart();
-
-    const existing = cart.find(
-      item => item.type === "bundle" && String(item.id) === String(cartId)
-    );
-
-    if (existing) {
-      existing.qty = Number(existing.qty || 0) + 1;
-    } else {
-      cart.push({
-        id: cartId,
-        type: "bundle",
-        bundle_id: bundle.id,
-        title: bundle.name,
-        price: Number(bundle.price || 0),
-        old_price: bundleOriginalPrice(bundle, books),
-        image_url: books[0]?.image_url || bundle.image_url || "",
-        books,
-        gift,
-        qty: 1
-      });
+      if (bundle) {
+        root.insertAdjacentHTML(
+          "beforeend",
+          renderBundleModal(bundle)
+        );
+        document.body.classList.add("bp-modal-open");
+      }
+      return;
     }
 
-    setCart(cart);
-    playCartSound("add");
-    toast("Набор ба сабад илова шуд!");
+    if (close || event.target.classList.contains("bp-modal-overlay")) {
+      root.querySelector("[data-bundle-modal]")?.remove();
+      document.body.classList.remove("bp-modal-open");
+      return;
+    }
+
+    if (thumb) {
+      const modal = root.querySelector("[data-bundle-modal]");
+      const bundle = PUBLIC_BUNDLES.find(
+        x => String(x.id) ===
+        modal?.querySelector("[data-bundle-add]")?.dataset.bundleAdd
+      );
+
+      if (bundle && modal) {
+        const index = Number(thumb.dataset.galleryIndex);
+        const newModal = renderBundleModal(bundle, index);
+        modal.outerHTML = newModal;
+      }
+    }
+  });
+}
+
+/* ---------- ADD BUNDLE TO CART ---------- */
+
+function addBundleToCart(id) {
+  const bundle = PUBLIC_BUNDLES.find(
+    item => String(item.id) === String(id)
+  );
+
+  if (!bundle) return;
+
+  const books = bundleBookList(bundle);
+  const gift = bundleGift(bundle);
+  const cartId = `bundle:${bundle.id}`;
+
+  const cart = getCart();
+
+  const existing = cart.find(
+    item => item.type === "bundle" &&
+            String(item.id) === String(cartId)
+  );
+
+  if (existing) {
+    existing.qty = Number(existing.qty || 0) + 1;
+  } else {
+    cart.push({
+      id: cartId,
+      type: "bundle",
+      bundle_id: bundle.id,
+      title: bundle.title,
+      price: bundlePrice(bundle),
+      old_price: bundleOriginalPrice(bundle, books),
+      image_url: books[0]?.image_url ||
+                 bundle.gift_image_url || "",
+      books,
+      gift,
+      qty: 1
+    });
   }
 
+  setCart(cart);
+  playCartSound("add");
+  toast("Набор ба корзина илова шуд!");
+}
   /* ---------- Cart Page ---------- */
 
   function pageCart() {
