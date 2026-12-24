@@ -1,50 +1,50 @@
-  /* =========================
-     GALLERY
-  ========================= */
+/* =========================
+   PREMIUM BOOK GALLERY
+========================= */
 
-  function renderGallery(bundle, index = 0) {
-    const items = getGalleryItems(bundle);
-    const selected = items[index] || items[0];
+function renderGallery(bundle, index = 0) {
+  const items = getGalleryItems(bundle);
 
-    if (!selected) return "";
+  if (!items.length) return "";
 
-    return `
-      <div class="bp-left">
-        <h3 class="bp-left-heading">📚 Суратҳои китобҳои набор</h3>
+  return `
+    <div class="bp-left">
+      <h3 class="bp-left-heading">
+        📚 Китобҳои дохили набор
+        <span class="bp-gallery-count">${items.length}</span>
+      </h3>
 
-        <div class="bp-gallery-main"
-             data-main-image
-             title="Барои дидани калон пахш кунед">
-          ${selected.image ? `
-            <img src="${esc(selected.image)}"
-                 alt="${esc(selected.title)}">
-          ` : `<div style="font-size:100px">🎁</div>`}
-        </div>
+      <div class="bp-gallery-grid">
+        ${items.map((item, i) => `
+          <button
+            type="button"
+            class="bp-gallery-card ${i === index ? "active" : ""}"
+            data-gallery-index="${i}"
+            aria-label="${esc(item.title)}"
+          >
+            <div class="bp-gallery-image">
+              ${item.image
+                ? `<img src="${esc(item.image)}" alt="${esc(item.title)}">`
+                : `<span class="bp-gallery-placeholder">📚</span>`
+              }
 
-        <div class="bp-gallery-thumbs">
-          ${items.map((item, i) => `
-            <button type="button"
-                    class="bp-thumb ${i === index ? "active" : ""}"
-                    data-gallery-index="${i}"
-                    aria-label="${esc(item.title)}">
-              ${item.image ? `
-                <img src="${esc(item.image)}" alt="${esc(item.title)}">
-              ` : `<span style="font-size:35px">🎁</span>`}
+              ${item.type === "gift"
+                ? `<span class="bp-gallery-gift">🎁 ТУҲФА</span>`
+                : ""
+              }
+            </div>
 
-              ${item.type === "gift" ? `
-                <span class="bp-thumb-gift">ТУҲФА</span>
-              ` : ""}
-            </button>
-          `).join("")}
-        </div>
+            <div class="bp-gallery-card-title">
+              ${esc(item.title)}
+            </div>
 
-        <div class="bp-gallery-name">${esc(selected.title)}</div>
-
-        ${selected.type === "gift" ? `
-          <span class="bp-gift-free">🎁 РОЙГОН</span>
-        ` : `
-          <div class="bp-gallery-price">${money(selected.price)}</div>
-        `}
+            ${item.type === "gift"
+              ? `<span class="bp-gift-free">РОЙГОН</span>`
+              : `<div class="bp-gallery-price">${money(item.price)}</div>`
+            }
+          </button>
+        `).join("")}
       </div>
-    `;
-  }
+    </div>
+  `;
+}
