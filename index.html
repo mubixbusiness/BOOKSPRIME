@@ -36,6 +36,7 @@
       transform: translateY(-50%);
       font-size: 75px;
       opacity: .13;
+      pointer-events: none;
     }
 
     .delivery-content {
@@ -76,10 +77,11 @@
       margin-top: 13px;
     }
 
-    /* Наборҳо ва китобҳои русӣ */
+    #newSec,
+    #popSec,
     #bundleSection,
     #russianSection {
-      scroll-margin-top: 25px;
+      scroll-margin-top: 100px;
     }
 
     #bundleGrid,
@@ -124,55 +126,9 @@
     </div>
   </section>
 
-  <!-- FEATURES -->
-  <div class="features">
-
-    <div class="feat">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M2 6h11v10H2zM13 9h4l3 3v4h-7"/>
-        <circle cx="6" cy="17.500" r="1.800"/>
-        <circle cx="16.500" cy="17.500" r="1.800"/>
-      </svg>
-      <div data-i18n="f1"></div>
-    </div>
-
-    <div class="feat">
-      <svg viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 2 4 5v6c0 5 3.400 9.300 8 11 4.600-1.700 8-6 8-11V5Z"/>
-        <path d="m8.500 12 2.500 2.500 4.500-5"
-          fill="none" stroke="#fff" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <div data-i18n="f2"></div>
-    </div>
-
-    <div class="feat">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M4 14v-2a8 8 0 0 1 16 0v2"/>
-        <rect x="2.500" y="13" width="4" height="6" rx="1.500"/>
-        <rect x="17.500" y="13" width="4" height="6" rx="1.500"/>
-        <path d="M20 19c0 2-2 2.500-5 2.500"/>
-      </svg>
-      <div data-i18n="f3"></div>
-    </div>
-
-    <div class="feat">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="8" width="18" height="4" rx="1"/>
-        <path d="M5 12v9h14v-9M12 8v13M12 8S9 8 8 6s1-3 2.500-2S12 8 12 8Zm0 0s3 0 4-2-1-3-2.500-2S12 8 12 8Z"/>
-      </svg>
-      <div>Тахфифҳои махсус</div>
-    </div>
-
-  </div>
-
-  <!-- DELIVERY BANNER -->
+  <!-- DELIVERY ANNOUNCEMENT -->
   <section class="delivery-banner">
     <div class="delivery-content">
-
       <span class="delivery-label">🚚 ХАБАРИ ХУШ!</span>
 
       <h2>
@@ -186,7 +142,6 @@
       <p class="delivery-note">
         BOOKSPRIME — Баҳри дониш, барои оянда!
       </p>
-
     </div>
   </section>
 
@@ -196,24 +151,26 @@
     <!-- NEW BOOKS -->
     <section class="sec" id="newSec">
       <div class="sec-head">
-        <h2 data-i18n="new_books"></h2>
+        <h2 data-i18n="new_books">Китобҳои нав</h2>
 
         <a href="catalog.html?sort=new">
-          <span data-i18n="all_new"></span>
+          <span data-i18n="all_new">Ҳамаи китобҳои нав</span>
           <span data-icon="arrow"></span>
         </a>
       </div>
 
-      <div class="grid" id="newGrid"></div>
+      <div class="grid" id="newGrid">
+        <div class="loader"></div>
+      </div>
     </section>
 
     <!-- POPULAR BOOKS -->
     <section class="sec" id="popSec" hidden>
       <div class="sec-head">
-        <h2 data-i18n="pop_books"></h2>
+        <h2 data-i18n="pop_books">Китобҳои машҳур</h2>
 
         <a href="catalog.html?filter=popular">
-          <span data-i18n="all_books"></span>
+          <span data-i18n="all_books">Ҳамаи китобҳо</span>
           <span data-icon="arrow"></span>
         </a>
       </div>
@@ -221,11 +178,14 @@
       <div class="grid" id="popGrid"></div>
     </section>
 
-    <!-- BUNDLES -->
+    <!-- SPECIAL BUNDLES -->
     <section class="sec" id="bundleSection">
       <div class="sec-head">
         <h2>📦 Наборҳои махсус</h2>
-        <a href="#bundleSection">Ҳамаи наборҳо →</a>
+
+        <a href="bundles.html">
+          Ҳамаи наборҳо →
+        </a>
       </div>
 
       <div class="grid" id="bundleGrid">
@@ -237,7 +197,10 @@
     <section class="sec" id="russianSection">
       <div class="sec-head">
         <h2>🇷🇺 Китобҳои русӣ</h2>
-        <a href="catalog.html">Ҳамаи китобҳо →</a>
+
+        <a href="russian.html">
+          Ҳамаи китобҳои русӣ →
+        </a>
       </div>
 
       <div class="grid" id="russianGrid">
@@ -257,4 +220,3 @@
 
 </body>
 </html>
-```
