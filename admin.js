@@ -1,5 +1,5 @@
 
-/* BOOKSPRIME — Admin Dashboard */
+/* BOOKSPRIME — Admin Dashboard + Bundles */
 (function () {
   "use strict";
 
@@ -9,11 +9,8 @@
   const page = document.body.dataset.page;
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;"
   }[c]));
 
   function show(type, text) {
@@ -25,6 +22,13 @@
 
   function showFeedback(type, text) {
     const m = $("#feedbackMsg");
+    if (!m) return;
+    m.className = "msg " + type;
+    m.textContent = text;
+  }
+
+  function showBundle(type, text) {
+    const m = $("#bundleMsg");
     if (!m) return;
     m.className = "msg " + type;
     m.textContent = text;
@@ -70,13 +74,10 @@
 
       try {
         const { error } = await DB.auth.signInWithPassword({
-          email,
-          password
+          email, password
         });
 
-        if (error) {
-          throw new Error("Email ё парол нодуруст аст.");
-        }
+        if (error) throw new Error("Email ё парол нодуруст аст.");
 
         if (!(await isAdmin())) {
           await DB.auth.signOut();
@@ -93,12 +94,13 @@
     });
   }
 
-  /* DASHBOARD STATE */
+  /* STATE */
 
   let books = [];
   let feedbacks = [];
+  let bundles = [];
 
-  /* ADMIN TABS */
+  /* TABS */
 
   function initAdminTabs() {
     const tabs = document.querySelectorAll(".admin-tab");
@@ -152,12 +154,21 @@
     $("#bookForm").addEventListener("submit", save);
     $("#cancelBtn").onclick = resetForm;
     $("#rows").addEventListener("click", rowClick);
-
     $("#feedbackRows").addEventListener("click", feedbackClick);
+
+    // Bundles
+    $("#bundleForm").addEventListener("submit", saveBundle);
+    $("#bundleCancelBtn").addEventListener("click", resetBundleForm);
+    $("#bundleRows").addEventListener("click", bundleRowClick);
+    $("#bundleBooksList").addEventListener("change", updateBundleSelection);
+    $("#bundleOldPrice").addEventListener("input", updateBundlePricePreview);
+    $("#bundlePrice").addEventListener("input", updateBundlePricePreview);
 
     await Promise.all([
       loadList(),
-      loadFeedback()
+      loadFeedback(),
+      loadBundleBooks(),
+      loadBundles()
     ]);
   }
 
@@ -194,12 +205,8 @@
     const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
 
     const { error } = await DB.storage.from(C.BUCKET).upload(
-      path,
-      file,
-      {
-        contentType: file.type,
-        upsert: false
-      }
+      path, file,
+      { contentType: file.type, upsert: false }
     );
 
     if (error) {
@@ -222,9 +229,7 @@
     if (!file) return true;
 
     return [
-      "image/jpeg",
-      "image/png",
-      "image/webp"
+      "image/jpeg", "image/png", "image/webp"
     ].includes(file.type) &&
       file.size <= maxMB * 1024 * 1024;
   }
@@ -252,52 +257,32 @@
 
     $("#rows").innerHTML = books.map(b => `
       <tr>
-        <td>
-          <img src="${esc(b.image_url)}" alt="">
-        </td>
-
+        <td><img src="${esc(b.image_url)}" alt=""></td>
         <td>${esc(b.title)}</td>
-
         <td>${Number(b.price)}</td>
-
         <td>
           ${b.is_active
-            ? "Фаъол"
+            ? '<span class="tag-on">Фаъол</span>'
             : '<span class="tag-off">Пинҳон</span>'}
         </td>
-
         <td>
           <div class="act">
-            <button
-              class="btn btn-sm btn-ghost"
-              data-edit="${esc(b.id)}">
-              Таҳрир
-            </button>
-
-            <button
-              class="btn btn-sm btn-danger"
-              data-del="${esc(b.id)}">
-              Нест
-            </button>
+            <button class="btn btn-ghost" data-edit="${esc(b.id)}">Таҳрир</button>
+            <button class="btn btn-danger" data-del="${esc(b.id)}">Нест</button>
           </div>
         </td>
       </tr>
     `).join("") || `
-      <tr>
-        <td colspan="5">Ҳоло китобе нест.</td>
-      </tr>
+      <tr><td colspan="5">Ҳоло китобе нест.</td></tr>
     `;
   }
 
   function resetForm() {
     $("#bookForm").reset();
-
     $("#bookId").value = "";
     $("#preview").hidden = true;
-
-    $("#formTitle").textContent = "Китоби нав илова кардан";
-    $("#saveBtn").textContent = "Add Book";
-
+    $("#formTitle").textContent = "➕ Иловаи китоби нав";
+    $("#saveBtn").textContent = "💾 Сабт кардан";
     $("#cancelBtn").hidden = true;
     $("#is_active").checked = true;
   }
@@ -307,10 +292,7 @@
     const del = e.target.closest("[data-del]");
 
     if (ed) {
-      const b = books.find(
-        x => String(x.id) === ed.dataset.edit
-      );
-
+      const b = books.find(x => String(x.id) === ed.dataset.edit);
       if (!b) return;
 
       $("#bookId").value = b.id;
@@ -326,25 +308,16 @@
 
       $("#preview").src = b.image_url;
       $("#preview").hidden = false;
-
       $("#image").value = "";
 
       $("#formTitle").textContent = "Таҳрири китоб";
       $("#saveBtn").textContent = "Захира кардан";
       $("#cancelBtn").hidden = false;
 
-      const more = document.querySelector(".more");
-      if (more) more.open = true;
-
-      window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    if (del) {
-      remove(del.dataset.del);
-    }
+    if (del) remove(del.dataset.del);
   }
 
   async function save(e) {
@@ -352,7 +325,6 @@
 
     const id = $("#bookId").value;
     const file = $("#image").files[0];
-
     const title = $("#title").value.trim();
     const price = parseFloat($("#price").value);
     const description = $("#description").value.trim();
@@ -369,16 +341,11 @@
       return show("err", "Танҳо JPG, PNG ё WebP то 5 MB қабул мешавад.");
     }
 
-    if (title.length < 2) {
-      return show("err", "Номи китобро ворид кунед.");
-    }
-
-    if (!(price > 0)) {
-      return show("err", "Нарх бояд аз 0 калон бошад.");
-    }
+    if (title.length < 2) return show("err", "Номи китобро ворид кунед.");
+    if (!(price > 0)) return show("err", "Нарх бояд аз 0 калон бошад.");
 
     if (oldPrice !== null && !(oldPrice > 0)) {
-      return show("err", "Нархи пештара нодуруст аст.");
+      return show("err", "Нархи пешина нодуруст аст.");
     }
 
     if (description.length < 10) {
@@ -386,7 +353,6 @@
     }
 
     const btn = $("#saveBtn");
-
     btn.disabled = true;
     btn.textContent = "Лутфан интизор шавед...";
 
@@ -410,66 +376,41 @@
       }
 
       const res = id
-        ? await DB.from("books")
-            .update(row)
-            .eq("id", id)
-            .select()
-            .single()
-        : await DB.from("books")
-            .insert(row)
-            .select()
-            .single();
+        ? await DB.from("books").update(row).eq("id", id).select().single()
+        : await DB.from("books").insert(row).select().single();
 
       if (res.error) {
         throw new Error("Захира нашуд: " + res.error.message);
       }
 
       if (id && file) {
-        const old = books.find(
-          b => String(b.id) === String(id)
-        );
-
-        if (old) {
-          await deleteUploadedImage(old.image_url);
-        }
+        const old = books.find(b => String(b.id) === String(id));
+        if (old) await deleteUploadedImage(old.image_url);
       }
 
-      show(
-        "ok",
-        id ? "Китоб навсозӣ шуд." : "Китоб илова шуд."
-      );
-
+      show("ok", id ? "Китоб навсозӣ шуд." : "Китоб илова шуд.");
       resetForm();
       await loadList();
+      await loadBundleBooks();
 
     } catch (err) {
       console.error(err);
-
-      if (newUrl) {
-        await deleteUploadedImage(newUrl);
-      }
-
+      if (newUrl) await deleteUploadedImage(newUrl);
       show("err", err.message);
 
     } finally {
       btn.disabled = false;
-
       btn.textContent = $("#bookId").value
         ? "Захира кардан"
-        : "Add Book";
+        : "💾 Сабт кардан";
     }
   }
 
   async function remove(id) {
-    const b = books.find(
-      x => String(x.id) === String(id)
-    );
-
+    const b = books.find(x => String(x.id) === String(id));
     if (!b) return;
 
-    if (!confirm(
-      `«${b.title}» нест карда шавад? Ин амалро бозгардонида намешавад.`
-    )) return;
+    if (!confirm(`«${b.title}» нест карда шавад?`)) return;
 
     const { data, error } = await DB
       .from("books")
@@ -477,26 +418,19 @@
       .eq("id", id)
       .select();
 
-    if (error) {
-      return show("err", "Нест нашуд: " + error.message);
-    }
+    if (error) return show("err", "Нест нашуд: " + error.message);
 
     if (!data || !data.length) {
-      return show(
-        "err",
-        "Иҷозат нест ё китоб аллакай нест шудааст."
-      );
+      return show("err", "Иҷозат нест ё китоб аллакай нест шудааст.");
     }
 
     await deleteUploadedImage(b.image_url);
 
-    if (String($("#bookId").value) === String(id)) {
-      resetForm();
-    }
+    if (String($("#bookId").value) === String(id)) resetForm();
 
     show("ok", "Китоб нест карда шуд.");
-
     await loadList();
+    await loadBundleBooks();
   }
 
   /* FEEDBACK MANAGEMENT */
@@ -513,33 +447,19 @@
 
     if (error) {
       console.error(error);
-
-      showFeedback(
-        "err",
-        "Фикрҳо бор нашуданд: " + error.message
-      );
-
-      $("#feedbackRows").innerHTML = `
-        <tr>
-          <td colspan="5">
-            Хатогӣ ҳангоми бор кардани фикрҳо.
-          </td>
-        </tr>
-      `;
-
+      showFeedback("err", "Фикрҳо бор нашуданд: " + error.message);
+      $("#feedbackRows").innerHTML =
+        '<tr><td colspan="5">Хатогӣ ҳангоми бор кардани фикрҳо.</td></tr>';
       return;
     }
 
     feedbacks = data || [];
 
     $("#feedbackTotal").textContent = feedbacks.length;
-
     $("#feedbackPending").textContent =
       feedbacks.filter(x => x.status === "pending").length;
-
     $("#feedbackApproved").textContent =
       feedbacks.filter(x => x.status === "approved").length;
-
     $("#feedbackRejected").textContent =
       feedbacks.filter(x => x.status === "rejected").length;
 
@@ -548,97 +468,45 @@
         ? new Date(f.created_at).toLocaleString("tg-TJ")
         : "—";
 
-      let statusText = "Интизорӣ";
-      let statusClass = "tag-off";
+      const statusText = {
+        pending: "Интизорӣ",
+        approved: "Нашршуда",
+        rejected: "Радшуда"
+      }[f.status] || f.status;
 
-      if (f.status === "approved") {
-        statusText = "Нашршуда";
-        statusClass = "tag-on";
-      }
-
-      if (f.status === "rejected") {
-        statusText = "Радшуда";
-      }
+      const statusClass = f.status === "approved" ? "tag-on" : "tag-off";
 
       let actions = "";
 
       if (f.status === "pending") {
         actions = `
-          <button
-            class="btn btn-sm"
-            data-feedback-action="approve"
-            data-id="${esc(f.id)}">
-            Нашр кардан
-          </button>
-
-          <button
-            class="btn btn-sm btn-ghost"
-            data-feedback-action="reject"
-            data-id="${esc(f.id)}">
-            Рад кардан
-          </button>
+          <button class="btn" data-feedback-action="approve" data-id="${esc(f.id)}">Нашр кардан</button>
+          <button class="btn btn-ghost" data-feedback-action="reject" data-id="${esc(f.id)}">Рад кардан</button>
         `;
       } else if (f.status === "approved") {
         actions = `
-          <button
-            class="btn btn-sm btn-ghost"
-            data-feedback-action="reject"
-            data-id="${esc(f.id)}">
-            Пинҳон кардан
-          </button>
+          <button class="btn btn-ghost" data-feedback-action="reject" data-id="${esc(f.id)}">Пинҳон кардан</button>
         `;
       } else {
         actions = `
-          <button
-            class="btn btn-sm"
-            data-feedback-action="approve"
-            data-id="${esc(f.id)}">
-            Нашр кардан
-          </button>
+          <button class="btn" data-feedback-action="approve" data-id="${esc(f.id)}">Нашр кардан</button>
         `;
       }
 
       actions += `
-        <button
-          class="btn btn-sm btn-danger"
-          data-feedback-action="delete"
-          data-id="${esc(f.id)}">
-          Нест кардан
-        </button>
+        <button class="btn btn-danger" data-feedback-action="delete" data-id="${esc(f.id)}">Нест кардан</button>
       `;
 
       return `
         <tr>
-          <td>
-            <b>${esc(f.name)}</b>
-          </td>
-
-          <td style="min-width:220px;white-space:normal">
-            ${esc(f.message)}
-          </td>
-
+          <td><b>${esc(f.name)}</b></td>
+          <td style="min-width:220px;white-space:normal">${esc(f.message)}</td>
           <td>${esc(date)}</td>
-
-          <td>
-            <span class="${statusClass}">
-              ${statusText}
-            </span>
-          </td>
-
-          <td>
-            <div class="act" style="flex-wrap:wrap">
-              ${actions}
-            </div>
-          </td>
+          <td><span class="${statusClass}">${esc(statusText)}</span></td>
+          <td><div class="act">${actions}</div></td>
         </tr>
       `;
-    }).join("") || `
-      <tr>
-        <td colspan="5">
-          Ҳоло ягон фикру мулоҳиза нест.
-        </td>
-      </tr>
-    `;
+    }).join("") || '<tr><td colspan="5">Ҳоло ягон фикру мулоҳиза нест.</td></tr>';
   }
 
   async function feedbackClick(e) {
@@ -647,49 +515,29 @@
 
     const id = btn.dataset.id;
     const action = btn.dataset.feedbackAction;
-
-    const feedback = feedbacks.find(
-      f => String(f.id) === String(id)
-    );
+    const feedback = feedbacks.find(f => String(f.id) === String(id));
 
     if (!feedback) return;
 
     if (action === "delete") {
-      if (!confirm("Ин фикр пурра нест карда шавад?")) {
-        return;
-      }
+      if (!confirm("Ин фикр пурра нест карда шавад?")) return;
 
       btn.disabled = true;
 
-      const { error } = await DB
-        .from("feedbacks")
-        .delete()
-        .eq("id", id);
+      const { error } = await DB.from("feedbacks").delete().eq("id", id);
 
       if (error) {
-        showFeedback(
-          "err",
-          "Фикр нест карда нашуд: " + error.message
-        );
-
+        showFeedback("err", "Фикр нест карда нашуд: " + error.message);
         btn.disabled = false;
         return;
       }
 
       showFeedback("ok", "Фикр нест карда шуд.");
-
       await loadFeedback();
       return;
     }
 
-    const newStatus = action === "approve"
-      ? "approved"
-      : action === "reject"
-        ? "rejected"
-        : null;
-
-    if (!newStatus) return;
-
+    const newStatus = action === "approve" ? "approved" : "rejected";
     btn.disabled = true;
 
     const { error } = await DB
@@ -698,23 +546,337 @@
       .eq("id", id);
 
     if (error) {
-      showFeedback(
-        "err",
-        "Ҳолати фикр тағйир дода нашуд: " + error.message
-      );
-
+      showFeedback("err", "Ҳолати фикр тағйир дода нашуд: " + error.message);
       btn.disabled = false;
       return;
     }
 
-    showFeedback(
-      "ok",
-      newStatus === "approved"
-        ? "Фикр дар сайт нашр шуд."
-        : "Фикр рад ё пинҳон карда шуд."
-    );
+    showFeedback("ok", newStatus === "approved"
+      ? "Фикр дар сайт нашр шуд."
+      : "Фикр рад ё пинҳон карда шуд.");
 
     await loadFeedback();
+  }
+
+  /* BUNDLE MANAGEMENT */
+
+  async function loadBundleBooks() {
+    $("#bundleBooksLoader").hidden = false;
+
+    const { data, error } = await DB
+      .from("books")
+      .select("id,title,author,price,image_url,is_active")
+      .order("created_at", { ascending: false });
+
+    $("#bundleBooksLoader").hidden = true;
+
+    if (error) {
+      $("#bundleBooksLoader").textContent =
+        "Китобҳо бор нашуданд: " + error.message;
+      return;
+    }
+
+    books = data || books;
+
+    const giftSelect = $("#bundleGiftBook");
+    const previousGift = giftSelect.value;
+
+    giftSelect.innerHTML =
+      '<option value="">Бе тӯҳфа</option>' +
+      books.map(b => `
+        <option value="${esc(b.id)}">
+          ${esc(b.title)}${b.is_active ? "" : " (ғайрифаъол)"}
+        </option>
+      `).join("");
+
+    if (books.some(b => String(b.id) === previousGift)) {
+      giftSelect.value = previousGift;
+    }
+
+    renderBundleBooks();
+  }
+
+  function renderBundleBooks(selectedIds = []) {
+    const selected = new Set(selectedIds.map(String));
+
+    $("#bundleBooksList").innerHTML = books.map(b => `
+      <label class="bundle-book-option">
+        <input
+          type="checkbox"
+          name="bundleBook"
+          value="${esc(b.id)}"
+          ${selected.has(String(b.id)) ? "checked" : ""}
+        >
+
+        <img src="${esc(b.image_url || "")}" alt="">
+
+        <span class="bundle-book-info">
+          <strong>${esc(b.title)}</strong>
+          <small>${Number(b.price || 0)} сомонӣ</small>
+        </span>
+      </label>
+    `).join("") || '<p class="admin-muted">Аввал китоб илова кун.</p>';
+
+    updateBundleSelection();
+  }
+
+  function updateBundleSelection() {
+    const count = document.querySelectorAll(
+      '#bundleBooksList input[name="bundleBook"]:checked'
+    ).length;
+
+    $("#bundleSelectionCount").textContent =
+      count + " китоб интихоб шудааст";
+  }
+
+  function updateBundlePricePreview() {
+    const oldPrice = Number($("#bundleOldPrice").value);
+    const price = Number($("#bundlePrice").value);
+    const preview = $("#bundlePricePreview");
+
+    if (!(price > 0)) {
+      preview.textContent = "Нархи наборро ворид кун.";
+      return;
+    }
+
+    if (oldPrice > price) {
+      const discount = Math.round((1 - price / oldPrice) * 100);
+
+      preview.innerHTML = `
+        <div>
+          <strong>${price.toFixed(2)} сомонӣ</strong>
+          <span style="text-decoration:line-through;margin-left:8px">
+            ${oldPrice.toFixed(2)} сомонӣ
+          </span>
+        </div>
+        <span class="tag-on">−${discount}% тахфиф</span>
+      `;
+    } else {
+      preview.innerHTML = `<strong>${price.toFixed(2)} сомонӣ</strong>`;
+    }
+  }
+
+  function selectedBundleBookIds() {
+    return [...document.querySelectorAll(
+      '#bundleBooksList input[name="bundleBook"]:checked'
+    )].map(input => input.value);
+  }
+
+  function resetBundleForm() {
+    $("#bundleForm").reset();
+    $("#bundleId").value = "";
+    $("#bundleActive").checked = true;
+    $("#bundleGiftBook").value = "";
+    renderBundleBooks();
+    updateBundlePricePreview();
+
+    $("#bundleSaveBtn").textContent = "💾 Сабти набор";
+    showBundle("", "");
+  }
+
+  async function saveBundle(e) {
+    e.preventDefault();
+
+    const id = $("#bundleId").value;
+    const name = $("#bundleName").value.trim();
+    const description = $("#bundleDescription").value.trim();
+    const bookIds = selectedBundleBookIds();
+    const giftBookId = $("#bundleGiftBook").value || null;
+    const oldPrice = $("#bundleOldPrice").value
+      ? Number($("#bundleOldPrice").value)
+      : null;
+    const price = Number($("#bundlePrice").value);
+
+    if (name.length < 2) {
+      return showBundle("err", "Номи наборро ворид кун.");
+    }
+
+    if (!bookIds.length) {
+      return showBundle("err", "Ақаллан як китоб интихоб кун.");
+    }
+
+    if (giftBookId && bookIds.includes(giftBookId)) {
+      return showBundle("err", "Китоби тӯҳфаро аз китобҳои асосӣ ҷудо интихоб кун.");
+    }
+
+    if (!(price > 0)) {
+      return showBundle("err", "Нархи ҳозира бояд аз 0 калон бошад.");
+    }
+
+    if (oldPrice !== null && (!(oldPrice > 0) || oldPrice <= price)) {
+      return showBundle("err", "Нархи пешина бояд аз нархи ҳозира калон бошад.");
+    }
+
+    const btn = $("#bundleSaveBtn");
+    btn.disabled = true;
+    btn.textContent = "Сабт шуда истодааст...";
+
+    try {
+      const row = {
+        name,
+        description,
+        price,
+        old_price: oldPrice,
+        book_ids: bookIds,
+        gift_book_id: giftBookId,
+        is_active: $("#bundleActive").checked
+      };
+
+      const result = id
+        ? await DB.from("book_bundles")
+            .update(row)
+            .eq("id", id)
+            .select()
+            .single()
+        : await DB.from("book_bundles")
+            .insert(row)
+            .select()
+            .single();
+
+      if (result.error) {
+        throw new Error(result.error.message);
+      }
+
+      showBundle("ok", id
+        ? "Набор навсозӣ шуд!"
+        : "Набор бомуваффақият сохта шуд!");
+
+      resetBundleForm();
+      await loadBundles();
+
+    } catch (err) {
+      console.error(err);
+      showBundle("err", "Набор сабт нашуд: " + err.message);
+
+    } finally {
+      btn.disabled = false;
+      btn.textContent = $("#bundleId").value
+        ? "Захира кардан"
+        : "💾 Сабти набор";
+    }
+  }
+
+  async function loadBundles() {
+    $("#bundleLoader").hidden = false;
+
+    const { data, error } = await DB
+      .from("book_bundles")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    $("#bundleLoader").hidden = true;
+
+    if (error) {
+      $("#bundleLoader").textContent =
+        "Наборҳо бор нашуданд: " + error.message;
+      return;
+    }
+
+    bundles = data || [];
+    $("#bundleCount").textContent = bundles.length;
+
+    $("#bundleRows").innerHTML = bundles.map(bundle => {
+      const ids = Array.isArray(bundle.book_ids) ? bundle.book_ids : [];
+
+      const selectedBooks = ids.map(id =>
+        books.find(b => String(b.id) === String(id))
+      ).filter(Boolean);
+
+      const covers = selectedBooks.slice(0, 5).map(b => `
+        <img src="${esc(b.image_url || "")}" alt="${esc(b.title)}" title="${esc(b.title)}">
+      `).join("");
+
+      const gift = bundle.gift_book_id
+        ? books.find(b => String(b.id) === String(bundle.gift_book_id))
+        : null;
+
+      return `
+        <tr>
+          <td><b>${esc(bundle.name)}</b></td>
+          <td>
+            <div class="bundle-table-books">
+              ${covers}
+              ${gift ? '<span title="Китоби тӯҳфа">🎁</span>' : ""}
+              <small>${ids.length} китоб</small>
+            </div>
+          </td>
+          <td>
+            <b>${Number(bundle.price).toFixed(2)}</b>
+            ${bundle.old_price
+              ? `<br><small style="text-decoration:line-through;color:#a5b0c2">${Number(bundle.old_price).toFixed(2)}</small>`
+              : ""}
+          </td>
+          <td>
+            ${bundle.is_active
+              ? '<span class="tag-on">Фаъол</span>'
+              : '<span class="tag-off">Пинҳон</span>'}
+          </td>
+          <td>
+            <div class="act">
+              <button class="btn btn-ghost" data-bundle-edit="${esc(bundle.id)}">Таҳрир</button>
+              <button class="btn btn-danger" data-bundle-del="${esc(bundle.id)}">Нест</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join("") || '<tr><td colspan="5">Ҳоло наборе сохта нашудааст.</td></tr>';
+  }
+
+  function bundleRowClick(e) {
+    const edit = e.target.closest("[data-bundle-edit]");
+    const del = e.target.closest("[data-bundle-del]");
+
+    if (edit) {
+      const bundle = bundles.find(
+        b => String(b.id) === edit.dataset.bundleEdit
+      );
+
+      if (!bundle) return;
+
+      $("#bundleId").value = bundle.id;
+      $("#bundleName").value = bundle.name || "";
+      $("#bundleDescription").value = bundle.description || "";
+      $("#bundleOldPrice").value = bundle.old_price ?? "";
+      $("#bundlePrice").value = bundle.price ?? "";
+      $("#bundleGiftBook").value = bundle.gift_book_id || "";
+      $("#bundleActive").checked = !!bundle.is_active;
+
+      renderBundleBooks(bundle.book_ids || []);
+
+      $("#bundleSaveBtn").textContent = "Захира кардани тағйирот";
+      updateBundlePricePreview();
+
+      document.querySelector('[data-tab="bundlesPanel"]').click();
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    if (del) {
+      deleteBundle(del.dataset.bundleDel);
+    }
+  }
+
+  async function deleteBundle(id) {
+    const bundle = bundles.find(b => String(b.id) === String(id));
+    if (!bundle) return;
+
+    if (!confirm(`Набори «${bundle.name}» нест карда шавад?`)) return;
+
+    const { error } = await DB
+      .from("book_bundles")
+      .delete()
+      .eq("id", id);
+
+    if (error) {
+      return showBundle("err", "Набор нест карда нашуд: " + error.message);
+    }
+
+    if (String($("#bundleId").value) === String(id)) {
+      resetBundleForm();
+    }
+
+    showBundle("ok", "Набор нест карда шуд.");
+    await loadBundles();
   }
 
   /* START */
