@@ -1,4 +1,3 @@
-
 /* BOOKSPRIME — Customer Website Script */
 (function () {
   "use strict";
@@ -40,7 +39,7 @@
     oscillator.stop(now + 0.26);
   }
 
-  // Safe configuration
+  // Configuration
   const C = window.BOOKSPRIME_CONFIG || {};
   const DB = window.BOOKSPRIME_DB || null;
 
@@ -60,7 +59,6 @@
 
   /* ---------- Icons ---------- */
 
-  // FIXED: missing backtick before SVG
   const s = (p, extra = "") =>
     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
       stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -633,11 +631,22 @@
 
   function isRussianBook(book) {
     const value = String(
-      book.language ?? book.lang ?? book.book_language ??
-      book.edition_language ?? book.language_code ?? ""
+      book.language ??
+      book.lang ??
+      book.book_language ??
+      book.edition_language ??
+      book.language_code ??
+      ""
     ).toLowerCase().trim();
 
-    return ["ru", "rus", "russian", "рус", "русский", "русский язык"].includes(value);
+    return [
+      "ru",
+      "rus",
+      "russian",
+      "рус",
+      "русский",
+      "русский язык"
+    ].includes(value);
   }
 
   /* ---------- HOME PAGE ---------- */
@@ -662,6 +671,7 @@
       await loadBooks();
 
       const books = [...BOOKS];
+
       const newest = [...books].sort((a, b) =>
         new Date(b.created_at || 0) - new Date(a.created_at || 0)
       );
@@ -669,7 +679,9 @@
       newGrid.innerHTML = newest.slice(0, 5).map(card).join("") ||
         `<div class="notice">${t("empty_catalog")}</div>`;
 
-      const popular = books.filter(book => book.is_popular === true).slice(0, 5);
+      const popular = books
+        .filter(book => book.is_popular === true)
+        .slice(0, 5);
 
       if (popSec && popGrid) {
         popSec.hidden = !popular.length;
@@ -722,7 +734,8 @@
   /* ---------- RUSSIAN BOOKS PAGE ---------- */
 
   async function pageRussian() {
-    const root = $("#russianRoot");
+    // Supports both old and current HTML IDs
+    const root = $("#russianRoot") || $("#russianGrid");
     if (!root) return;
 
     root.innerHTML = loader;
@@ -1088,7 +1101,8 @@
   }
 
   async function pageBundles() {
-    const root = $("#bundlesRoot");
+    // Supports both old and current HTML IDs
+    const root = $("#bundlesRoot") || $("#bundleGrid");
     if (!root) return;
 
     root.innerHTML = '<div class="bp-loading">Наборҳо бор шуда истодаанд...</div>';
@@ -1101,6 +1115,7 @@
     try {
       await loadBooks();
     } catch (bookError) {
+      console.error("BOOKSPRIME BOOKS ERROR:", bookError);
       root.innerHTML = errBox(bookError);
       return;
     }
