@@ -6,7 +6,7 @@
 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
 const soundContext = AudioContextClass ? new AudioContextClass() : null;
 
-function playCartSound(type = "add") {
+function playCartSound(type = "add") { 
   if (!soundContext) return;
 
   if (soundContext.state === "suspended") {
