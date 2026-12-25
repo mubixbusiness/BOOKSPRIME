@@ -1,4 +1,3 @@
-
 /* BOOKSPRIME — Customer Website Script */
 (function () {
   "use strict";
@@ -721,315 +720,22 @@
               : lang === "en" ? "No bundles yet."
               : "Ҳоло набор илова нашудааст."
             }</div>`;
+
+        if (bundleSec) bundleSec.hidden = false;
       }
     } catch (error) {
+      console.error("BOOKSPRIME HOME ERROR:", error);
       newGrid.innerHTML = errBox(error);
       if (bundleGrid) bundleGrid.innerHTML = errBox(error);
       if (russianGrid) russianGrid.innerHTML = errBox(error);
     }
   }
 
-  /* ---------- BUNDLE HELPERS ---------- */
+  /* ---------- RUSSIAN BOOKS PAGE ---------- */
 
-  function bundleBookList(bundle) {
-    const ids = Array.isArray(bundle.book_ids) ? bundle.book_ids : [];
-
-    return ids.map(id => BOOKS.find(book =>
-      String(book.id) === String(id)
-    )).filter(Boolean);
-  }
-
-  function bundleCard(bundle) {
-    const books = bundleBookList(bundle);
-    const cover = bundle.cover_image_url ||
-      books[0]?.image_url || "";
-
-    const oldPrice = Number(bundle.old_price || 0);
-    const price = Number(bundle.bundle_price || 0);
-    const discount = oldPrice > price && oldPrice > 0
-      ? Math.round((oldPrice - price) / oldPrice * 100)
-      : 0;
-
-    return `
-      <article class="bp-premium-card">
-        <a class="bp-premium-cover"
-           href="bundles.html?id=${encodeURIComponent(bundle.id)}">
-          ${discount ? `<span class="bp-premium-discount">−${discount}%</span>` : ""}
-          <img src="${esc(cover)}" loading="lazy"
-               alt="${esc(bundle.title)}">
-        </a>
-
-        <div class="bp-premium-info">
-          <h3>${esc(bundle.title)}</h3>
-          ${bundle.description ? `
-            <p>${esc(bundle.description)}</p>
-          ` : ""}
-
-          <div class="bp-premium-books">
-            <span>${ICON.gift}</span>
-            <span>${books.length} китоб дар набор</span>
-          </div>
-
-          <div class="bp-premium-prices">
-            <strong>${money(price)}</strong>
-            ${oldPrice > price ? `<del>${money(oldPrice)}</del>` : ""}
-          </div>
-
-          <div class="bp-premium-actions">
-            <button class="btn" data-bundle-add="${esc(bundle.id)}">
-              ${ICON.cart}${t("add")}
-            </button>
-            <a href="bundles.html?id=${encodeURIComponent(bundle.id)}"
-               class="bp-premium-details">
-              Маълумоти бештар
-            </a>
-          </div>
-        </div>
-      </article>
-    `;
-  }
-
-  function bundleItems(bundle) {
-    return bundleBookList(bundle).map(book => ({
-      id: book.id,
-      title: book.title,
-      image: book.image_url,
-      price: Number(book.price || 0)
-    }));
-  }
-
-  /* ---------- ADD BUNDLE TO CART ---------- */
-
-  function addBundleToCart(id) {
-    const bundle = PUBLIC_BUNDLES.find(item =>
-      String(item.id) === String(id)
-    );
-
-    if (!bundle) return;
-
-    const cart = getCart();
-    const existing = cart.find(item =>
-      item.type === "bundle" &&
-      String(item.id) === String(bundle.id)
-    );
-
-    if (existing) {
-      existing.qty = Number(existing.qty || 1) + 1;
-    } else {
-      cart.push({
-        id: bundle.id,
-        type: "bundle",
-        title: bundle.title,
-        price: Number(bundle.bundle_price || 0),
-        old_price: Number(bundle.old_price || 0),
-        image_url: bundle.cover_image_url ||
-          bundleBookList(bundle)[0]?.image_url || "",
-        description: bundle.description || "",
-        book_ids: bundle.book_ids || [],
-        qty: 1
-      });
-    }
-
-    setCart(cart);
-    playCartSound("add");
-    toast(t("added"));
-  }
-
-  /* ---------- BUNDLE DETAILS MODAL ---------- */
-
-  function closeBundleModal() {
-    const modal = $("#bundleModal");
-    if (modal) modal.remove();
-    document.body.classList.remove("modal-open");
-  }
-
-  function renderBundleModal(bundle) {
-    closeBundleModal();
-
-    const books = bundleItems(bundle);
-    const cover = bundle.cover_image_url ||
-      books[0]?.image || "";
-
-    const oldPrice = Number(bundle.old_price || 0);
-    const price = Number(bundle.bundle_price || 0);
-
-    const modal = document.createElement("div");
-    modal.id = "bundleModal";
-    modal.className = "bp-modal";
-
-    modal.innerHTML = `
-      <div class="bp-modal-backdrop" data-bundle-close></div>
-
-      <section class="bp-modal-content" role="dialog"
-               aria-modal="true" aria-label="${esc(bundle.title)}">
-
-        <button class="bp-modal-close" data-bundle-close
-                aria-label="Close">×</button>
-
-        <div class="bp-modal-layout">
-          <div class="bp-modal-image">
-            <img id="bundleMainImage"
-                 src="${esc(cover)}"
-                 alt="${esc(bundle.title)}">
-          </div>
-
-          <div class="bp-modal-info">
-            <span class="bp-modal-label">${ICON.gift} BOOKSPRIME НАБОР</span>
-
-            <h2>${esc(bundle.title)}</h2>
-
-            ${bundle.description ? `
-              <p class="bp-modal-description">
-                ${esc(bundle.description)}
-              </p>
-            ` : ""}
-
-            <div class="bp-modal-price">
-              <strong>${money(price)}</strong>
-              ${oldPrice > price ? `<del>${money(oldPrice)}</del>` : ""}
-            </div>
-
-            <div class="bp-modal-includes">
-              <h3>Дар дохили набор:</h3>
-
-              ${books.map(book => `
-                <div class="bp-modal-book">
-                  <img src="${esc(book.image || "")}"
-                       alt="${esc(book.title)}">
-                  <div>
-                    <b>${esc(book.title)}</b>
-                    <small>${money(book.price)}</small>
-                  </div>
-                </div>
-              `).join("")}
-
-              ${bundle.gift_text ? `
-                <div class="bp-modal-gift">
-                  ${ICON.gift}
-                  <span>${esc(bundle.gift_text)}</span>
-                </div>
-              ` : ""}
-            </div>
-
-            <button class="btn bp-modal-add"
-                    data-bundle-add="${esc(bundle.id)}">
-              ${ICON.cart} ${t("add")}
-            </button>
-          </div>
-        </div>
-      </section>
-    `;
-
-    document.body.appendChild(modal);
-    document.body.classList.add("modal-open");
-
-    modal.querySelectorAll("[data-bundle-close]").forEach(button => {
-      button.addEventListener("click", closeBundleModal);
-    });
-
-    document.addEventListener("keydown", function escModal(event) {
-      if (event.key === "Escape") {
-        closeBundleModal();
-        document.removeEventListener("keydown", escModal);
-      }
-    });
-  }
-
-  /* ---------- BUNDLES PAGE ---------- */
-
-  async function pageBundles() {
-    const grid = $("#bundlesGrid") || $("#bundleGrid");
-    if (!grid) return;
-
-    grid.innerHTML = loader;
-
-    try {
-      await loadBooks();
-
-      const { data, error } = await DB
-        .from("book_bundles")
-        .select("*")
-        .eq("is_active", true)
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-
-      PUBLIC_BUNDLES = data || [];
-
-      const selectedId = params.get("id");
-
-      if (selectedId) {
-        const selected = PUBLIC_BUNDLES.find(item =>
-          String(item.id) === String(selectedId)
-        );
-
-        if (selected) {
-          grid.innerHTML = bundleCard(selected);
-          renderBundleModal(selected);
-          return;
-        }
-      }
-
-      grid.innerHTML = PUBLIC_BUNDLES.length
-        ? PUBLIC_BUNDLES.map(bundleCard).join("")
-        : `<div class="notice">Ҳоло набор илова нашудааст.</div>`;
-
-    } catch (error) {
-      grid.innerHTML = errBox(error);
-    }
-  }
-
-  /* ---------- CATALOG PAGE ---------- */
-
-  async function renderCatalog() {
-    const grid = $("#catalogGrid");
-    if (!grid) return;
-
-    grid.innerHTML = loader;
-
-    try {
-      await loadBooks();
-
-      let list = [...BOOKS];
-
-      const q = (params.get("q") || "").toLowerCase().trim();
-      const filter = params.get("filter");
-      const sort = params.get("sort");
-
-      if (q) {
-        list = list.filter(book =>
-          [book.title, book.author, book.category]
-            .some(value => String(value || "").toLowerCase().includes(q))
-        );
-      }
-
-      if (filter === "popular") {
-        list = list.filter(book => book.is_popular === true);
-      }
-
-      if (sort === "new") {
-        list.sort((a, b) =>
-          new Date(b.created_at || 0) - new Date(a.created_at || 0)
-        );
-      } else if (sort === "cheap") {
-        list.sort((a, b) => Number(a.price) - Number(b.price));
-      } else if (sort === "exp") {
-        list.sort((a, b) => Number(b.price) - Number(a.price));
-      }
-
-      grid.innerHTML = list.length
-        ? list.map(card).join("")
-        : `<div class="notice">${t("nothing")}</div>`;
-
-    } catch (error) {
-      grid.innerHTML = errBox(error);
-    }
-  }
-
-  /* ---------- BOOK DETAILS PAGE ---------- */
-
-  async function pageBook() {
-    const root = $("#bookDetails");
+  async function pageRussian() {
+    // Supports both old and current HTML IDs
+    const root = $("#russianRoot") || $("#russianGrid");
     if (!root) return;
 
     root.innerHTML = loader;
@@ -1037,472 +743,966 @@
     try {
       await loadBooks();
 
-      const id = params.get("id");
-      const book = BOOKS.find(item => String(item.id) === String(id));
+      const russianBooks = BOOKS.filter(isRussianBook);
 
-      if (!book) {
-        root.innerHTML = `<div class="notice">${t("not_found")}</div>`;
-        return;
-      }
-
-      root.innerHTML = `
-        <div class="book-detail">
-          <div class="book-detail-cover">
-            <img src="${esc(book.image_url || "")}"
-                 alt="${esc(book.title)}">
-          </div>
-
-          <div class="book-detail-info">
-            <h1>${esc(book.title)}</h1>
-
-            ${book.author ? `
-              <p><b>${t("author")}:</b> ${esc(book.author)}</p>
-            ` : ""}
-
-            ${book.category ? `
-              <p><b>${t("category")}:</b> ${esc(book.category)}</p>
-            ` : ""}
-
-            <div class="book-detail-price">
-              <strong>${money(book.price)}</strong>
-              ${isSale(book) ? `<del>${money(book.old_price)}</del>` : ""}
-            </div>
-
-            ${book.description ? `
-              <div class="book-description">
-                ${esc(book.description)}
-              </div>
-            ` : ""}
-
-            <button class="btn" data-add="${esc(book.id)}">
-              ${ICON.cart}${t("add")}
-            </button>
-
-            <a href="catalog.html" class="back-link">
-              ${ICON.back}${t("back")}
-            </a>
-          </div>
-        </div>
-      `;
-
+      root.innerHTML = russianBooks.length
+        ? russianBooks.map(card).join("")
+        : `<div class="notice">${
+            lang === "ru" ? "Русские книги пока не добавлены."
+            : lang === "en" ? "No Russian-language books yet."
+            : "Ҳоло китоби русӣ илова нашудааст."
+          }</div>`;
     } catch (error) {
+      console.error("RUSSIAN BOOKS ERROR:", error);
       root.innerHTML = errBox(error);
     }
   }
 
-  /* ---------- CART PAGE ---------- */
+  /* ---------- Catalog Categories ---------- */
 
-  function pageCart() {
-    const root = $("#cartContent");
-    if (!root) return;
+  const CATEGORIES = [
+    { key: "", label: "all" },
+    { key: "business", label: "cat_business" },
+    { key: "psychology", label: "cat_psychology" },
+    { key: "self", label: "cat_self" },
+    { key: "literature", label: "cat_literature" },
+    { key: "other", label: "cat_other" }
+  ];
 
-    function render() {
-      const cart = getCart();
-
-      if (!cart.length) {
-        root.innerHTML = `
-          <div class="cart-empty">
-            <div class="cart-empty-icon">${ICON.cart}</div>
-            <h2>${t("cart_empty")}</h2>
-            <p>${t("cart_empty_p")}</p>
-            <a href="catalog.html" class="btn">${t("go_catalog")}</a>
-          </div>
-        `;
-        updateCount();
-        return;
-      }
-
-      const total = cart.reduce((sum, item) =>
-        sum + Number(item.price || 0) * Number(item.qty || 1), 0
-      );
-
-      root.innerHTML = `
-        <div class="cart-layout">
-          <div class="cart-items">
-            ${cart.map((item, index) => `
-              <article class="cart-item">
-                <div class="cart-item-image">
-                  <img src="${esc(item.image_url || "")}"
-                       alt="${esc(item.title)}">
-                </div>
-
-                <div class="cart-item-info">
-                  <span class="cart-item-type">
-                    ${item.type === "bundle" ? "НАБОР BOOKSPRIME" : "КИТОБ"}
-                  </span>
-
-                  <h3>${esc(item.title)}</h3>
-
-                  ${item.description ? `
-                    <p>${esc(item.description)}</p>
-                  ` : ""}
-
-                  <strong>${money(item.price)}</strong>
-
-                  <div class="cart-quantity">
-                    <button data-qty-minus="${index}" aria-label="Кам кардан">−</button>
-                    <span>${Number(item.qty || 1)}</span>
-                    <button data-qty-plus="${index}" aria-label="Зиёд кардан">+</button>
-                  </div>
-
-                  <button class="cart-remove" data-remove="${index}">
-                    ${t("remove")}
-                  </button>
-                </div>
-
-                <div class="cart-item-subtotal">
-                  ${money(Number(item.price || 0) * Number(item.qty || 1))}
-                </div>
-              </article>
-            `).join("")}
-          </div>
-
-          <aside class="cart-summary">
-            <h2>${t("cart")}</h2>
-
-            <div class="cart-summary-line">
-              <span>${t("total")}</span>
-              <strong>${money(total)}</strong>
-            </div>
-
-            <button class="btn cart-order" id="orderWhatsApp">
-              ${ICON.phone} Фармоиш додан
-            </button>
-
-            <button class="cart-clear" id="clearCart">
-              ${t("clear")}
-            </button>
-          </aside>
-        </div>
-      `;
-
-      root.querySelectorAll("[data-qty-minus]").forEach(button => {
-        button.addEventListener("click", () => {
-          const index = Number(button.dataset.qtyMinus);
-          const items = getCart();
-
-          if (!items[index]) return;
-
-          items[index].qty = Number(items[index].qty || 1) - 1;
-
-          if (items[index].qty <= 0) items.splice(index, 1);
-
-          setCart(items);
-          render();
-        });
-      });
-
-      root.querySelectorAll("[data-qty-plus]").forEach(button => {
-        button.addEventListener("click", () => {
-          const index = Number(button.dataset.qtyPlus);
-          const items = getCart();
-
-          if (!items[index]) return;
-
-          items[index].qty = Number(items[index].qty || 1) + 1;
-
-          setCart(items);
-          render();
-        });
-      });
-
-      root.querySelectorAll("[data-remove]").forEach(button => {
-        button.addEventListener("click", () => {
-          const index = Number(button.dataset.remove);
-          const items = getCart();
-
-          items.splice(index, 1);
-          setCart(items);
-          playCartSound("remove");
-          render();
-        });
-      });
-
-      const clear = $("#clearCart");
-
-      if (clear) {
-        clear.addEventListener("click", () => {
-          if (!confirm("Сабад пурра тоза карда шавад?")) return;
-
-          setCart([]);
-          render();
-        });
-      }
-
-      const order = $("#orderWhatsApp");
-
-      if (order) {
-        order.addEventListener("click", () => {
-          const phone = String(C.WHATSAPP || "").replace(/\D/g, "");
-
-          if (!phone) {
-            toast("Рақами WhatsApp дар config.js танзим нашудааст.");
-            return;
-          }
-
-          const items = getCart();
-
-          let message = t("order_hello") + "\n\n";
-
-          items.forEach((item, index) => {
-            message += `${index + 1}. ${item.title}\n`;
-            message += `   Миқдор: ${item.qty}\n`;
-            message += `   Нарх: ${money(item.price)}\n\n`;
-          });
-
-          const sum = items.reduce((total, item) =>
-            total + Number(item.price || 0) * Number(item.qty || 1), 0
-          );
-
-          message += `ҶАМЪ: ${money(sum)}`;
-
-          window.open(
-            `https://wa.me/${phone}?text=${encodeURIComponent(message)}`,
-            "_blank",
-            "noopener"
-          );
-        });
-      }
-
-      updateCount();
-    }
-
-    render();
+  function normalizeCategory(value) {
+    return String(value || "")
+      .toLowerCase()
+      .trim()
+      .replace(/[ъь]/g, "")
+      .replace(/ё/g, "е")
+      .replace(/[\s_-]+/g, "");
   }
 
-  /* ---------- RUSSIAN BOOKS PAGE ---------- */
+  function getCategoryKey(value) {
+    const category = normalizeCategory(value);
 
-  async function pageRussian() {
-    const grid = $("#russianGrid") || $("#catalogGrid");
+    if (
+      category.includes("бизнес") ||
+      category.includes("business") ||
+      category.includes("бизн")
+    ) return "business";
+
+    if (
+      category.includes("психолог") ||
+      category.includes("psycholog")
+    ) return "psychology";
+
+    if (
+      category.includes("рушд") ||
+      category.includes("саморазвит") ||
+      category.includes("личност") ||
+      category.includes("self") ||
+      category.includes("personal")
+    ) return "self";
+
+    if (
+      category.includes("адаби") ||
+      category.includes("литератур") ||
+      category.includes("literature") ||
+      category.includes("classic") ||
+      category.includes("классик")
+    ) return "literature";
+
+    return "other";
+  }
+
+  let catState = { cat: "" };
+
+  async function pageCatalog() {
+    const grid = $("#catGrid");
+    const chips = $("#chips");
+    const sortSel = $("#sortSel");
+
     if (!grid) return;
 
     grid.innerHTML = loader;
 
+    if (sortSel) {
+      sortSel.value = params.get("sort") || "new";
+
+      sortSel.addEventListener("change", event => {
+        params.set("sort", event.target.value);
+        history.replaceState(null, "", "?" + params.toString());
+        renderCatalog();
+      });
+    }
+
     try {
       await loadBooks();
-
-      const books = BOOKS.filter(isRussianBook);
-
-      grid.innerHTML = books.length
-        ? books.map(card).join("")
-        : `<div class="notice">${
-            lang === "ru"
-              ? "Русские книги пока не добавлены."
-              : "Ҳоло китоби русӣ илова нашудааст."
-          }</div>`;
-
     } catch (error) {
+      console.error(error);
       grid.innerHTML = errBox(error);
-    }
-  }
-
-  /* ---------- FEEDBACK ---------- */
-
-  async function pageFeedback() {
-    const root = $("#feedbackList");
-    if (!root || !DB) return;
-
-    try {
-      const { data, error } = await DB
-        .from("feedback")
-        .select("*")
-        .eq("is_approved", true)
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-
-      root.innerHTML = (data || []).map(item => `
-        <article class="feedback-card">
-          <h3>${esc(item.name)}</h3>
-          <p>${esc(item.message)}</p>
-        </article>
-      `).join("") || `<div class="notice">Ҳоло фикру мулоҳиза нест.</div>`;
-
-    } catch (error) {
-      root.innerHTML = `<div class="notice error">${esc(error.message)}</div>`;
-    }
-  }
-
-  async function submitFeedback(event) {
-    event.preventDefault();
-
-    const form = event.currentTarget;
-    const name = $("#feedbackName")?.value.trim();
-    const message = $("#feedbackMessage")?.value.trim();
-    const status = $("#feedbackStatus");
-
-    if (!name || !message) {
-      if (status) status.textContent = "Ном ва фикри худро нависед.";
       return;
     }
+
+    catState.cat = "";
+
+    if (chips) {
+      chips.classList.add("catalog-chips");
+
+      chips.innerHTML = CATEGORIES.map(category => `
+        <button
+          type="button"
+          class="chip ${category.key === "" ? "on" : ""}"
+          data-cat="${category.key}">
+          ${t(category.label)}
+        </button>
+      `).join("");
+
+      chips.addEventListener("click", event => {
+        const button = event.target.closest(".chip");
+        if (!button) return;
+
+        catState.cat = button.dataset.cat;
+
+        $$("#chips .chip").forEach(item =>
+          item.classList.toggle("on", item === button)
+        );
+
+        renderCatalog();
+      });
+    }
+
+    renderCatalog();
+  }
+
+  function renderCatalog() {
+    const grid = $("#catGrid");
+    if (!grid) return;
+
+    const q = (params.get("q") || "").toLowerCase().trim();
+    const filter = params.get("filter");
+    const sort = params.get("sort") || "new";
+
+    const searchInput = $("#hSearchInput");
+    if (searchInput) searchInput.value = params.get("q") || "";
+
+    let list = BOOKS.filter(book => {
+      const matchesSearch =
+        !q ||
+        `${book.title} ${book.author || ""} ${book.category || ""}`
+          .toLowerCase()
+          .includes(q);
+
+      const matchesCategory =
+        !catState.cat ||
+        getCategoryKey(book.category) === catState.cat;
+
+      const matchesFilter =
+        filter !== "popular" || book.is_popular;
+
+      return matchesSearch && matchesCategory && matchesFilter;
+    });
+
+    if (sort === "cheap") {
+      list.sort((a, b) => Number(a.price) - Number(b.price));
+    } else if (sort === "exp") {
+      list.sort((a, b) => Number(b.price) - Number(a.price));
+    } else {
+      list.sort((a, b) =>
+        new Date(b.created_at || 0) - new Date(a.created_at || 0)
+      );
+    }
+
+    grid.innerHTML = list.map(card).join("") || `
+      <div class="notice">
+        ${BOOKS.length ? t("nothing") : t("empty_catalog")}
+      </div>
+    `;
+  }
+
+  /* ---------- Book Page ---------- */
+
+  async function pageBook() {
+    const box = $("#bookBox");
+    if (!box) return;
+
+    const id = params.get("id");
+    box.innerHTML = loader;
 
     if (!DB) {
-      if (status) status.textContent = t("err_cfg");
+      box.innerHTML = errBox({ message: "cfg" });
       return;
     }
 
-    const button = form.querySelector('button[type="submit"]');
+    const { data, error } = await DB
+      .from("books")
+      .select("*")
+      .eq("id", id || "")
+      .eq("is_active", true)
+      .maybeSingle();
 
-    if (button) button.disabled = true;
+    if (error) {
+      console.error(error);
+      box.innerHTML = errBox(error);
+      return;
+    }
 
-    try {
-      const { error } = await DB.from("feedback").insert({
-        name,
-        message,
-        is_approved: false
+    if (!data) {
+      box.innerHTML = `<div class="notice">${t("not_found")}</div>`;
+      return;
+    }
+
+    BOOKS = [data];
+    document.title = data.title + " — BOOKSPRIME";
+
+    box.innerHTML = `
+      <div class="detail">
+        <div class="pic">
+          <img src="${esc(data.image_url || "")}" alt="${esc(data.title)}">
+        </div>
+
+        <div>
+          <h1>${esc(data.title)}</h1>
+
+          <div class="meta">
+            ${data.author ? `${t("author")}: ${esc(data.author)}<br>` : ""}
+            ${data.category ? `${t("category")}: ${esc(data.category)}` : ""}
+          </div>
+
+          <div class="price">
+            ${money(data.price)}
+            ${isSale(data) ? `<s>${money(data.old_price)}</s>` : ""}
+          </div>
+
+          <div class="desc">${esc(data.description)}</div>
+
+          <button class="btn" data-add="${esc(data.id)}">
+            ${ICON.cart}${t("add")}
+          </button>
+          <br>
+
+          <a class="back" href="catalog.html">
+            ${ICON.back}${t("back")}
+          </a>
+        </div>
+      </div>
+    `;
+  }
+/* =========================================
+   BOOKSPRIME — PREMIUM BUNDLES
+========================================= */
+
+function bundleBookList(bundle) {
+  const ids = Array.isArray(bundle.book_ids)
+    ? bundle.book_ids.map(String)
+    : [];
+
+  return ids
+    .map(id => BOOKS.find(book => String(book.id) === id))
+    .filter(Boolean);
+}
+
+function bundleGift(bundle) {
+  if (!bundle.gift_text && !bundle.gift_image_url) {
+    return null;
+  }
+
+  return {
+    title: bundle.gift_text || "Туҳфа",
+    name: bundle.gift_text || "Туҳфа",
+    image_url: bundle.gift_image_url || ""
+  };
+}
+
+function bundlePrice(bundle) {
+  return Number(bundle.bundle_price || 0);
+}
+
+function bundleOriginalPrice(bundle, books) {
+  const total = books.reduce(
+    (sum, book) => sum + Number(book.price || 0),
+    0
+  );
+
+  return total > bundlePrice(bundle) ? total : 0;
+}
+
+function bundleItems(bundle) {
+  const books = bundleBookList(bundle).map(book => ({
+    title: book.title,
+    image: book.image_url,
+    price: book.price,
+    type: "book"
+  }));
+
+  const gift = bundleGift(bundle);
+
+  if (gift) {
+    books.push({
+      title: gift.title,
+      image: gift.image_url,
+      price: 0,
+      type: "gift"
+    });
+  }
+
+  return books;
+}
+
+function bundleCard(bundle) {
+  const books = bundleBookList(bundle);
+  const oldPrice = bundleOriginalPrice(bundle, books);
+  const price = bundlePrice(bundle);
+
+  const discount = oldPrice
+    ? Math.round((1 - price / oldPrice) * 100)
+    : 0;
+
+  return `
+    <article class="bp-premium-card">
+
+      <div class="bp-premium-top">
+        <span class="bp-premium-tag">🎁 КОМПЛЕКТ</span>
+        <span class="bp-premium-count">
+          ${books.length} КИТОБ
+        </span>
+      </div>
+
+      <button
+        type="button"
+        class="bp-premium-preview"
+        data-bundle-open="${esc(bundle.id)}">
+
+        <div class="bp-premium-books">
+          ${books.slice(0, 6).map((book, i) => `
+            <div class="bp-premium-book"
+                 style="--book-index:${i}">
+              <img
+                src="${esc(book.image_url || "")}"
+                alt="${esc(book.title)}"
+                loading="lazy">
+            </div>
+          `).join("")}
+        </div>
+
+        <span class="bp-premium-open">
+          Дидани комплект →
+        </span>
+      </button>
+
+      <div class="bp-premium-content">
+
+        <h2>${esc(bundle.title)}</h2>
+
+        <div class="bp-premium-price">
+          ${money(price)}
+          ${oldPrice ? `
+            <del>${money(oldPrice)}</del>
+          ` : ""}
+        </div>
+
+        ${discount ? `
+          <span class="bp-premium-discount">
+            −${discount}% ТАХФИФ
+          </span>
+        ` : ""}
+
+        <button
+          class="bp-premium-buy"
+          type="button"
+          data-bundle-add="${esc(bundle.id)}">
+          ${ICON.cart}
+          Ба корзина
+        </button>
+
+      </div>
+    </article>
+  `;
+}
+
+/* ---------- MODAL ---------- */
+
+function renderBundleModal(bundle, index = 0) {
+  const books = bundleBookList(bundle);
+  const items = bundleItems(bundle);
+  const selected = items[index] || items[0];
+
+  if (!selected) return "";
+
+  const price = bundlePrice(bundle);
+  const oldPrice = bundleOriginalPrice(bundle, books);
+  const gift = bundleGift(bundle);
+
+  const titles = books.map(book => book.title).join("; ");
+
+  return `
+    <div class="bp-modal-overlay" data-bundle-modal>
+
+      <div class="bp-modal">
+
+        <button
+          type="button"
+          class="bp-modal-close"
+          data-modal-close>
+          ×
+        </button>
+
+        <h2 class="bp-modal-heading">КОМПЛЕКТ</h2>
+
+        <div class="bp-modal-layout">
+
+          <div class="bp-modal-left">
+
+            <div class="bp-modal-main-image"
+                 data-main-image>
+              ${selected.image ? `
+                <img
+                  src="${esc(selected.image)}"
+                  alt="${esc(selected.title)}">
+              ` : `<span>🎁</span>`}
+            </div>
+
+            <div class="bp-modal-thumbs">
+
+              ${items.map((item, i) => `
+                <button
+                  type="button"
+                  class="bp-modal-thumb ${i === index ? "active" : ""}"
+                  data-gallery-index="${i}">
+
+                  ${item.image ? `
+                    <img src="${esc(item.image)}"
+                         alt="${esc(item.title)}">
+                  ` : `<span>🎁</span>`}
+
+                  ${item.type === "gift" ? `
+                    <small>ТУҲФА</small>
+                  ` : ""}
+                </button>
+              `).join("")}
+
+            </div>
+
+            <div class="bp-modal-selected">
+              ${esc(selected.title)}
+              ${selected.type === "gift"
+                ? '<span>🎁 РОЙГОН</span>'
+                : ""}
+            </div>
+
+          </div>
+
+          <div class="bp-modal-info">
+
+            <span class="bp-modal-popular">
+              НАБОРИ МАХСУС
+            </span>
+
+            <h1>${esc(bundle.title)}</h1>
+
+            <div class="bp-modal-orange">
+              ${books.length} КИТОБ · ${money(price)}
+            </div>
+
+            <p class="bp-modal-description">
+              ${books.length} китоб дар як комплект.
+              ${titles ? `Китобҳо: ${esc(titles)}.` : ""}
+              ${gift ? `Туҳфа: ${esc(gift.title)}.` : ""}
+            </p>
+
+            <div class="bp-modal-divider"></div>
+
+            <div class="bp-modal-detail">
+              <span>📖 Дар комплект:</span>
+              <b>${books.length} китоб</b>
+            </div>
+
+            <div class="bp-modal-detail">
+              <span>💰 Нарх:</span>
+              <b>${money(price)}</b>
+            </div>
+
+            ${gift ? `
+              <div class="bp-modal-detail">
+                <span>🎁 Туҳфа:</span>
+                <b>${esc(gift.title)}</b>
+              </div>
+            ` : ""}
+
+            ${bundle.ends_at ? `
+              <div class="bp-modal-detail">
+                <span>📅 То санаи:</span>
+                <b>${new Date(bundle.ends_at)
+                  .toLocaleDateString("tg-TJ")}</b>
+              </div>
+            ` : ""}
+
+          </div>
+
+        </div>
+
+        <div class="bp-modal-price">
+          <span>Нарх</span>
+          <div>
+            ${money(price)}
+            ${oldPrice ? `
+              <del>${money(oldPrice)}</del>
+            ` : ""}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="bp-modal-buy"
+          data-bundle-add="${esc(bundle.id)}">
+          ${ICON.cart}
+          Ба корзина
+        </button>
+
+      </div>
+    </div>
+  `;
+}
+
+/* ---------- LOAD BUNDLES ---------- */
+
+async function pageBundles() {
+  const root = $("#bundlesRoot") || $("#bundleGrid");
+  if (!root) return;
+
+  root.innerHTML =
+    '<div class="bp-loading">Наборҳо бор шуда истодаанд...</div>';
+
+  if (!DB) {
+    root.innerHTML = errBox({ message: "cfg" });
+    return;
+  }
+
+  try {
+    await loadBooks();
+
+    const { data, error } = await DB
+      .from("book_bundles")
+      .select("*")
+      .eq("is_active", true)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    PUBLIC_BUNDLES = data || [];
+
+    if (!PUBLIC_BUNDLES.length) {
+      root.innerHTML = `
+        <div class="bp-empty">
+          <span>🎁</span>
+          <h2>Ҳоло набор нест</h2>
+          <p>Наборҳои нав ба зудӣ пайдо мешаванд.</p>
+        </div>
+      `;
+      return;
+    }
+
+    root.innerHTML = `
+      <div class="bp-premium-grid">
+        ${PUBLIC_BUNDLES.map(bundleCard).join("")}
+      </div>
+    `;
+
+  } catch (error) {
+    console.error("BUNDLES ERROR:", error);
+
+    root.innerHTML = `
+      <div class="bp-error">
+        Наборҳо бор нашуданд.
+        ${esc(error.message)}
+      </div>
+    `;
+  }
+
+  root.addEventListener("click", event => {
+    const open = event.target.closest("[data-bundle-open]");
+    const close = event.target.closest("[data-modal-close]");
+    const thumb = event.target.closest("[data-gallery-index]");
+
+    if (open) {
+      const bundle = PUBLIC_BUNDLES.find(
+        x => String(x.id) === open.dataset.bundleOpen
+      );
+
+      if (bundle) {
+        root.insertAdjacentHTML(
+          "beforeend",
+          renderBundleModal(bundle)
+        );
+        document.body.classList.add("bp-modal-open");
+      }
+      return;
+    }
+
+    if (close || event.target.classList.contains("bp-modal-overlay")) {
+      root.querySelector("[data-bundle-modal]")?.remove();
+      document.body.classList.remove("bp-modal-open");
+      return;
+    }
+
+    if (thumb) {
+      const modal = root.querySelector("[data-bundle-modal]");
+      const bundle = PUBLIC_BUNDLES.find(
+        x => String(x.id) ===
+        modal?.querySelector("[data-bundle-add]")?.dataset.bundleAdd
+      );
+
+      if (bundle && modal) {
+        const index = Number(thumb.dataset.galleryIndex);
+        const newModal = renderBundleModal(bundle, index);
+        modal.outerHTML = newModal;
+      }
+    }
+  });
+}
+
+/* ---------- ADD BUNDLE TO CART ---------- */
+
+function addBundleToCart(id) {
+  const bundle = PUBLIC_BUNDLES.find(
+    item => String(item.id) === String(id)
+  );
+
+  if (!bundle) return;
+
+  const books = bundleBookList(bundle);
+  const gift = bundleGift(bundle);
+  const cartId = `bundle:${bundle.id}`;
+
+  const cart = getCart();
+
+  const existing = cart.find(
+    item => item.type === "bundle" &&
+            String(item.id) === String(cartId)
+  );
+
+  if (existing) {
+    existing.qty = Number(existing.qty || 0) + 1;
+  } else {
+    cart.push({
+      id: cartId,
+      type: "bundle",
+      bundle_id: bundle.id,
+      title: bundle.title,
+      price: bundlePrice(bundle),
+      old_price: bundleOriginalPrice(bundle, books),
+      image_url: books[0]?.image_url ||
+                 bundle.gift_image_url || "",
+      books,
+      gift,
+      qty: 1
+    });
+  }
+
+  setCart(cart);
+  playCartSound("add");
+  toast("Набор ба корзина илова шуд!");
+}
+  /* ---------- Cart Page ---------- */
+
+  function pageCart() {
+    const box = $("#cartBox");
+    if (!box) return;
+
+    const cart = getCart();
+
+    if (!cart.length) {
+      box.innerHTML = `
+        <div class="empty">
+          ${ICON.cart}
+          <h2>${t("cart_empty")}</h2>
+          <p>${t("cart_empty_p")}</p>
+          <a class="btn" href="catalog.html">${t("go_catalog")}</a>
+        </div>
+      `;
+      return;
+    }
+
+    const bookCount = cart.reduce(
+      (sum, item) => sum + (
+        item.type === "bundle"
+          ? (Array.isArray(item.books) ? item.books.length : 1) *
+            Math.max(0, Number(item.qty) || 0)
+          : Math.max(0, Number(item.qty) || 0)
+      ),
+      0
+    );
+
+    const freeDelivery = bookCount >= 3;
+    const remaining = Math.max(0, 3 - bookCount);
+    const progress = Math.min(100, (bookCount / 3) * 100);
+
+    const deliveryTitle = lang === "ru"
+      ? "Бесплатная доставка"
+      : lang === "en"
+        ? "Free delivery"
+        : "Доставкаи ройгон";
+
+    const deliveryMessage = freeDelivery
+      ? (
+          lang === "ru"
+            ? "🎉 Поздравляем! Доставка бесплатная!"
+            : lang === "en"
+              ? "🎉 Congratulations! Your delivery is free!"
+              : "🎉 Табрик! Шумо доставкаи ройгон гирифтед!"
+        )
+      : (
+          lang === "ru"
+            ? `Добавьте ещё ${remaining} ${remaining === 1 ? "книгу" : "книги"} — и доставка будет бесплатной!`
+            : lang === "en"
+              ? `Add ${remaining} more book${remaining === 1 ? "" : "s"} to get free delivery!`
+              : `Боз ${remaining} китоб илова кунед — доставка ройгон мешавад!`
+        );
+
+    const countLabel = lang === "ru"
+      ? "книг"
+      : lang === "en"
+        ? "books"
+        : "китоб";
+
+    const total = cart.reduce(
+      (sum, item) =>
+        sum + Number(item.price || 0) * Number(item.qty || 0),
+      0
+    );
+
+    box.innerHTML = `
+      <div class="cart-wrap">
+        <div>
+          ${cart.map(item => `
+            <div class="cart-item">
+              <img
+                src="${esc(item.image_url || "")}"
+                alt="${esc(item.title || "")}">
+
+              <div>
+                <h3>${esc(item.title || "")}</h3>
+
+                <div>
+                  ${money(item.price)}
+                  ${item.type === "bundle" ? '<span class="cart-bundle-tag">НАБОР</span>' : ""}
+                </div>
+
+                ${item.type === "bundle" ? `
+                  <small class="cart-bundle-details">
+                    ${(item.books || []).map(book =>
+                      esc(book.title || book.name || "Китоб")
+                    ).join(" · ")}
+                    ${item.gift
+                      ? ` · 🎁 ${esc(item.gift.title || item.gift.name || "Туҳфа")}`
+                      : ""}
+                  </small>
+                ` : ""}
+
+                <div class="qty">
+                  <button data-dec="${esc(item.id)}" aria-label="-">−</button>
+                  <b>${Number(item.qty) || 0}</b>
+                  <button data-inc="${esc(item.id)}" aria-label="+">+</button>
+                </div>
+              </div>
+
+              <div class="sum">
+                ${money(Number(item.price || 0) * Number(item.qty || 0))}
+                <button class="rm" data-rm="${esc(item.id)}">
+                  ${t("remove")}
+                </button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+
+        <aside class="summary">
+          <div style="
+            background:#fff4e8;
+            border:1px solid #ffd2a3;
+            border-radius:14px;
+            padding:16px;
+            margin-bottom:18px;
+            color:#222;
+          ">
+            <div style="font-size:17px;font-weight:800;margin-bottom:9px;">
+              🚚 ${deliveryTitle}
+            </div>
+
+            <div style="font-size:14px;margin-bottom:12px;">
+              ${deliveryMessage}
+            </div>
+
+            <div style="height:9px;background:#eadbca;border-radius:20px;overflow:hidden;">
+              <div style="
+                width:${progress}%;
+                height:100%;
+                background:#F58200;
+                border-radius:20px;
+                transition:width .3s;
+              "></div>
+            </div>
+
+            <div style="font-size:12px;font-weight:700;margin-top:9px;color:#9b5200;">
+              ${bookCount} / 3 ${countLabel}
+            </div>
+
+            ${freeDelivery ? `
+              <div style="color:#168348;font-weight:800;margin-top:10px;">
+                ✓ ${
+                  lang === "ru"
+                    ? "Доставка бесплатная"
+                    : lang === "en"
+                      ? "Free delivery unlocked"
+                      : "Доставка ройгон шуд!"
+                }
+              </div>
+            ` : ""}
+          </div>
+
+          <div class="row">
+            <span>${t("total")}</span>
+            <span>${money(total)}</span>
+          </div>
+
+          <button class="btn" id="orderBtn">
+            ${ICON.cart}${t("order")}
+          </button>
+
+          <button class="btn btn-ghost" id="clearBtn">
+            ${t("clear")}
+          </button>
+        </aside>
+      </div>
+    `;
+
+    $("#orderBtn").onclick = () => {
+      const whatsapp = String(C.WHATSAPP || "").replace(/\D/g, "");
+
+      if (!whatsapp) {
+        toast(
+          lang === "ru"
+            ? "Номер WhatsApp не настроен."
+            : lang === "en"
+              ? "WhatsApp number is not configured."
+              : "Рақами WhatsApp дар config.js танзим нашудааст."
+        );
+        return;
+      }
+
+      const lines = cart.map(item => {
+        if (item.type === "bundle") {
+          const included = (item.books || [])
+            .map(book => book.title || book.name)
+            .filter(Boolean)
+            .join(", ");
+
+          const giftText = item.gift
+            ? `; туҳфа: ${item.gift.title || item.gift.name || "китоб"}`
+            : "";
+
+          return `• НАБОР: ${item.title} × ${item.qty}
+  Китобҳо: ${included}${giftText}
+  Нарх: ${Number(item.price || 0) * Number(item.qty || 0)} TJS`;
+        }
+
+        return `• ${item.title} × ${item.qty} = ${
+          Number(item.price || 0) * Number(item.qty || 0)
+        } TJS`;
       });
 
-      if (error) throw error;
+      const deliveryLine = freeDelivery
+        ? (
+            lang === "ru"
+              ? "🚚 Доставка: БЕСПЛАТНО"
+              : lang === "en"
+                ? "🚚 Delivery: FREE"
+                : "🚚 Доставка: РОЙГОН"
+          )
+        : (
+            lang === "ru"
+              ? `🚚 До бесплатной доставки осталось ${remaining} книг.`
+              : lang === "en"
+                ? `🚚 Add ${remaining} more book(s) for free delivery.`
+                : `🚚 Барои доставкаи ройгон боз ${remaining} китоб илова кардан лозим аст.`
+          );
 
-      form.reset();
+      const orderText =
+        `${t("order_hello")}\n${lines.join("\n")}\n${t("total")}: ${total} TJS\n${deliveryLine}`;
 
-      if (status) {
-        status.textContent = "Ташаккур! Фикри шумо барои санҷиш фиристода шуд.";
-      }
+      const url =
+        `https://wa.me/${encodeURIComponent(whatsapp)}?text=${encodeURIComponent(orderText)}`;
 
-    } catch (error) {
-      if (status) status.textContent = "Хато: " + error.message;
-    } finally {
-      if (button) button.disabled = false;
-    }
+      window.open(url, "_blank", "noopener");
+    };
+
+    $("#clearBtn").onclick = () => {
+      setCart([]);
+      pageCart();
+    };
   }
 
-  /* ---------- EVENT HANDLERS ---------- */
+  /* ---------- Global Clicks ---------- */
 
-  function bindEvents() {
-    document.addEventListener("click", event => {
-      const addButton = event.target.closest("[data-add]");
+  document.addEventListener("click", event => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
 
-      if (addButton) {
-        event.preventDefault();
+    const bundleAdd = target.closest("[data-bundle-add]");
 
-        const id = addButton.dataset.add;
-        const book = BOOKS.find(item => String(item.id) === String(id));
-
-        if (book) addToCart(book);
-
-        return;
-      }
-
-      const bundleButton = event.target.closest("[data-bundle-add]");
-
-      if (bundleButton) {
-        event.preventDefault();
-
-        const id = bundleButton.dataset.bundleAdd;
-        const bundle = PUBLIC_BUNDLES.find(item => String(item.id) === String(id));
-
-        if (bundle) addBundleToCart(bundle);
-
-        return;
-      }
-
-      const closeButton = event.target.closest("[data-close-bundle]");
-
-      if (closeButton) {
-        closeBundleModal();
-        return;
-      }
-
-      const langButton = event.target.closest("[data-lang]");
-
-      if (langButton) {
-        const nextLang = langButton.dataset.lang;
-
-        if (["tj", "ru", "en"].includes(nextLang)) {
-          lang = nextLang;
-          localStorage.setItem("BOOKSPRIME_lang", lang);
-          location.reload();
-        }
-      }
-    });
-
-    document.addEventListener("submit", event => {
-      if (event.target.matches("#feedbackForm")) {
-        submitFeedback(event);
-      }
-    });
-
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape") {
-        closeBundleModal();
-      }
-    });
-  }
-
-  /* ---------- SEARCH ---------- */
-
-  function bindSearch() {
-    const search = $("#siteSearch");
-    if (!search) return;
-
-    search.addEventListener("keydown", event => {
-      if (event.key !== "Enter") return;
-
-      const query = search.value.trim();
-
-      if (query) {
-        location.href = `catalog.html?q=${encodeURIComponent(query)}`;
-      }
-    });
-  }
-
-  /* ---------- LANGUAGE ---------- */
-
-  function initLanguage() {
-    document.querySelectorAll("[data-current-lang]").forEach(element => {
-      element.textContent = lang.toUpperCase();
-    });
-  }
-
-  /* ---------- PAGE INITIALIZATION ---------- */
-
-  async function initPage() {
-    buildHeader();
-    buildFooter();
-    applyI18n();
-    updateCount();
-
-    bindEvents();
-    bindSearch();
-    initLanguage();
-
-    if (page === "index.html" || page === "") {
-      await pageHome();
-      await pageFeedback();
+    if (bundleAdd) {
+      addBundleToCart(bundleAdd.dataset.bundleAdd);
+      return;
     }
 
-    if (page === "catalog.html") {
-      await renderCatalog();
+    const add = target.closest("[data-add]");
+
+    if (add) {
+      addToCart(add.dataset.add);
+      return;
     }
 
-    if (page === "book.html") {
-      await pageBook();
-    }
+    const inc = target.closest("[data-inc]");
+    const dec = target.closest("[data-dec]");
+    const remove = target.closest("[data-rm]");
 
-    if (page === "cart.html") {
+    if (inc || dec || remove) {
+      let cart = getCart();
+
+      const id =
+        (inc && inc.dataset.inc) ||
+        (dec && dec.dataset.dec) ||
+        (remove && remove.dataset.rm);
+
+      const item = cart.find(x => String(x.id) === String(id));
+      if (!item) return;
+
+      if (inc) item.qty = Number(item.qty || 0) + 1;
+      if (dec) item.qty = Number(item.qty || 0) - 1;
+
+      if (remove || item.qty < 1) {
+        cart = cart.filter(x => String(x.id) !== String(id));
+      }
+
+      setCart(cart);
       pageCart();
     }
+  });
 
-    if (page === "bundles.html") {
-      await pageBundles();
-    }
+  /* ---------- Init ---------- */
 
-    if (page === "russian.html") {
-      await pageRussian();
-    }
+  buildHeader();
+  buildFooter();
+  applyI18n();
 
-    if (page === "contact.html") {
-      // Саҳифаи тамос аз HTML истифода мебарад.
-    }
-  }
-
-  /* ---------- START ---------- */
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initPage);
-  } else {
-    initPage();
+  if (page === "home") {
+    pageHome();
+  } else if (page === "catalog") {
+    pageCatalog();
+  } else if (page === "book") {
+    pageBook();
+  } else if (page === "cart") {
+    pageCart();
+  } else if (page === "bundles") {
+    pageBundles();
+  } else if (page === "russian") {
+    pageRussian();
   }
 
 })();
