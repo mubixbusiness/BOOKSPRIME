@@ -2934,3 +2934,69 @@ body.bp-modal-open {
     font-size: 21px;
   }
 }
+/* BOOKSPRIME — BUTTON FIX */
+.bp-premium-buy {
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: none;
+  border-radius: 9px;
+  background: #F58200;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.bp-premium-buy:hover {
+  background: #e07400;
+  transform: translateY(-2px);
+}
+
+.bp-premium-open {
+  width: 100%;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 8px;
+  background: #151515;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  transition: .2s ease;
+}
+
+.bp-premium-preview:hover .bp-premium-open {
+  background: #F58200;
+}
+
+.bp-premium-preview {
+  cursor: pointer;
+}
+
+.bp-modal-close,
+.bp-modal-thumbs button,
+.bp-modal-add {
+  cursor: pointer;
+}
+
+.bp-modal-add {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 9px;
+  background: #F58200;
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.bp-modal-add:hover {
+  background: #e07400;
+}
