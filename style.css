@@ -2923,3 +2923,37 @@ body.bp-modal-open {
 .bp-modal-add:hover {
   background: #e07400;
 }
+
+/* BOOKSPRIME — LARGE BUNDLE BOOK COVERS */
+
+.bp-premium-card .bp-premium-preview {
+  width: 100% !important;
+  padding: 16px !important;
+  display: block !important;
+}
+
+.bp-premium-card .bp-premium-books {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  width: 100% !important;
+}
+
+.bp-premium-card .bp-premium-book {
+  width: 100% !important;
+  aspect-ratio: 3 / 4 !important;
+  min-height: 150px !important;
+  border-radius: 9px !important;
+}
+
+.bp-premium-card .bp-premium-book img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+@media (max-width: 600px) {
+  .bp-premium-card .bp-premium-book {
+    min-height: 125px !important;
+  }
+}
