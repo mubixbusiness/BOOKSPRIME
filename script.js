@@ -630,25 +630,26 @@
   /* ---------- Russian Book Detection ---------- */
 
   function isRussianBook(book) {
-    const value = String(
-      book.language ??
-      book.lang ??
-      book.book_language ??
-      book.edition_language ??
-      book.language_code ??
-      ""
-    ).toLowerCase().trim();
+  const value = String(
+    book.language ??
+    book.lang ??
+    book.book_language ??
+    book.edition_language ??
+    book.language_code ??
+    ""
+  ).toLowerCase().trim();
 
-    return [
-      "ru",
-      "rus",
-      "russian",
-      "рус",
-      "русский",
-      "русский язык"
-    ].includes(value);
-  }
-
+  return [
+    "ru",
+    "rus",
+    "russian",
+    "рус",
+    "русӣ",
+    "руси",
+    "русский",
+    "русский язык"
+  ].includes(value);
+}
   /* ---------- HOME PAGE ---------- */
 
   async function pageHome() {
