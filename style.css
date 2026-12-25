@@ -2397,3 +2397,66 @@ body[data-page="admin"] {
     gap: 12px;
   }
 }
+/* BOOKSPRIME — Gallery same size as Russian catalog */
+
+.bp-gallery-grid {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 18px !important;
+  width: 100% !important;
+  align-items: start;
+}
+
+.bp-gallery-card {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: auto !important;
+  padding: 10px !important;
+  border: 1px solid #eaeaea !important;
+  border-radius: 12px !important;
+  background: #fff !important;
+  box-shadow: 0 4px 18px rgba(0,0,0,.08) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+
+.bp-gallery-image {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 3 / 4 !important;
+  overflow: hidden !important;
+  border-radius: 8px !important;
+  background: #F7F7F7 !important;
+}
+
+.bp-gallery-image img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+.bp-gallery-card-title {
+  padding: 4px 2px !important;
+  font-size: 13px !important;
+  line-height: 1.35 !important;
+}
+
+.bp-gallery-price {
+  padding: 2px !important;
+  font-size: 13px !important;
+}
+
+@media (max-width: 1000px) {
+  .bp-gallery-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 720px) {
+  .bp-gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+}
