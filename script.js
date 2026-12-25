@@ -1054,6 +1054,7 @@ function bundleItems(bundle) {
 
 function bundleCard(bundle) {
   const books = bundleBookList(bundle);
+  const items = bundleItems(bundle);
   const oldPrice = bundleOriginalPrice(bundle, books);
   const price = bundlePrice(bundle);
 
@@ -1064,66 +1065,62 @@ function bundleCard(bundle) {
   return `
     <article class="bp-premium-card">
 
-      <div class="bp-premium-top">
-        <span class="bp-premium-tag">🎁 КОМПЛЕКТ</span>
-        <span class="bp-premium-count">
-          ${books.length} КИТОБ
-        </span>
+      <div class="bp-card-top">
+        <span class="bp-card-label">🎁 НАБОРИ МАХСУС</span>
+        ${discount ? `<span class="bp-card-discount">-${discount}%</span>` : ""}
       </div>
 
-      <button
-        type="button"
+      <button type="button"
         class="bp-premium-preview"
         data-bundle-open="${esc(bundle.id)}">
 
         <div class="bp-premium-books">
           ${books.slice(0, 6).map((book, i) => `
-            <div class="bp-premium-book"
-                 style="--book-index:${i}">
-              <img
-                src="${esc(book.image_url || "")}"
-                alt="${esc(book.title)}"
-                loading="lazy">
+            <div class="bp-premium-book">
+              <img src="${esc(book.image_url || "")}"
+                   alt="${esc(book.title)}"
+                   loading="lazy">
             </div>
           `).join("")}
         </div>
 
         <span class="bp-premium-open">
-          Дидани комплект →
+          <span>Дидани комплект</span>
+          <span>→</span>
         </span>
       </button>
 
       <div class="bp-premium-content">
-
         <h2>${esc(bundle.title)}</h2>
 
+        <div class="bp-card-count">
+          📚 ${books.length} китоб
+          ${bundleGift(bundle) ? " · 🎁 Бо туҳфа" : ""}
+        </div>
+
         <div class="bp-premium-price">
-          ${money(price)}
-          ${oldPrice ? `
-            <del>${money(oldPrice)}</del>
-          ` : ""}
+          <strong>${money(price)}</strong>
+          ${oldPrice ? `<del>${money(oldPrice)}</del>` : ""}
         </div>
 
         ${discount ? `
           <span class="bp-premium-discount">
-            −${discount}% ТАХФИФ
+            ${discount}% тахфиф
           </span>
         ` : ""}
 
-        <button
-          class="bp-premium-buy"
+        <button class="bp-premium-buy"
           type="button"
           data-bundle-add="${esc(bundle.id)}">
           ${ICON.cart}
-          Ба корзина
+          <span>Ба корзина</span>
         </button>
-
       </div>
+
     </article>
   `;
 }
 
-/* ---------- MODAL ---------- */
 
 function renderBundleModal(bundle, index = 0) {
   const books = bundleBookList(bundle);
@@ -1136,54 +1133,40 @@ function renderBundleModal(bundle, index = 0) {
   const oldPrice = bundleOriginalPrice(bundle, books);
   const gift = bundleGift(bundle);
 
-  const titles = books.map(book => book.title).join("; ");
-
   return `
     <div class="bp-modal-overlay" data-bundle-modal>
 
       <div class="bp-modal">
 
-        <button
-          type="button"
-          class="bp-modal-close"
-          data-modal-close>
-          ×
-        </button>
+        <button class="bp-modal-close"
+          type="button" data-modal-close>×</button>
 
-        <h2 class="bp-modal-heading">КОМПЛЕКТ</h2>
+        <div class="bp-modal-heading">
+          <span>BOOKSPRIME</span>
+          <h2>Маҷмӯаи китобӣ</h2>
+        </div>
 
         <div class="bp-modal-layout">
 
           <div class="bp-modal-left">
 
-            <div class="bp-modal-main-image"
-                 data-main-image>
-              ${selected.image ? `
-                <img
-                  src="${esc(selected.image)}"
-                  alt="${esc(selected.title)}">
-              ` : `<span>🎁</span>`}
+            <div class="bp-modal-main-image" data-main-image>
+              ${selected.image
+                ? `<img src="${esc(selected.image)}" alt="${esc(selected.title)}">`
+                : `<span>📚</span>`}
             </div>
 
             <div class="bp-modal-thumbs">
-
               ${items.map((item, i) => `
-                <button
-                  type="button"
+                <button type="button"
                   class="bp-modal-thumb ${i === index ? "active" : ""}"
                   data-gallery-index="${i}">
-
-                  ${item.image ? `
-                    <img src="${esc(item.image)}"
-                         alt="${esc(item.title)}">
-                  ` : `<span>🎁</span>`}
-
-                  ${item.type === "gift" ? `
-                    <small>ТУҲФА</small>
-                  ` : ""}
+                  ${item.image
+                    ? `<img src="${esc(item.image)}" alt="${esc(item.title)}">`
+                    : `<span>🎁</span>`}
+                  ${item.type === "gift" ? "<small>ТУҲФА</small>" : ""}
                 </button>
               `).join("")}
-
             </div>
 
             <div class="bp-modal-selected">
@@ -1197,69 +1180,50 @@ function renderBundleModal(bundle, index = 0) {
 
           <div class="bp-modal-info">
 
-            <span class="bp-modal-popular">
-              НАБОРИ МАХСУС
-            </span>
+            <span class="bp-modal-popular">НАБОРИ МАХСУС</span>
 
             <h1>${esc(bundle.title)}</h1>
 
-            <div class="bp-modal-orange">
-              ${books.length} КИТОБ · ${money(price)}
-            </div>
-
             <p class="bp-modal-description">
-              ${books.length} китоб дар як комплект.
-              ${titles ? `Китобҳо: ${esc(titles)}.` : ""}
+              Дар ин маҷмӯа ${books.length} китоби интихобшуда ҷойгир шудааст.
               ${gift ? `Туҳфа: ${esc(gift.title)}.` : ""}
             </p>
 
             <div class="bp-modal-divider"></div>
 
             <div class="bp-modal-detail">
-              <span>📖 Дар комплект:</span>
-              <b>${books.length} китоб</b>
-            </div>
-
-            <div class="bp-modal-detail">
-              <span>💰 Нарх:</span>
-              <b>${money(price)}</b>
+              <span>📚 Китобҳо</span>
+              <b>${books.length}</b>
             </div>
 
             ${gift ? `
               <div class="bp-modal-detail">
-                <span>🎁 Туҳфа:</span>
-                <b>${esc(gift.title)}</b>
+                <span>🎁 Туҳфа</span>
+                <b>Ройгон</b>
               </div>
             ` : ""}
 
-            ${bundle.ends_at ? `
-              <div class="bp-modal-detail">
-                <span>📅 То санаи:</span>
-                <b>${new Date(bundle.ends_at)
-                  .toLocaleDateString("tg-TJ")}</b>
-              </div>
-            ` : ""}
+            <div class="bp-modal-detail">
+              <span>💰 Нарх</span>
+              <b>${money(price)}</b>
+            </div>
 
           </div>
-
         </div>
 
         <div class="bp-modal-price">
-          <span>Нарх</span>
+          <span>Нархи комплект</span>
           <div>
             ${money(price)}
-            ${oldPrice ? `
-              <del>${money(oldPrice)}</del>
-            ` : ""}
+            ${oldPrice ? `<del>${money(oldPrice)}</del>` : ""}
           </div>
         </div>
 
-        <button
-          type="button"
+        <button type="button"
           class="bp-modal-buy"
           data-bundle-add="${esc(bundle.id)}">
           ${ICON.cart}
-          Ба корзина
+          Ба корзина илова кардан
         </button>
 
       </div>
