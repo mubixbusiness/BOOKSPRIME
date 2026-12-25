@@ -670,7 +670,13 @@
 
     try {
       await loadBooks();
-
+console.log("RUSSIAN DEBUG:", BOOKS.map(b => ({
+  title: b.title,
+  language: b.language,
+  lang: b.lang,
+  book_language: b.book_language,
+  edition_language: b.edition_language
+})));
       const books = [...BOOKS];
 
       const newest = [...books].sort((a, b) =>
