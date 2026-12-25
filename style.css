@@ -2525,19 +2525,28 @@ body[data-page="admin"] {
   cursor: pointer;
 }
 
+
+.bp-premium-preview {
+  display: block;
+  width: 100%;
+  padding: 18px;
+  border: 0;
+  background: #fff;
+}
+
 .bp-premium-books {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 9px;
+  gap: 12px;
   align-items: center;
 }
 
 .bp-premium-book {
   overflow: hidden;
   aspect-ratio: 3 / 4;
-  border-radius: 7px;
+  border-radius: 10px;
   background: #f5f5f5;
-  box-shadow: 0 3px 9px rgba(0,0,0,.12);
+  box-shadow: 0 5px 14px rgba(0,0,0,.13);
 }
 
 .bp-premium-book img {
@@ -2545,25 +2554,6 @@ body[data-page="admin"] {
   height: 100%;
   display: block;
   object-fit: cover;
-}
-
-.bp-premium-open {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  margin-top: 15px;
-  padding: 12px;
-  border-radius: 9px;
-  background: #151515;
-  color: white;
-  font-size: 13px;
-  font-weight: 800;
-  transition: .2s;
-}
-
-.bp-premium-preview:hover .bp-premium-open {
-  background: #333;
 }
 
 .bp-premium-content {
@@ -2576,12 +2566,6 @@ body[data-page="admin"] {
   font-size: 18px;
   font-weight: 850;
   line-height: 1.4;
-}
-
-.bp-card-count {
-  margin-bottom: 12px;
-  color: #777;
-  font-size: 12px;
 }
 
 .bp-premium-price {
@@ -2640,6 +2624,16 @@ body[data-page="admin"] {
 .bp-modal-buy svg {
   width: 19px;
   height: 19px;
+}
+
+@media (max-width: 600px) {
+  .bp-premium-books {
+    gap: 8px;
+  }
+
+  .bp-premium-preview {
+    padding: 12px;
+  }
 }
 
 /* MODAL */
