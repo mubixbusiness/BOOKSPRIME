@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="tg">
 <head>
@@ -6,30 +7,138 @@
   <meta name="robots" content="noindex,nofollow">
   <title>Наборҳо — BOOKSPRIME Admin</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    .bundle-preview {
+      width: 100%;
+      max-width: 320px;
+      aspect-ratio: 1/1;
+      object-fit: contain;
+      background: #171717;
+      border-radius: 14px;
+      display: none;
+      margin-top: 12px;
+    }
+    .bundle-upload {
+      display: block;
+      padding: 18px;
+      border: 2px dashed #F58200;
+      border-radius: 12px;
+      text-align: center;
+      cursor: pointer;
+      background: #fff8f0;
+    }
+    .bundle-upload input { display: none; }
+  </style>
 </head>
 <body hidden>
-  <div class="admin-top"><div class="in"><b>BOOKSPRIME — Наборҳо</b><a href="admin.html">← Ба панели китобҳо</a></div></div>
+  <div class="admin-top">
+    <div class="in">
+      <b>BOOKSPRIME — Наборҳо</b>
+      <a href="admin.html">← Ба панели китобҳо</a>
+    </div>
+  </div>
+
   <main class="wrap">
     <div class="admin-grid">
+
       <section class="panel">
-        <h2>Набори нав</h2>
+        <h2>Сохтани набори нав</h2>
         <div class="msg" id="msg"></div>
+
         <form id="f" novalidate>
-          <div class="field"><label>Китобҳои набор (камаш 2)</label><div id="books" style="max-height:220px;overflow:auto;border:1px solid #eaeaea;border-radius:10px;padding:8px"></div></div>
-          <div class="hint" id="sum" style="margin-bottom:12px">Ҷамъи нархҳо: 0</div>
-          <div class="field"><label for="title">Номи набор</label><input type="text" id="title" maxlength="120"></div>
-          <div class="field"><label for="price">Нархи набор (сомонӣ)</label><input type="number" id="price" min="0" step="0.01"><div class="hint" id="save"></div></div>
-          <div class="field"><label for="gift">Падарка (ихтиёрӣ)</label><input type="text" id="gift" placeholder="Масалан: китобча + закладка"></div>
-          <div class="field"><label for="giftimg">Расми падарка (ихтиёрӣ)</label><input type="file" id="giftimg" accept="image/jpeg,image/png,image/webp"></div>
-          <div class="field"><label for="ends">Санаи анҷоми тахфиф (ихтиёрӣ)</label><input type="text" id="ends" placeholder="2026-12-31"><div class="hint">Формат: сол-моҳ-рӯз</div></div>
-          <button class="btn" id="save-btn" style="width:100%">Add Набор</button>
+
+          <div class="field">
+            <label>Сурати тайёри набор (аз ChatGPT)</label>
+            <label class="bundle-upload">
+              <strong>📸 Интихоби сурат</strong>
+              <div class="hint">Аз телефон ё компютер</div>
+              <input type="file" id="bundleimg"
+                accept="image/jpeg,image/png,image/webp">
+            </label>
+            <img id="bundlePreview" class="bundle-preview" alt="Пешнамоиши набор">
+          </div>
+
+          <div class="field">
+            <label for="title">Номи набор</label>
+            <input type="text" id="title" maxlength="120" required>
+          </div>
+
+          <div class="field">
+            <label for="description">Тавсифи набор</label>
+            <textarea id="description" rows="4"
+              placeholder="Маълумот дар бораи набор..."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="oldprice">Нархи пештара (сомонӣ)</label>
+            <input type="number" id="oldprice" min="0" step="0.01">
+          </div>
+
+          <div class="field">
+            <label for="price">Нархи нави набор (сомонӣ)</label>
+            <input type="number" id="price" min="0" step="0.01" required>
+          </div>
+
+          <div class="field">
+            <label>Китобҳои дохили набор</label>
+            <div id="books"
+              style="max-height:220px;overflow:auto;border:1px solid #eaeaea;border-radius:10px;padding:8px">
+            </div>
+          </div>
+
+          <div class="hint" id="sum">Ҷамъи нархҳо: 0</div>
+          <div class="hint" id="save"></div>
+
+          <div class="field">
+            <label for="gift">Туҳфа (ихтиёрӣ)</label>
+            <input type="text" id="gift"
+              placeholder="Масалан: китобча + закладка">
+          </div>
+
+          <div class="field">
+            <label for="giftimg">Расми туҳфа (ихтиёрӣ)</label>
+            <input type="file" id="giftimg"
+              accept="image/jpeg,image/png,image/webp">
+          </div>
+
+          <div class="field">
+            <label for="ends">Санаи анҷоми тахфиф (ихтиёрӣ)</label>
+            <input type="text" id="ends" placeholder="2026-12-31">
+          </div>
+
+          <button class="btn" id="save-btn" style="width:100%">
+            Нашр кардани набор
+          </button>
         </form>
       </section>
-      <section class="panel"><h2>Наборҳо (<span id="count">0</span>)</h2><div id="list"></div></section>
+
+      <section class="panel">
+        <h2>Наборҳо (<span id="count">0</span>)</h2>
+        <div id="list"></div>
+      </section>
+
     </div>
   </main>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script src="admin-bundles.js"></script>
+
+  <script>
+    const imageInput = document.getElementById("bundleimg");
+    const preview = document.getElementById("bundlePreview");
+
+    imageInput.addEventListener("change", () => {
+      const file = imageInput.files[0];
+      if (!file) return;
+
+      if (preview.dataset.url) URL.revokeObjectURL(preview.dataset.url);
+
+      const url = URL.createObjectURL(file);
+      preview.src = url;
+      preview.dataset.url = url;
+      preview.style.display = "block";
+    });
+  </script>
 </body>
 </html>
