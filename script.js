@@ -627,9 +627,9 @@
 
   const loader = '<div class="loader"></div>';
 
-  /* ---------- Russian Book Detection ---------- */
+ function isRussianBook(book) {
+  if (book.is_russian === true) return true;
 
-  function isRussianBook(book) {
   const value = String(
     book.language ??
     book.lang ??
