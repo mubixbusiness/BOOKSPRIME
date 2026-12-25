@@ -2178,3 +2178,14 @@ body[data-page="admin"] {
   outline: 3px solid #ffb45e;
   outline-offset: 3px;
 }
+/* Андозаи китобҳо дар саҳифаи китобҳои русӣ */
+#russianRoot .book-card {
+  width: 100%;
+  height: 100%;
+}
+
+#russianRoot .book-card img {
+  width: 100%;
+  height: 240px;
+  object-fit: contain;
+}
