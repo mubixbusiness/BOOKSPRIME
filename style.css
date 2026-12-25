@@ -2534,19 +2534,27 @@ body[data-page="admin"] {
   background: #fff;
 }
 
+
+.bp-premium-preview {
+  width: 100%;
+  padding: 12px;
+  background: #fff;
+}
+
 .bp-premium-books {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 8px;
   align-items: center;
 }
 
 .bp-premium-book {
+  width: 100%;
   overflow: hidden;
   aspect-ratio: 3 / 4;
-  border-radius: 10px;
+  border-radius: 8px;
   background: #f5f5f5;
-  box-shadow: 0 5px 14px rgba(0,0,0,.13);
+  box-shadow: 0 3px 9px rgba(0,0,0,.12);
 }
 
 .bp-premium-book img {
@@ -2556,85 +2564,6 @@ body[data-page="admin"] {
   object-fit: cover;
 }
 
-.bp-premium-content {
-  padding: 12px 16px 17px;
-}
-
-.bp-premium-content h2 {
-  margin: 0 0 8px;
-  color: #151515;
-  font-size: 18px;
-  font-weight: 850;
-  line-height: 1.4;
-}
-
-.bp-premium-price {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 9px;
-}
-
-.bp-premium-price strong {
-  color: #151515;
-  font-size: 22px;
-  font-weight: 900;
-}
-
-.bp-premium-price del {
-  color: #999;
-  font-size: 13px;
-}
-
-.bp-premium-discount {
-  display: inline-block;
-  margin-bottom: 12px;
-  color: #159447;
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.bp-premium-buy,
-.bp-modal-buy {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 46px;
-  padding: 12px 16px;
-  border: 0;
-  border-radius: 10px;
-  background: #F58200;
-  color: white;
-  font-size: 14px;
-  font-weight: 850;
-  cursor: pointer;
-  transition: .2s;
-}
-
-.bp-premium-buy:hover,
-.bp-modal-buy:hover {
-  background: #df7100;
-  transform: translateY(-2px);
-}
-
-.bp-premium-buy svg,
-.bp-modal-buy svg {
-  width: 19px;
-  height: 19px;
-}
-
-@media (max-width: 600px) {
-  .bp-premium-books {
-    gap: 8px;
-  }
-
-  .bp-premium-preview {
-    padding: 12px;
-  }
-}
 
 /* MODAL */
 
