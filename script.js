@@ -414,7 +414,7 @@
             ${navItem("russian.html", "list", t("nav_russian"), page === "russian")}
             ${navItem("catalog.html?sort=new", "fire", t("nav_new"), isCatalog && sort === "new")}
             ${navItem("catalog.html?filter=popular", "star", t("nav_pop"), isCatalog && filter === "popular")}
-            ${navItem("index.html#feedbackPanel", "chat", t("nav_fb"), false)}
+            ${navItem("feedback.html", "chat", t("nav_fb"), page === "feedback")}
             ${navItem("contact.html", "phone", t("nav_contact"), false)}
           </div>
         </nav>
