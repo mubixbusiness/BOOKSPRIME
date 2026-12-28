@@ -3002,3 +3002,28 @@ body.bp-modal-open {
     min-height: 125px !important;
   }
 }
+
+/* BOOKSPRIME — Uploaded bundle image */
+
+.bp-premium-preview {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f7f7f7;
+  border-radius: 10px;
+}
+
+.bp-bundle-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.bp-bundle-no-image {
+  color: #888;
+  font-size: 14px;
+}
