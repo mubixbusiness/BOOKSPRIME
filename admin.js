@@ -100,6 +100,10 @@
   let feedbacks = [];
   let bundles = [];
 
+  let bundleImageFiles = [];
+  let bundleImageUrls = [];
+  let bundlePreviewUrls = [];
+
   /* TABS */
 
   function initAdminTabs() {
@@ -156,13 +160,24 @@
     $("#rows").addEventListener("click", rowClick);
     $("#feedbackRows").addEventListener("click", feedbackClick);
 
-    // Bundles
+    // Bundle image picker is created automatically.
+    initBundleImagePicker();
+
     $("#bundleForm").addEventListener("submit", saveBundle);
     $("#bundleCancelBtn").addEventListener("click", resetBundleForm);
     $("#bundleRows").addEventListener("click", bundleRowClick);
-    $("#bundleBooksList").addEventListener("change", updateBundleSelection);
-    $("#bundleOldPrice").addEventListener("input", updateBundlePricePreview);
-    $("#bundlePrice").addEventListener("input", updateBundlePricePreview);
+
+    if ($("#bundleBooksList")) {
+      $("#bundleBooksList").addEventListener("change", updateBundleSelection);
+    }
+
+    if ($("#bundleOldPrice")) {
+      $("#bundleOldPrice").addEventListener("input", updateBundlePricePreview);
+    }
+
+    if ($("#bundlePrice")) {
+      $("#bundlePrice").addEventListener("input", updateBundlePricePreview);
+    }
 
     await Promise.all([
       loadList(),
@@ -205,7 +220,8 @@
     const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
 
     const { error } = await DB.storage.from(C.BUCKET).upload(
-      path, file,
+      path,
+      file,
       { contentType: file.type, upsert: false }
     );
 
@@ -229,7 +245,9 @@
     if (!file) return true;
 
     return [
-      "image/jpeg", "image/png", "image/webp"
+      "image/jpeg",
+      "image/png",
+      "image/webp"
     ].includes(file.type) &&
       file.size <= maxMB * 1024 * 1024;
   }
@@ -574,65 +592,162 @@
     await loadFeedback();
   }
 
+  /* BUNDLE IMAGE PICKER */
+
+  function initBundleImagePicker() {
+    const form = $("#bundleForm");
+    if (!form) return;
+
+    let wrap = $("#bundleImagePicker");
+
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "bundleImagePicker";
+      wrap.className = "bundle-image-picker";
+
+      wrap.innerHTML = `
+        <h3>🖼️ Суратҳои набор</h3>
+        <p>Суратҳои тайёри наборро аз компютер интихоб кун.</p>
+
+        <label class="bundle-image-select">
+          <span>＋ Интихоби суратҳо</span>
+          <input
+            type="file"
+            id="bundleImages"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+          >
+        </label>
+
+        <div id="bundleImagesPreview"></div>
+      `;
+
+      const description = $("#bundleDescription");
+
+      if (description) {
+        const parent = description.closest(".form-group") ||
+          description.parentElement;
+
+        parent.insertAdjacentElement("afterend", wrap);
+      } else {
+        form.appendChild(wrap);
+      }
+    }
+
+    $("#bundleImages").addEventListener("change", onBundleImagesPick);
+
+    // Hide old catalogue selection: bundles use their own pictures.
+    const bookList = $("#bundleBooksList");
+    if (bookList) {
+      const section = bookList.closest(".form-group") ||
+        bookList.parentElement;
+      if (section) section.hidden = true;
+    }
+
+    const giftSelect = $("#bundleGiftBook");
+    if (giftSelect) {
+      const section = giftSelect.closest(".form-group") ||
+        giftSelect.parentElement;
+      if (section) section.hidden = true;
+    }
+
+    renderBundleImagePreview();
+  }
+
+  function onBundleImagesPick() {
+    const files = [...$("#bundleImages").files];
+
+    if (files.some(file => !validImage(file))) {
+      showBundle("err", "Танҳо JPG, PNG ё WebP то 5 MB қабул мешавад.");
+      $("#bundleImages").value = "";
+      return;
+    }
+
+    bundleImageFiles = [...bundleImageFiles, ...files];
+
+    $("#bundleImages").value = "";
+    renderBundleImagePreview();
+    showBundle("", "");
+  }
+
+  function clearBundlePreviewUrls() {
+    bundlePreviewUrls.forEach(url => URL.revokeObjectURL(url));
+    bundlePreviewUrls = [];
+  }
+
+  function renderBundleImagePreview() {
+    const preview = $("#bundleImagesPreview");
+    if (!preview) return;
+
+    clearBundlePreviewUrls();
+
+    const existing = bundleImageUrls.map((url, i) => `
+      <div class="bundle-image-item">
+        <img src="${esc(url)}" alt="Сурати набор">
+        <button type="button"
+          data-remove-existing-image="${i}"
+          title="Нест кардани сурат">×</button>
+      </div>
+    `).join("");
+
+    const fresh = bundleImageFiles.map((file, i) => {
+      const url = URL.createObjectURL(file);
+      bundlePreviewUrls.push(url);
+
+      return `
+        <div class="bundle-image-item">
+          <img src="${url}" alt="Сурати нав">
+          <button type="button"
+            data-remove-new-image="${i}"
+            title="Нест кардани сурат">×</button>
+        </div>
+      `;
+    }).join("");
+
+    preview.innerHTML = existing + fresh;
+
+    preview.onclick = e => {
+      const oldBtn = e.target.closest("[data-remove-existing-image]");
+      const newBtn = e.target.closest("[data-remove-new-image]");
+
+      if (oldBtn) {
+        bundleImageUrls.splice(
+          Number(oldBtn.dataset.removeExistingImage), 1
+        );
+        renderBundleImagePreview();
+      }
+
+      if (newBtn) {
+        bundleImageFiles.splice(
+          Number(newBtn.dataset.removeNewImage), 1
+        );
+        renderBundleImagePreview();
+      }
+    };
+  }
+
   /* BUNDLE MANAGEMENT */
 
   async function loadBundleBooks() {
-    $("#bundleBooksLoader").hidden = false;
+    const loader = $("#bundleBooksLoader");
+    if (loader) loader.hidden = true;
 
+    // Keep books loaded for the rest of the admin dashboard.
     const { data, error } = await DB
       .from("books")
       .select("id,title,author,price,image_url,is_active")
       .order("created_at", { ascending: false });
 
-    $("#bundleBooksLoader").hidden = true;
-
     if (error) {
-      $("#bundleBooksLoader").textContent =
-        "Китобҳо бор нашуданд: " + error.message;
+      console.warn("Bundle books:", error.message);
       return;
     }
 
     books = data || books;
-
-    const giftSelect = $("#bundleGiftBook");
-    const previousGift = giftSelect.value;
-
-    giftSelect.innerHTML =
-      '<option value="">Бе тӯҳфа</option>' +
-      books.map(b => `
-        <option value="${esc(b.id)}">
-          ${esc(b.title)}${b.is_active ? "" : " (ғайрифаъол)"}
-        </option>
-      `).join("");
-
-    if (books.some(b => String(b.id) === previousGift)) {
-      giftSelect.value = previousGift;
-    }
-
-    renderBundleBooks();
   }
 
-  function renderBundleBooks(selectedIds = []) {
-    const selected = new Set(selectedIds.map(String));
-
-    $("#bundleBooksList").innerHTML = books.map(b => `
-      <label class="bundle-book-option">
-        <input
-          type="checkbox"
-          name="bundleBook"
-          value="${esc(b.id)}"
-          ${selected.has(String(b.id)) ? "checked" : ""}
-        >
-
-        <img src="${esc(b.image_url || "")}" alt="">
-
-        <span class="bundle-book-info">
-          <strong>${esc(b.title)}</strong>
-          <small>${Number(b.price || 0)} сомонӣ</small>
-        </span>
-      </label>
-    `).join("") || '<p class="admin-muted">Аввал китоб илова кун.</p>';
-
+  function renderBundleBooks() {
+    // Bundles now use uploaded gallery images, not catalogue selections.
     updateBundleSelection();
   }
 
@@ -641,14 +756,19 @@
       '#bundleBooksList input[name="bundleBook"]:checked'
     ).length;
 
-    $("#bundleSelectionCount").textContent =
-      count + " китоб интихоб шудааст";
+    const counter = $("#bundleSelectionCount");
+    if (counter) counter.textContent = count + " китоб интихоб шудааст";
   }
 
   function updateBundlePricePreview() {
-    const oldPrice = Number($("#bundleOldPrice").value);
-    const price = Number($("#bundlePrice").value);
+    const oldInput = $("#bundleOldPrice");
+    const priceInput = $("#bundlePrice");
     const preview = $("#bundlePricePreview");
+
+    if (!oldInput || !priceInput || !preview) return;
+
+    const oldPrice = Number(oldInput.value);
+    const price = Number(priceInput.value);
 
     if (!(price > 0)) {
       preview.textContent = "Нархи наборро ворид кун.";
@@ -673,17 +793,22 @@
   }
 
   function selectedBundleBookIds() {
-    return [...document.querySelectorAll(
-      '#bundleBooksList input[name="bundleBook"]:checked'
-    )].map(input => input.value);
+    return [];
   }
 
   function resetBundleForm() {
     $("#bundleForm").reset();
     $("#bundleId").value = "";
-    $("#bundleActive").checked = true;
-    $("#bundleGiftBook").value = "";
-    renderBundleBooks();
+
+    if ($("#bundleActive")) {
+      $("#bundleActive").checked = true;
+    }
+
+    bundleImageFiles = [];
+    bundleImageUrls = [];
+
+    clearBundlePreviewUrls();
+    renderBundleImagePreview();
     updateBundlePricePreview();
 
     $("#bundleSaveBtn").textContent = "💾 Сабти набор";
@@ -696,23 +821,14 @@
     const id = $("#bundleId").value;
     const name = $("#bundleName").value.trim();
     const description = $("#bundleDescription").value.trim();
-    const bookIds = selectedBundleBookIds();
-    const giftBookId = $("#bundleGiftBook").value || null;
+    const price = Number($("#bundlePrice").value);
+
     const oldPrice = $("#bundleOldPrice").value
       ? Number($("#bundleOldPrice").value)
       : null;
-    const price = Number($("#bundlePrice").value);
 
     if (name.length < 2) {
       return showBundle("err", "Номи наборро ворид кун.");
-    }
-
-    if (!bookIds.length) {
-      return showBundle("err", "Ақаллан як китоб интихоб кун.");
-    }
-
-    if (giftBookId && bookIds.includes(giftBookId)) {
-      return showBundle("err", "Китоби тӯҳфаро аз китобҳои асосӣ ҷудо интихоб кун.");
     }
 
     if (!(price > 0)) {
@@ -723,19 +839,33 @@
       return showBundle("err", "Нархи пешина бояд аз нархи ҳозира калон бошад.");
     }
 
+    if (!bundleImageUrls.length && !bundleImageFiles.length) {
+      return showBundle("err", "Ақаллан як сурати набор интихоб кун.");
+    }
+
     const btn = $("#bundleSaveBtn");
     btn.disabled = true;
     btn.textContent = "Сабт шуда истодааст...";
 
+    const uploaded = [];
+
     try {
+      for (const file of bundleImageFiles) {
+        uploaded.push(await uploadImage(file));
+      }
+
+      const allImages = [...bundleImageUrls, ...uploaded];
+
       const row = {
         name,
         description,
         price,
         old_price: oldPrice,
-        book_ids: bookIds,
-        gift_book_id: giftBookId,
-        is_active: $("#bundleActive").checked
+        book_ids: [],
+        gift_book_id: null,
+        is_active: $("#bundleActive").checked,
+        image_url: allImages[0],
+        gallery_images: allImages
       };
 
       const result = id
@@ -749,19 +879,26 @@
             .select()
             .single();
 
-      if (result.error) {
-        throw new Error(result.error.message);
-      }
+      if (result.error) throw result.error;
 
       showBundle("ok", id
         ? "Набор навсозӣ шуд!"
         : "Набор бомуваффақият сохта шуд!");
+
+      bundleImageFiles = [];
+      bundleImageUrls = [];
+      clearBundlePreviewUrls();
 
       resetBundleForm();
       await loadBundles();
 
     } catch (err) {
       console.error(err);
+
+      for (const url of uploaded) {
+        await deleteUploadedImage(url);
+      }
+
       showBundle("err", "Набор сабт нашуд: " + err.message);
 
     } finally {
@@ -792,45 +929,47 @@
     $("#bundleCount").textContent = bundles.length;
 
     $("#bundleRows").innerHTML = bundles.map(bundle => {
-      const ids = Array.isArray(bundle.book_ids) ? bundle.book_ids : [];
+      const images = Array.isArray(bundle.gallery_images)
+        ? bundle.gallery_images
+        : (bundle.image_url ? [bundle.image_url] : []);
 
-      const selectedBooks = ids.map(id =>
-        books.find(b => String(b.id) === String(id))
-      ).filter(Boolean);
-
-      const covers = selectedBooks.slice(0, 5).map(b => `
-        <img src="${esc(b.image_url || "")}" alt="${esc(b.title)}" title="${esc(b.title)}">
-      `).join("");
-
-      const gift = bundle.gift_book_id
-        ? books.find(b => String(b.id) === String(bundle.gift_book_id))
-        : null;
+      const cover = images[0] || "";
 
       return `
         <tr>
           <td><b>${esc(bundle.name)}</b></td>
+
           <td>
-            <div class="bundle-table-books">
-              ${covers}
-              ${gift ? '<span title="Китоби тӯҳфа">🎁</span>' : ""}
-              <small>${ids.length} китоб</small>
-            </div>
+            ${cover ? `
+              <img
+                src="${esc(cover)}"
+                alt="${esc(bundle.name)}"
+                style="width:65px;height:85px;object-fit:cover;border-radius:8px"
+              >
+            ` : "—"}
+            <small>${images.length} сурат</small>
           </td>
+
           <td>
             <b>${Number(bundle.price).toFixed(2)}</b>
             ${bundle.old_price
               ? `<br><small style="text-decoration:line-through;color:#a5b0c2">${Number(bundle.old_price).toFixed(2)}</small>`
               : ""}
           </td>
+
           <td>
             ${bundle.is_active
               ? '<span class="tag-on">Фаъол</span>'
               : '<span class="tag-off">Пинҳон</span>'}
           </td>
+
           <td>
             <div class="act">
-              <button class="btn btn-ghost" data-bundle-edit="${esc(bundle.id)}">Таҳрир</button>
-              <button class="btn btn-danger" data-bundle-del="${esc(bundle.id)}">Нест</button>
+              <button class="btn btn-ghost"
+                data-bundle-edit="${esc(bundle.id)}">Таҳрир</button>
+
+              <button class="btn btn-danger"
+                data-bundle-del="${esc(bundle.id)}">Нест</button>
             </div>
           </td>
         </tr>
@@ -854,10 +993,21 @@
       $("#bundleDescription").value = bundle.description || "";
       $("#bundleOldPrice").value = bundle.old_price ?? "";
       $("#bundlePrice").value = bundle.price ?? "";
-      $("#bundleGiftBook").value = bundle.gift_book_id || "";
-      $("#bundleActive").checked = !!bundle.is_active;
 
-      renderBundleBooks(bundle.book_ids || []);
+      if ($("#bundleActive")) {
+        $("#bundleActive").checked = !!bundle.is_active;
+      }
+
+      bundleImageFiles = [];
+
+      bundleImageUrls = Array.isArray(bundle.gallery_images)
+        ? [...bundle.gallery_images]
+        : (bundle.image_url ? [bundle.image_url] : []);
+
+      $("#bundleImages").value = "";
+
+      clearBundlePreviewUrls();
+      renderBundleImagePreview();
 
       $("#bundleSaveBtn").textContent = "Захира кардани тағйирот";
       updateBundlePricePreview();
