@@ -142,6 +142,7 @@
       cat_business: "Бизнес",
       cat_psychology: "Психология",
       cat_self: "Рушди шахсӣ",
+      cat_finance: "Молия",
       cat_literature: "Адабиёт",
       cat_other: "Дигар +"
     },
@@ -202,6 +203,7 @@
       cat_business: "Бизнес",
       cat_psychology: "Психология",
       cat_self: "Саморазвитие",
+      cat_finance: "Финансы",
       cat_literature: "Литература",
       cat_other: "Другое +"
     },
@@ -262,6 +264,7 @@
       cat_business: "Business",
       cat_psychology: "Psychology",
       cat_self: "Personal growth",
+      cat_finance: "Finance",
       cat_literature: "Literature",
       cat_other: "Other +"
     }
@@ -767,14 +770,15 @@ console.log("RUSSIAN DEBUG:", BOOKS.map(b => ({
 
   /* ---------- Catalog Categories ---------- */
 
-  const CATEGORIES = [
-    { key: "", label: "all" },
-    { key: "business", label: "cat_business" },
-    { key: "psychology", label: "cat_psychology" },
-    { key: "self", label: "cat_self" },
-    { key: "literature", label: "cat_literature" },
-    { key: "other", label: "cat_other" }
-  ];
+const CATEGORIES = [
+  { key: "", label: "all" },
+  { key: "business", label: "cat_business" },
+  { key: "psychology", label: "cat_psychology" },
+  { key: "self", label: "cat_self" },
+  { key: "literature", label: "cat_literature" },
+  { key: "finance", label: "cat_finance" },
+  { key: "other", label: "cat_other" }
+];
 
   function normalizeCategory(value) {
     return String(value || "")
@@ -815,6 +819,13 @@ console.log("RUSSIAN DEBUG:", BOOKS.map(b => ({
       category.includes("классик")
     ) return "literature";
 
+   if (
+  category.includes("молия") ||
+  category.includes("финанс") ||
+  category.includes("finance") ||
+  category.includes("financial")
+) return "finance";
+    
     return "other";
   }
 
