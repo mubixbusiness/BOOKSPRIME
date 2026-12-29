@@ -3132,3 +3132,161 @@ body.kp-page-leave {
     transition:none !important;
   }
 }
+
+/* =========================================
+   KITOBPRIME — REALISTIC 3D BOOK PAGE TURN
+========================================= */
+
+:root {
+  --kp-turn-duration: 850ms;
+  --kp-paper: #fffdf7;
+  --kp-orange: #F58200;
+}
+
+#kp-page-turn {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  pointer-events: none;
+  perspective: 2200px;
+  perspective-origin: center center;
+  overflow: hidden;
+}
+
+.kp-turn-sheet {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: left center;
+  animation: kpRealPageTurn var(--kp-turn-duration)
+    cubic-bezier(.62,.02,.32,1) forwards;
+}
+
+.kp-turn-front,
+.kp-turn-back {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.kp-turn-front {
+  background: linear-gradient(
+    90deg,
+    #e5dfd4 0%,
+    #fffdf7 4%,
+    #fff 45%,
+    #f8f3e9 100%
+  );
+  box-shadow:
+    inset -35px 0 45px rgba(0,0,0,.12),
+    0 0 45px rgba(0,0,0,.18);
+}
+
+.kp-turn-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(
+    90deg,
+    #f4ecdf,
+    #fffdf7 35%,
+    #eee5d8
+  );
+  box-shadow: inset 35px 0 45px rgba(0,0,0,.10);
+}
+
+.kp-turn-front::after,
+.kp-turn-back::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 90px;
+  pointer-events: none;
+}
+
+.kp-turn-front::after {
+  right: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(0,0,0,.07)
+  );
+}
+
+.kp-turn-back::after {
+  left: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(0,0,0,.08),
+    transparent
+  );
+}
+
+.kp-turn-shadow {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 35%,
+    rgba(0,0,0,.16) 75%,
+    rgba(0,0,0,.30)
+  );
+  opacity: 0;
+  animation: kpPageShadow var(--kp-turn-duration) ease forwards;
+}
+
+@keyframes kpRealPageTurn {
+  0% {
+    transform: rotateY(0);
+  }
+  25% {
+    transform: rotateY(-35deg);
+  }
+  60% {
+    transform: rotateY(-125deg);
+  }
+  100% {
+    transform: rotateY(-180deg);
+  }
+}
+
+@keyframes kpPageShadow {
+  0% { opacity: 0; }
+  30% { opacity: .35; }
+  65% { opacity: .65; }
+  100% { opacity: 0; }
+}
+
+.bp-premium-card,
+.book-card,
+.product-card {
+  transform-style: preserve-3d;
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.bp-premium-card:hover,
+.book-card:hover,
+.product-card:hover {
+  transform: translateY(-4px) rotateX(1deg);
+}
+
+@media (max-width: 700px) {
+  .kp-turn-front::after,
+  .kp-turn-back::after {
+    width: 45px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kp-turn-sheet,
+  .kp-turn-shadow {
+    animation-duration: 1ms !important;
+  }
+
+  .bp-premium-card,
+  .book-card,
+  .product-card {
+    transition: none !important;
+  }
+}
