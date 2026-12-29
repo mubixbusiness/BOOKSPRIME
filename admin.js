@@ -1,4 +1,3 @@
-
 /* KITOBPRIME — Admin Dashboard + Bundles + Russian Books */
 (function () {
   "use strict";
@@ -147,8 +146,8 @@
 
     document.body.hidden = false;
 
-   initEbookManager();
-   initAdminTabs();
+    initEbookManager();
+    initAdminTabs();
 
     $("#logoutBtn").onclick = async () => {
       await DB.auth.signOut();
@@ -747,8 +746,270 @@
     books = data || books;
   }
 
-  function renderBundleBooks() {
-   /* ELECTRONIC BOOKS IMAGE GALLERY */
+  /* BUNDLE MANAGEMENT */
+
+  function resetBundleForm() {
+    const form = $("#bundleForm");
+    if (form) form.reset();
+
+    $("#bundleId").value = "";
+    $("#bundleActive").checked = true;
+    $("#bundleSaveBtn").textContent = "Сабти набор";
+
+    bundleImageFiles = [];
+    bundleImageUrls = [];
+    clearBundlePreviewUrls();
+    renderBundleImagePreview();
+    showBundle("", "");
+
+    const cancel = $("#bundleCancelBtn");
+    if (cancel) cancel.hidden = true;
+    updateBundlePricePreview();
+  }
+
+  function updateBundlePricePreview() {
+    const oldPrice = Number($("#bundleOldPrice")?.value || 0);
+    const price = Number($("#bundlePrice")?.value || 0);
+    const preview = $("#bundlePricePreview");
+    if (!preview) return;
+
+    if (oldPrice > 0 && price > 0 && oldPrice > price) {
+      const discount = Math.round((1 - price / oldPrice) * 100);
+      preview.textContent = `Тахфиф: ${discount}% (аз ${oldPrice} то ${price} сомонӣ)`;
+    } else {
+      preview.textContent = "";
+    }
+  }
+
+  function updateBundleSelection() {
+    // Дар шакли ҳозираи admin.html интихоби китобҳо истифода намешавад.
+  }
+
+  async function loadBundles() {
+    const loader = $("#bundleLoader");
+    if (loader) loader.hidden = false;
+
+    const { data, error } = await DB
+      .from("book_bundles")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (loader) loader.hidden = true;
+
+    if (error) {
+      console.error("Bundles:", error);
+      showBundle("err", "Наборҳо бор нашуданд: " + error.message);
+      $("#bundleRows").innerHTML =
+        '<tr><td colspan="5">Хатогӣ ҳангоми бор кардани наборҳо.</td></tr>';
+      return;
+    }
+
+    bundles = data || [];
+    const count = $("#bundleCount");
+    if (count) count.textContent = bundles.length;
+
+    $("#bundleRows").innerHTML = bundles.map(bundle => {
+      const image = bundle.image_url ||
+        (Array.isArray(bundle.gallery_images) ? bundle.gallery_images[0] : "");
+
+      return `
+        <tr>
+          <td>${image
+            ? `<img src="${esc(image)}" alt="">`
+            : "—"}</td>
+          <td>${esc(bundle.name || "Набор")}</td>
+          <td>${Number(bundle.price || 0)} сомонӣ</td>
+          <td>${bundle.is_active
+            ? '<span class="tag-on">Фаъол</span>'
+            : '<span class="tag-off">Пинҳон</span>'}</td>
+          <td>
+            <div class="act">
+              <button class="btn btn-ghost" type="button"
+                data-bundle-edit="${esc(bundle.id)}">Таҳрир</button>
+              <button class="btn btn-danger" type="button"
+                data-bundle-delete="${esc(bundle.id)}">Нест</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join("") || '<tr><td colspan="5">Ҳоло наборе нест.</td></tr>';
+  }
+
+  function bundleRowClick(e) {
+    const editBtn = e.target.closest("[data-bundle-edit]");
+    const deleteBtn = e.target.closest("[data-bundle-delete]");
+
+    if (editBtn) {
+      const bundle = bundles.find(item =>
+        String(item.id) === String(editBtn.dataset.bundleEdit)
+      );
+      if (!bundle) return;
+
+      $("#bundleId").value = bundle.id;
+      $("#bundleName").value = bundle.name || "";
+      $("#bundleDescription").value = bundle.description || "";
+      $("#bundleOldPrice").value = bundle.old_price ?? "";
+      $("#bundlePrice").value = bundle.price ?? "";
+      $("#bundleActive").checked = bundle.is_active !== false;
+
+      bundleImageFiles = [];
+      bundleImageUrls = Array.isArray(bundle.gallery_images)
+        ? [...bundle.gallery_images]
+        : (bundle.image_url ? [bundle.image_url] : []);
+
+      $("#bundleSaveBtn").textContent = "Захира кардани тағйирот";
+      $("#bundleCancelBtn").hidden = false;
+      showBundle("", "");
+      renderBundleImagePreview();
+      updateBundlePricePreview();
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    if (deleteBtn) deleteBundle(deleteBtn.dataset.bundleDelete);
+  }
+
+  async function saveBundle(e) {
+    e.preventDefault();
+
+    const id = $("#bundleId").value;
+    const name = $("#bundleName").value.trim();
+    const description = $("#bundleDescription").value.trim();
+    const price = Number($("#bundlePrice").value);
+    const oldPrice = $("#bundleOldPrice").value
+      ? Number($("#bundleOldPrice").value)
+      : null;
+
+    if (name.length < 2) {
+      return showBundle("err", "Номи наборро дуруст ворид кун.");
+    }
+    if (!(price > 0)) {
+      return showBundle("err", "Нархи ҳозира бояд аз 0 калон бошад.");
+    }
+    if (oldPrice !== null && (!(oldPrice > 0) || oldPrice <= price)) {
+      return showBundle("err", "Нархи пешина бояд аз нархи ҳозира зиёд бошад.");
+    }
+    if (bundleImageFiles.some(file => !validImage(file))) {
+      return showBundle("err", "Танҳо JPG, PNG ё WebP то 5 MB қабул мешавад.");
+    }
+    if (!id && !bundleImageFiles.length) {
+      return showBundle("err", "Сурати наборро интихоб кун.");
+    }
+
+    const btn = $("#bundleSaveBtn");
+    btn.disabled = true;
+    btn.textContent = "Сабт шуда истодааст...";
+
+    const newlyUploaded = [];
+
+    try {
+      for (const file of bundleImageFiles) {
+        const url = await uploadImage(file);
+        newlyUploaded.push(url);
+        bundleImageUrls.push(url);
+      }
+
+      const imageUrls = [...bundleImageUrls];
+      const row = {
+        name,
+        description: description || null,
+        price,
+        old_price: oldPrice,
+        image_url: imageUrls[0] || null,
+        gallery_images: imageUrls,
+        book_ids: [],
+        is_active: $("#bundleActive").checked
+      };
+
+      let result = id
+        ? await DB.from("book_bundles").update(row).eq("id", id).select().single()
+        : await DB.from("book_bundles").insert(row).select().single();
+
+      // Some existing databases do not yet have the optional old_price column.
+      if (result.error && /old_price|column/i.test(result.error.message)) {
+        const compatibleRow = { ...row };
+        delete compatibleRow.old_price;
+        result = id
+          ? await DB.from("book_bundles").update(compatibleRow).eq("id", id).select().single()
+          : await DB.from("book_bundles").insert(compatibleRow).select().single();
+      }
+
+      if (result.error) throw new Error(result.error.message);
+
+      const previous = id
+        ? bundles.find(item => String(item.id) === String(id))
+        : null;
+      const previousUrls = previous
+        ? (Array.isArray(previous.gallery_images)
+            ? previous.gallery_images
+            : (previous.image_url ? [previous.image_url] : []))
+        : [];
+
+      for (const oldUrl of previousUrls) {
+        if (!imageUrls.includes(oldUrl)) {
+          await deleteUploadedImage(oldUrl);
+        }
+      }
+
+      showBundle("ok", id
+        ? "Набор бомуваффақият навсозӣ шуд."
+        : "Набор бомуваффақият илова шуд.");
+
+      resetBundleForm();
+      await loadBundles();
+
+    } catch (err) {
+      console.error("Save bundle:", err);
+      for (const url of newlyUploaded) {
+        await deleteUploadedImage(url);
+      }
+      showBundle("err", "Набор сабт нашуд: " + err.message);
+
+    } finally {
+      btn.disabled = false;
+      btn.textContent = $("#bundleId").value
+        ? "Захира кардани тағйирот"
+        : "Сабти набор";
+    }
+  }
+
+  async function deleteBundle(id) {
+    const bundle = bundles.find(item => String(item.id) === String(id));
+    if (!bundle) return;
+
+    if (!confirm(`Набори «${bundle.name}» нест карда шавад?`)) return;
+
+    const { data, error } = await DB
+      .from("book_bundles")
+      .delete()
+      .eq("id", id)
+      .select();
+
+    if (error) {
+      showBundle("err", "Набор нест карда нашуд: " + error.message);
+      return;
+    }
+    if (!data || !data.length) {
+      showBundle("err", "Иҷозати нест кардан нест.");
+      return;
+    }
+
+    const urls = Array.isArray(bundle.gallery_images)
+      ? bundle.gallery_images
+      : (bundle.image_url ? [bundle.image_url] : []);
+
+    for (const url of urls) await deleteUploadedImage(url);
+
+    if (String($("#bundleId").value) === String(id)) {
+      resetBundleForm();
+    }
+
+    showBundle("ok", "Набор нест карда шуд.");
+    await loadBundles();
+  }
+
+  /* ELECTRONIC BOOKS IMAGE GALLERY */
 
   async function initEbookManager() {
     const nav = document.querySelector(".admin-nav");
@@ -1076,6 +1337,7 @@
 
     await loadEbookImages();
   }
+
   /* START */
 
   if (page === "admin-login") {
