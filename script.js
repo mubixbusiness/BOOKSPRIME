@@ -2316,93 +2316,96 @@ function addBundleToCart(id) {
   }
 
 /* =========================================
-   KITOBPRIME — REALISTIC 3D BOOK PAGE TURN
+   KITOBPRIME — ВАРАҚЗАНИИ 3D: ОВОЗИ КОҒАЗ
+   (худи аниматсия дар охири style.css аст)
 ========================================= */
 
 (function () {
   "use strict";
 
-  if (window.__KP_PAGE_TURN__) return;
-  window.__KP_PAGE_TURN__ = true;
+  const KEY = "KITOBPRIME_sound";
+  const DELAY = 220; // мс: то овоз пеш аз гузариш шунида шавад
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  let ctx = null;
+  let leaving = false;
+  let soundOn = localStorage.getItem(KEY) !== "off";
 
-  let isTurning = false;
+  function paperSound() {
+    ctx = ctx || new Ctx();
+    ctx.resume().catch(() => {});
 
-  document.addEventListener("click", function (event) {
-    const target = event.target;
+    const length = 0.45;
+    const size = Math.floor(ctx.sampleRate * length);
+    const buffer = ctx.createBuffer(1, size, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
 
-    if (!(target instanceof Element)) return;
-
-    const link = target.closest("a[href]");
-
-    if (!link) return;
-    if (event.defaultPrevented) return;
-    if (event.button !== 0) return;
-
-    if (
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.altKey
-    ) return;
-
-    if (
-      link.target === "_blank" ||
-      link.hasAttribute("download") ||
-      link.hasAttribute("data-no-page-turn")
-    ) return;
-
-    let url;
-
-    try {
-      url = new URL(link.href, window.location.href);
-    } catch {
-      return;
+    for (let i = 0; i < size; i++) {
+      const envelope = Math.pow(Math.sin(Math.PI * Math.sqrt(i / size)), 2);
+      data[i] = (Math.random() * 2 - 1) * envelope * (0.6 + 0.4 * Math.random());
     }
 
-    if (!["http:", "https:"].includes(url.protocol)) return;
-    if (url.origin !== window.location.origin) return;
+    const source = ctx.createBufferSource();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+    const now = ctx.currentTime;
 
-    // Танҳо тағйири hash — бе аниматсия
-    if (
-      url.pathname === location.pathname &&
-      url.search === location.search &&
-      url.hash
-    ) return;
+    source.buffer = buffer;
+    filter.type = "bandpass";
+    filter.Q.value = 0.7;
+    filter.frequency.setValueAtTime(2200, now);
+    filter.frequency.exponentialRampToValueAtTime(5200, now + length);
+    gain.gain.value = 0.25; // баландии овоз
 
-    // Агар ҳамон URL бошад
-    if (url.href === location.href) return;
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    source.start();
+  }
 
-    if (isTurning) {
-      event.preventDefault();
-      return;
-    }
+  document.addEventListener("click", event => {
+    if (!soundOn || !Ctx) return;
+    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (!(event.target instanceof Element)) return;
+
+    const link = event.target.closest("a[href]");
+    if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
+
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin) return;
+    if (url.pathname === location.pathname && url.search === location.search) return;
 
     event.preventDefault();
-    isTurning = true;
+    if (leaving) return;
+    leaving = true;
 
-    // Сохтани варақи китоб
-    const overlay = document.createElement("div");
-    overlay.id = "kp-page-turn";
-
-    overlay.innerHTML = `
-      <div class="kp-turn-shadow"></div>
-
-      <div class="kp-turn-sheet">
-        <div class="kp-turn-front"></div>
-        <div class="kp-turn-back"></div>
-      </div>
-    `;
-
-    document.body.appendChild(overlay);
-
-    // Каме вақт барои пурра иҷро шудани аниматсия
-    const duration = 850;
-
-    window.setTimeout(function () {
-      window.location.assign(url.href);
-    }, duration);
+    paperSound();
+    setTimeout(() => location.assign(url.href), DELAY);
   });
 
+  // Ҳангоми баргаштан бо тугмаи "Back"
+  window.addEventListener("pageshow", () => { leaving = false; });
+
+  /* ---------- Тугмаи овоз ---------- */
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "kp-sound";
+
+  function paint() {
+    button.textContent = soundOn ? "🔊" : "🔇";
+    button.setAttribute("aria-label", soundOn ? "Овозро хомӯш кардан" : "Овозро фаъол кардан");
+  }
+
+  button.addEventListener("click", () => {
+    soundOn = !soundOn;
+    localStorage.setItem(KEY, soundOn ? "on" : "off");
+    paint();
+    if (soundOn && Ctx) paperSound();
+  });
+
+  paint();
+  document.body.appendChild(button);
 })();
 
 })();
