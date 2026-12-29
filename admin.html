@@ -4,78 +4,77 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#151515">
-  <title>KITOBPRIME — Admin Dashboard</title>
-
+  <meta name="theme-color" content="#111827">
+  <title>KITOBPRIME — Admin</title>
   <link rel="stylesheet" href="style.css">
 
   <style>
     :root {
-      --orange: #F58200;
-      --dark: #151515;
-      --border: #e8e8e8;
+      --admin-bg: #111827;
+      --admin-panel: #1c2637;
+      --admin-orange: #F58200;
+      --admin-text: #f4f6fb;
+      --admin-muted: #a5b0c2;
+      --admin-line: #354257;
     }
 
-    body {
-      background: #f5f6f8;
-      color: #202020;
-      font-family: Arial, sans-serif;
+    body[data-page="admin"] {
+      background: var(--admin-bg);
+      color: var(--admin-text);
     }
 
-    .admin-wrap {
-      width: min(1200px, 94%);
-      margin: 30px auto;
+    .admin-page {
+      width: min(1400px, 96%);
+      margin: 0 auto;
+      padding: 24px 0 60px;
     }
 
-    .admin-header {
+    .admin-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 15px;
+      gap: 16px;
+      margin-bottom: 24px;
       flex-wrap: wrap;
-      margin-bottom: 25px;
     }
 
-    .admin-header h1 {
+    .admin-top h1 {
       margin: 0;
-      font-size: 25px;
+      font-size: 27px;
     }
 
-    .admin-header h1 span {
-      color: var(--orange);
-    }
-
-    .admin-card {
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 22px;
-      margin-bottom: 22px;
-      box-shadow: 0 5px 20px rgba(0,0,0,.035);
+    .admin-top p {
+      color: var(--admin-muted);
+      margin: 7px 0 0;
     }
 
     .admin-nav {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0,1fr));
-      gap: 9px;
-      margin-bottom: 20px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
     }
 
     .admin-tab {
-      border: 1px solid var(--border);
-      background: white;
-      color: #333;
-      padding: 13px 8px;
-      border-radius: 10px;
+      border: 1px solid var(--admin-line);
+      background: var(--admin-panel);
+      color: var(--admin-text);
+      border-radius: 12px;
+      padding: 14px 10px;
       cursor: pointer;
       font-weight: 700;
       font-size: 14px;
+      transition: .2s;
+    }
+
+    .admin-tab:hover {
+      border-color: var(--admin-orange);
     }
 
     .admin-tab.active {
-      background: var(--dark);
-      color: white;
-      border-color: var(--dark);
+      background: var(--admin-orange);
+      color: #111;
+      border-color: var(--admin-orange);
     }
 
     .admin-panel {
@@ -86,460 +85,404 @@
       display: block;
     }
 
-    .admin-panel h2 {
+    .admin-card {
+      background: var(--admin-panel);
+      border: 1px solid var(--admin-line);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      min-width: 0;
+    }
+
+    .admin-card h2,
+    .admin-card h3 {
       margin-top: 0;
-      font-size: 21px;
     }
 
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(2,minmax(0,1fr));
-      gap: 15px;
+    .admin-muted {
+      color: var(--admin-muted);
     }
 
-    .form-group {
+    .admin-field {
       display: flex;
       flex-direction: column;
       gap: 7px;
       margin-bottom: 15px;
     }
 
-    .form-group.full {
-      grid-column: 1/-1;
-    }
-
-    .form-group label {
+    .admin-field label {
+      font-size: 13px;
       font-weight: 700;
-      font-size: 14px;
     }
 
-    .form-group input,
-    .form-group textarea,
-    .form-group select {
+    .admin-field input,
+    .admin-field textarea,
+    .admin-field select {
       width: 100%;
       box-sizing: border-box;
+      background: #111827;
+      color: var(--admin-text);
+      border: 1px solid var(--admin-line);
+      border-radius: 10px;
       padding: 12px;
-      border: 1px solid #ddd;
-      border-radius: 9px;
-      font: inherit;
-      background: white;
+      outline: none;
     }
 
-    .form-group textarea {
+    .admin-field input:focus,
+    .admin-field textarea:focus,
+    .admin-field select:focus {
+      border-color: var(--admin-orange);
+    }
+
+    .admin-field textarea {
       min-height: 100px;
       resize: vertical;
     }
 
-    .check-row {
-      display: flex;
-      gap: 20px;
-      flex-wrap: wrap;
-      margin: 10px 0 18px;
-    }
-
-    .check-row label {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 14px;
-    }
-
-    .btn {
+    .admin-btn {
       border: 0;
-      background: var(--orange);
-      color: white;
-      padding: 11px 16px;
-      border-radius: 8px;
+      background: var(--admin-orange);
+      color: #111;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-weight: 800;
       cursor: pointer;
-      font-weight: 700;
     }
 
-    .btn:disabled {
-      opacity: .55;
-      cursor: not-allowed;
+    .admin-btn:hover {
+      filter: brightness(1.08);
     }
 
-    .btn-ghost {
-      background: #eee;
-      color: #222;
+    .admin-btn.secondary {
+      background: #354257;
+      color: white;
     }
 
-    .btn-danger {
-      background: #dc2626;
+    .admin-btn.danger {
+      background: #dc3545;
       color: white;
     }
 
     .admin-actions {
       display: flex;
-      gap: 9px;
       flex-wrap: wrap;
+      gap: 10px;
     }
 
-    .table-wrap {
+    .books-workspace {
+      display: grid;
+      grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .admin-stat {
+      background: var(--admin-panel);
+      border: 1px solid var(--admin-line);
+      border-radius: 13px;
+      padding: 16px;
+    }
+
+    .admin-stat strong {
+      display: block;
+      font-size: 24px;
+      color: var(--admin-orange);
+      margin-top: 5px;
+    }
+
+    .admin-table-wrap {
       width: 100%;
       overflow-x: auto;
     }
 
-    table {
+    .admin-table {
       width: 100%;
       border-collapse: collapse;
       min-width: 650px;
     }
 
-    th, td {
-      padding: 12px;
+    .admin-table th,
+    .admin-table td {
+      padding: 13px 12px;
+      border-bottom: 1px solid var(--admin-line);
       text-align: left;
-      border-bottom: 1px solid #eee;
-      font-size: 14px;
+      vertical-align: middle;
     }
 
-    th {
-      background: #f8f8f8;
-    }
-
-    td img {
-      width: 48px;
-      height: 62px;
-      object-fit: cover;
-      border-radius: 6px;
-    }
-
-    .act {
-      display: flex;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
-
-    .tag-on,
-    .tag-off {
-      display: inline-block;
-      padding: 5px 9px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .tag-on {
-      background: #dcfce7;
-      color: #166534;
-    }
-
-    .tag-off {
-      background: #fee2e2;
-      color: #991b1b;
-    }
-
-    .msg {
-      margin: 12px 0;
-      font-size: 14px;
-    }
-
-    .msg.ok {
-      color: #15803d;
-    }
-
-    .msg.err {
-      color: #dc2626;
-    }
-
-    .preview-image {
-      width: 110px;
-      max-height: 150px;
-      object-fit: cover;
-      border-radius: 9px;
-      margin-top: 10px;
-    }
-
-    .stats {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin: 15px 0;
-    }
-
-    .stat {
-      background: #f5f5f5;
-      padding: 12px 16px;
-      border-radius: 9px;
-      font-size: 14px;
-    }
-
-    .stat strong {
-      color: var(--orange);
-      font-size: 19px;
-      margin-left: 5px;
-    }
-
-    .bundle-image-picker {
-      margin: 15px 0;
-    }
-
-    .bundle-image-select {
-      display: inline-flex;
-      padding: 12px 17px;
-      background: #151515;
-      color: white;
-      border-radius: 9px;
-      cursor: pointer;
-    }
-
-    .bundle-image-select input {
-      display: none;
-    }
-
-    #bundleImagesPreview {
-      display: grid;
-      grid-template-columns: repeat(auto-fill,minmax(90px,1fr));
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .bundle-image-item {
-      position: relative;
-    }
-
-    .bundle-image-item img {
-      width: 100%;
-      aspect-ratio: 3/4;
-      object-fit: cover;
-      border-radius: 8px;
-    }
-
-    .bundle-image-item button {
-      position: absolute;
-      top: 5px;
-      right: 5px;
-      width: 25px;
-      height: 25px;
-      border: 0;
-      border-radius: 50%;
-      background: #dc2626;
-      color: white;
-      cursor: pointer;
-    }
-
-    #bundlePricePreview {
-      margin: 12px 0;
-      font-size: 15px;
-    }
-
-    .admin-footer {
-      text-align: center;
-      color: #888;
-      padding: 20px;
+    .admin-table th {
+      color: var(--admin-muted);
       font-size: 13px;
     }
 
-    @media(max-width:700px) {
-      .admin-nav {
-        grid-template-columns: repeat(2,minmax(0,1fr));
+    .admin-table img {
+      width: 48px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 7px;
+    }
+
+    .admin-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0;
+      color: var(--admin-muted);
+    }
+
+    .admin-check input {
+      accent-color: var(--admin-orange);
+    }
+
+    .admin-preview {
+      max-width: 120px;
+      max-height: 150px;
+      object-fit: contain;
+      border-radius: 9px;
+      display: block;
+      margin-top: 10px;
+    }
+
+    .admin-message {
+      margin: 12px 0;
+      color: var(--admin-orange);
+    }
+
+    .admin-loader {
+      color: var(--admin-muted);
+      padding: 18px 0;
+    }
+
+    @media (max-width: 850px) {
+      .books-workspace {
+        grid-template-columns: 1fr;
       }
 
-      .form-grid {
-        grid-template-columns: 1fr;
+      .admin-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .admin-page {
+        width: 94%;
+        padding-top: 16px;
+      }
+
+      .admin-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .admin-tab {
+        font-size: 12px;
+        padding: 12px 6px;
       }
 
       .admin-card {
         padding: 15px;
       }
 
-      .admin-header h1 {
-        font-size: 21px;
+      .admin-top h1 {
+        font-size: 22px;
       }
     }
   </style>
 </head>
 
 <body data-page="admin" hidden>
+  <main class="admin-page">
 
-  <main class="admin-wrap">
+    <header class="admin-top">
+      <div>
+        <h1>⚙️ KITOBPRIME Admin</h1>
+        <p>Идоракунии китобхона</p>
+      </div>
 
-    <header class="admin-header">
-      <h1><span>KITOB</span>PRIME — Admin</h1>
-
-      <button type="button" class="btn btn-danger" id="logoutBtn">
+      <button class="admin-btn secondary" id="logoutBtn" type="button">
         Баромадан
       </button>
     </header>
 
     <nav class="admin-nav">
-      <button
-        type="button"
-        class="admin-tab active"
-        data-tab="booksPanel">
+      <button class="admin-tab active" type="button" data-tab="booksPanel">
         📚 Китобҳо
       </button>
 
-      <button
-        type="button"
-        class="admin-tab"
-        data-tab="feedbackPanel">
-        💬 Фикрҳо
+      <button class="admin-tab" type="button" data-tab="feedbackPanel">
+        💬 Фикру мулоҳизаҳо
       </button>
 
-      <button
-        type="button"
-        class="admin-tab"
-        data-tab="bundlesPanel">
+      <button class="admin-tab" type="button" data-tab="bundlesPanel">
         📦 Наборҳо
+      </button>
+
+      <button class="admin-tab" type="button" data-tab="ebooksPanel">
+        📖 Китобҳои электронӣ
       </button>
     </nav>
 
     <!-- BOOKS -->
-
     <section class="admin-panel active" id="booksPanel">
 
-      <div class="admin-card">
-        <h2 id="formTitle">➕ Иловаи китоби нав</h2>
+      <div class="books-workspace">
 
-        <div id="msg" class="msg"></div>
+        <div class="admin-card">
+          <h2 id="formTitle">➕ Иловаи китоб</h2>
 
-        <form id="bookForm">
+          <form id="bookForm">
+            <input type="hidden" id="bookId">
 
-          <input type="hidden" id="bookId">
-
-          <div class="form-grid">
-
-            <div class="form-group">
-              <label for="title">Номи китоб *</label>
-              <input id="title" required>
+            <div class="admin-field">
+              <label for="title">Номи китоб</label>
+              <input id="title" type="text" required>
             </div>
 
-            <div class="form-group">
+            <div class="admin-field">
               <label for="author">Муаллиф</label>
-              <input id="author">
+              <input id="author" type="text">
             </div>
 
-            <div class="form-group">
-              <label for="price">Нарх (сомонӣ) *</label>
-              <input id="price" type="number" min="0.01" step="0.01" required>
+            <div class="admin-field">
+              <label for="price">Нарх</label>
+              <input id="price" type="number" min="0" required>
             </div>
 
-            <div class="form-group">
+            <div class="admin-field">
               <label for="old_price">Нархи пешина</label>
-              <input id="old_price" type="number" min="0" step="0.01">
+              <input id="old_price" type="number" min="0">
             </div>
 
-            <div class="form-group">
+            <div class="admin-field">
               <label for="category">Категория</label>
-              <input id="category">
+              <select id="category">
+                <option value="Бизнес">Бизнес</option>
+                <option value="Психология">Психология</option>
+                <option value="Рушди шахсӣ">Рушди шахсӣ</option>
+                <option value="Адабиёт">Адабиёт</option>
+                <option value="Дигар">Дигар</option>
+              </select>
             </div>
 
-            <div class="form-group">
-              <label for="image">Сурати муқова *</label>
-              <input
-                id="image"
-                type="file"
-                accept="image/jpeg,image/png,image/webp">
-              <img id="preview" class="preview-image" hidden alt="Пешнамоиши муқова">
+            <div class="admin-field">
+              <label for="image">Расми китоб</label>
+              <input id="image" type="file" accept="image/*">
+              <img id="preview" class="admin-preview" hidden alt="Пешнамоиши китоб">
             </div>
 
-            <div class="form-group full">
-              <label for="description">Маълумот дар бораи китоб *</label>
-              <textarea id="description" required></textarea>
+            <div class="admin-field">
+              <label for="description">Тавсиф</label>
+              <textarea id="description"></textarea>
             </div>
 
-          </div>
-
-          <div class="check-row">
-            <label>
-              <input type="checkbox" id="is_popular">
+            <label class="admin-check">
+              <input id="is_popular" type="checkbox">
               Китоби машҳур
             </label>
 
-            <label>
-              <input type="checkbox" id="is_active" checked>
+            <label class="admin-check">
+              <input id="is_russian" type="checkbox">
+              Китоби русӣ
+            </label>
+
+            <label class="admin-check">
+              <input id="is_active" type="checkbox" checked>
               Фаъол
             </label>
 
-            <label>
-              <input type="checkbox" id="is_russian">
-              Китоби русӣ
-            </label>
-          </div>
+            <div class="admin-actions">
+              <button class="admin-btn" id="saveBtn" type="submit">
+                Сабт кардан
+              </button>
 
-          <div class="admin-actions">
-            <button type="submit" class="btn" id="saveBtn">
-              💾 Сабт кардан
-            </button>
-
-            <button type="button" class="btn btn-ghost" id="cancelBtn" hidden>
-              Бекор кардан
-            </button>
-          </div>
-
-        </form>
-      </div>
-
-      <div class="admin-card">
-        <h2>📚 Рӯйхати китобҳо</h2>
-
-        <p>Ҳамагӣ: <strong id="count">0</strong></p>
-
-        <div id="listLoader" hidden>Бор шуда истодааст...</div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Сурат</th>
-                <th>Ном</th>
-                <th>Нарх</th>
-                <th>Ҳолат</th>
-                <th>Амалҳо</th>
-              </tr>
-            </thead>
-
-            <tbody id="rows"></tbody>
-          </table>
+              <button class="admin-btn secondary" id="cancelBtn" type="button">
+                Бекор кардан
+              </button>
+            </div>
+          </form>
         </div>
-      </div>
 
+        <div class="admin-card">
+          <h2>📚 Рӯйхати китобҳо</h2>
+          <p class="admin-muted">Ҳамаи китобҳои сабтшуда</p>
+
+          <div id="listLoader" class="admin-loader">
+            Бор шуда истодааст...
+          </div>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Расм</th>
+                  <th>Ном</th>
+                  <th>Нарх</th>
+                  <th>Вазъият</th>
+                  <th>Амал</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+
+          <p class="admin-muted">
+            Ҳамагӣ: <strong id="count">0</strong>
+          </p>
+        </div>
+
+      </div>
     </section>
 
     <!-- FEEDBACK -->
-
     <section class="admin-panel" id="feedbackPanel">
+
+      <div class="admin-stats">
+        <div class="admin-stat">
+          Ҳамагӣ
+          <strong id="feedbackTotal">0</strong>
+        </div>
+
+        <div class="admin-stat">
+          Интизорӣ
+          <strong id="feedbackPending">0</strong>
+        </div>
+
+        <div class="admin-stat">
+          Тасдиқшуда
+          <strong id="feedbackApproved">0</strong>
+        </div>
+
+        <div class="admin-stat">
+          Радшуда
+          <strong id="feedbackRejected">0</strong>
+        </div>
+      </div>
 
       <div class="admin-card">
         <h2>💬 Фикру мулоҳизаҳо</h2>
 
-        <div id="feedbackMsg" class="msg"></div>
+        <p id="feedbackMsg" class="admin-message"></p>
 
-        <div class="stats">
-          <div class="stat">
-            Ҳамагӣ <strong id="feedbackTotal">0</strong>
-          </div>
-
-          <div class="stat">
-            Интизорӣ <strong id="feedbackPending">0</strong>
-          </div>
-
-          <div class="stat">
-            Нашршуда <strong id="feedbackApproved">0</strong>
-          </div>
-
-          <div class="stat">
-            Радшуда <strong id="feedbackRejected">0</strong>
-          </div>
-        </div>
-
-        <div id="feedbackLoader" hidden>
+        <div id="feedbackLoader" class="admin-loader">
           Бор шуда истодааст...
         </div>
 
-        <div class="table-wrap">
-          <table>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
             <thead>
               <tr>
                 <th>Ном</th>
                 <th>Матн</th>
                 <th>Сана</th>
-                <th>Ҳолат</th>
-                <th>Амалҳо</th>
+                <th>Вазъият</th>
+                <th>Амал</th>
               </tr>
             </thead>
-
             <tbody id="feedbackRows"></tbody>
           </table>
         </div>
@@ -548,121 +491,94 @@
     </section>
 
     <!-- BUNDLES -->
-
     <section class="admin-panel" id="bundlesPanel">
 
-      <div class="admin-card">
-        <h2>📦 Идоракунии наборҳо</h2>
+      <div class="books-workspace">
 
-        <div id="bundleMsg" class="msg"></div>
+        <div class="admin-card">
+          <h2>📦 Идоракунии наборҳо</h2>
 
-        <form id="bundleForm">
+          <form id="bundleForm">
+            <input type="hidden" id="bundleId">
 
-          <input type="hidden" id="bundleId">
-
-          <div class="form-grid">
-
-            <div class="form-group">
-              <label for="bundleName">Номи набор *</label>
-              <input id="bundleName" required>
+            <div class="admin-field">
+              <label for="bundleName">Номи набор</label>
+              <input id="bundleName" type="text" required>
             </div>
 
-            <div class="form-group">
-              <label for="bundlePrice">Нархи набор *</label>
-              <input
-                id="bundlePrice"
-                type="number"
-                min="0.01"
-                step="0.01"
-                required>
-            </div>
-
-            <div class="form-group">
-              <label for="bundleOldPrice">Нархи пешина</label>
-              <input
-                id="bundleOldPrice"
-                type="number"
-                min="0"
-                step="0.01">
-            </div>
-
-            <div class="form-group">
-              <label>Ҳолат</label>
-              <label>
-                <input type="checkbox" id="bundleActive" checked>
-                Набор фаъол бошад
-              </label>
-            </div>
-
-            <div class="form-group full">
-              <label for="bundleDescription">Маълумот</label>
+            <div class="admin-field">
+              <label for="bundleDescription">Тавсиф</label>
               <textarea id="bundleDescription"></textarea>
             </div>
 
-          </div>
+            <div class="admin-field">
+              <label for="bundleOldPrice">Нархи пешина</label>
+              <input id="bundleOldPrice" type="number" min="0">
+            </div>
 
-          <div id="bundleBooksList" hidden></div>
-          <div id="bundleGiftBook" hidden></div>
-          <div id="bundleSelectionCount" hidden></div>
-          <div id="bundleBooksLoader" hidden></div>
+            <div class="admin-field">
+              <label for="bundlePrice">Нархи ҳозира</label>
+              <input id="bundlePrice" type="number" min="0" required>
+            </div>
 
-          <div id="bundlePricePreview"></div>
+            <p id="bundlePricePreview" class="admin-muted"></p>
 
-          <div class="admin-actions">
-            <button type="submit" class="btn" id="bundleSaveBtn">
-              💾 Сабти набор
-            </button>
+            <label class="admin-check">
+              <input id="bundleActive" type="checkbox" checked>
+              Набор фаъол бошад
+            </label>
 
-            <button
-              type="button"
-              class="btn btn-ghost"
-              id="bundleCancelBtn">
-              Бекор кардан
-            </button>
-          </div>
+            <p id="bundleMsg" class="admin-message"></p>
 
-        </form>
-      </div>
+            <div class="admin-actions">
+              <button class="admin-btn" id="bundleSaveBtn" type="submit">
+                Сабти набор
+              </button>
 
-      <div class="admin-card">
-        <h2>📦 Наборҳои сохташуда</h2>
-
-        <p>Ҳамагӣ: <strong id="bundleCount">0</strong></p>
-
-        <div id="bundleLoader" hidden>
-          Бор шуда истодааст...
+              <button class="admin-btn secondary" id="bundleCancelBtn" type="button">
+                Бекор кардан
+              </button>
+            </div>
+          </form>
         </div>
 
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Ном</th>
-                <th>Сурат</th>
-                <th>Нарх</th>
-                <th>Ҳолат</th>
-                <th>Амалҳо</th>
-              </tr>
-            </thead>
+        <div class="admin-card">
+          <h2>📦 Наборҳои сабтшуда</h2>
 
-            <tbody id="bundleRows"></tbody>
-          </table>
+          <div id="bundleLoader" class="admin-loader">
+            Бор шуда истодааст...
+          </div>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Расм</th>
+                  <th>Ном</th>
+                  <th>Нарх</th>
+                  <th>Вазъият</th>
+                  <th>Амал</th>
+                </tr>
+              </thead>
+              <tbody id="bundleRows"></tbody>
+            </table>
+          </div>
+
+          <p class="admin-muted">
+            Ҳамагӣ: <strong id="bundleCount">0</strong>
+          </p>
         </div>
-      </div>
 
+      </div>
     </section>
 
     <!-- EBOOK PANEL IS CREATED BY admin.js -->
-
-    <footer class="admin-footer">
-      KITOBPRIME Admin Dashboard
-    </footer>
+    <!-- Китобҳои электронӣ: панел аз тарафи initEbookManager() сохта мешавад -->
 
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script src="admin.js"></script>
-
 </body>
 </html>
