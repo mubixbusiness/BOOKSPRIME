@@ -3029,235 +3029,66 @@ body.bp-modal-open {
 }
 
 /* =========================================
-   KITOBPRIME — PREMIUM 3D PAGE TRANSITION
+   KITOBPRIME — ВАРАҚЗАНИИ 3D БАЙНИ САҲИФАҲО
 ========================================= */
 
-:root {
-  --kp-turn-duration: 650ms;
-  --kp-orange: #F58200;
+@view-transition {
+  navigation: auto;
 }
 
-body {
-  perspective: 1400px;
-  perspective-origin: center;
+::view-transition {
+  background: #2b1d10;
 }
 
-/* Саҳифа ҳангоми кушодан */
+::view-transition-image-pair(root) {
+  isolation: auto;
+}
 
-body.kp-page-enter {
-  animation: kpPageEnter var(--kp-turn-duration) cubic-bezier(.2,.75,.25,1) both;
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+
+/* Саҳифаи кӯҳна: мисли варақ мегардад */
+::view-transition-old(root) {
+  z-index: 2;
   transform-origin: left center;
   backface-visibility: hidden;
+  box-shadow: 0 0 60px rgba(0, 0, 0, .45);
+  animation: kp-page-out .8s cubic-bezier(.6, .05, .3, 1) both;
 }
 
-@keyframes kpPageEnter {
-  0% {
-    opacity: 0;
-    transform: rotateY(-9deg) translateX(22px) scale(.985);
-    filter: blur(3px);
-  }
-
-  65% {
-    opacity: 1;
-    filter: blur(0);
-  }
-
-  100% {
-    opacity: 1;
-    transform: rotateY(0) translateX(0) scale(1);
-  }
+/* Саҳифаи нав: аз зери он мебарояд */
+::view-transition-new(root) {
+  z-index: 1;
+  animation: kp-page-in .8s ease-out both;
 }
 
-/* Ҳангоми баромадан аз саҳифа */
-
-body.kp-page-leave {
-  animation: kpPageLeave 420ms cubic-bezier(.65,0,.8,.2) both;
-  pointer-events: none;
-  transform-origin: right center;
+@keyframes kp-page-out {
+  from { transform: perspective(250vw) rotateY(0deg); filter: brightness(1); }
+  to   { transform: perspective(250vw) rotateY(-105deg); filter: brightness(.7); }
 }
 
-@keyframes kpPageLeave {
-  0% {
-    opacity: 1;
-    transform: rotateY(0) translateX(0) scale(1);
-  }
+@keyframes kp-page-in {
+  from { filter: brightness(.55); }
+  to   { filter: brightness(1); }
+}
 
-  100% {
-    opacity: 0;
-    transform: rotateY(12deg) translateX(-25px) scale(.98);
-    filter: blur(3px);
-  }
+.kp-sound {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 50;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: #2c2c2c;
+  font-size: 18px;
+  cursor: pointer;
 }
 
 /* Эффекти нарм барои кортҳо */
-
-.bp-premium-card,
-.book-card,
-.product-card {
-  transform-style: preserve-3d;
-  transition:
-    transform .3s ease,
-    box-shadow .3s ease;
-}
-
-.bp-premium-card:hover,
-.book-card:hover,
-.product-card:hover {
-  transform: translateY(-5px) rotateX(1deg);
-}
-
-/* Телефон */
-
-@media(max-width:700px) {
-  body.kp-page-enter {
-    animation-duration: 450ms;
-  }
-
-  body.kp-page-leave {
-    animation-duration: 300ms;
-  }
-}
-
-/* Агар корбар аниматсияро кам кардан хоҳад */
-
-@media(prefers-reduced-motion:reduce) {
-  body.kp-page-enter,
-  body.kp-page-leave {
-    animation:none !important;
-  }
-
-  .bp-premium-card,
-  .book-card,
-  .product-card {
-    transition:none !important;
-  }
-}
-
-/* =========================================
-   KITOBPRIME — REALISTIC 3D BOOK PAGE TURN
-========================================= */
-
-:root {
-  --kp-turn-duration: 850ms;
-  --kp-paper: #fffdf7;
-  --kp-orange: #F58200;
-}
-
-#kp-page-turn {
-  position: fixed;
-  inset: 0;
-  z-index: 999999;
-  pointer-events: none;
-  perspective: 2200px;
-  perspective-origin: center center;
-  overflow: hidden;
-}
-
-.kp-turn-sheet {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  transform-origin: left center;
-  animation: kpRealPageTurn var(--kp-turn-duration)
-    cubic-bezier(.62,.02,.32,1) forwards;
-}
-
-.kp-turn-front,
-.kp-turn-back {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-
-.kp-turn-front {
-  background: linear-gradient(
-    90deg,
-    #e5dfd4 0%,
-    #fffdf7 4%,
-    #fff 45%,
-    #f8f3e9 100%
-  );
-  box-shadow:
-    inset -35px 0 45px rgba(0,0,0,.12),
-    0 0 45px rgba(0,0,0,.18);
-}
-
-.kp-turn-back {
-  transform: rotateY(180deg);
-  background: linear-gradient(
-    90deg,
-    #f4ecdf,
-    #fffdf7 35%,
-    #eee5d8
-  );
-  box-shadow: inset 35px 0 45px rgba(0,0,0,.10);
-}
-
-.kp-turn-front::after,
-.kp-turn-back::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 90px;
-  pointer-events: none;
-}
-
-.kp-turn-front::after {
-  right: 0;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(0,0,0,.07)
-  );
-}
-
-.kp-turn-back::after {
-  left: 0;
-  background: linear-gradient(
-    90deg,
-    rgba(0,0,0,.08),
-    transparent
-  );
-}
-
-.kp-turn-shadow {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    transparent 35%,
-    rgba(0,0,0,.16) 75%,
-    rgba(0,0,0,.30)
-  );
-  opacity: 0;
-  animation: kpPageShadow var(--kp-turn-duration) ease forwards;
-}
-
-@keyframes kpRealPageTurn {
-  0% {
-    transform: rotateY(0);
-  }
-  25% {
-    transform: rotateY(-35deg);
-  }
-  60% {
-    transform: rotateY(-125deg);
-  }
-  100% {
-    transform: rotateY(-180deg);
-  }
-}
-
-@keyframes kpPageShadow {
-  0% { opacity: 0; }
-  30% { opacity: .35; }
-  65% { opacity: .65; }
-  100% { opacity: 0; }
-}
-
 .bp-premium-card,
 .book-card,
 .product-card {
@@ -3271,17 +3102,9 @@ body.kp-page-leave {
   transform: translateY(-4px) rotateX(1deg);
 }
 
-@media (max-width: 700px) {
-  .kp-turn-front::after,
-  .kp-turn-back::after {
-    width: 45px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .kp-turn-sheet,
-  .kp-turn-shadow {
-    animation-duration: 1ms !important;
+  @view-transition {
+    navigation: none;
   }
 
   .bp-premium-card,
