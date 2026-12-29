@@ -1436,603 +1436,542 @@
   }
 
 
-  /* =========================================
-     KITOBPRIME — PREMIUM BUNDLES
-     Bundle cards + individual detail page
-  ========================================= */
+ 
+/* =========================================
+   KITOBPRIME — PREMIUM BUNDLES
+   Cards + Detail Page + Cart
+========================================= */
 
-  function bundleName(bundle) {
-    return bundle.name || bundle.title || "Набори китобӣ";
-  }
+function bundleName(bundle) {
+  return bundle.name || bundle.title || "Набори китобӣ";
+}
 
-  function bundlePrice(bundle) {
-    return Number(bundle.price ?? bundle.bundle_price ?? 0);
-  }
+function bundlePrice(bundle) {
+  return Number(bundle.price ?? bundle.bundle_price ?? 0);
+}
 
-  function bundleOriginalPrice(bundle) {
-    return Number(bundle.old_price || 0);
-  }
+function bundleOriginalPrice(bundle) {
+  return Number(bundle.old_price || 0);
+}
 
-  function addBundleStyles() {
-    if ($("#bundleDetailStyles")) return;
+/* ---------- BUNDLE STYLES ---------- */
 
-    const style = document.createElement("style");
-    style.id = "bundleDetailStyles";
+function addBundleStyles() {
+  if ($("#bundleDetailStyles")) return;
 
-    style.textContent = `
+  const style = document.createElement("style");
+  style.id = "bundleDetailStyles";
+
+  style.textContent = `
+    .bp-premium-grid {
+      display:grid;
+      grid-template-columns:repeat(5,minmax(0,1fr));
+      gap:20px;
+    }
+
+    .bp-premium-card {
+      min-width:0;
+      padding:12px;
+      border:1px solid #e8e8e8;
+      border-radius:14px;
+      background:#fff;
+      color:#151515;
+      transition:transform .25s,box-shadow .25s;
+    }
+
+    .bp-premium-card:hover {
+      transform:translateY(-5px);
+      box-shadow:0 12px 28px rgba(0,0,0,.10);
+    }
+
+    .bp-card-top {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:6px;
+      margin-bottom:10px;
+    }
+
+    .bp-card-label {
+      color:#F58200;
+      font-size:10px;
+      font-weight:800;
+    }
+
+    .bp-card-discount {
+      background:#fff0df;
+      color:#e87500;
+      padding:4px 7px;
+      border-radius:6px;
+      font-size:11px;
+      font-weight:800;
+    }
+
+    .bp-premium-preview {
+      overflow:hidden;
+      border-radius:10px;
+    }
+
+    .bp-bundle-image {
+      display:block;
+      width:100%;
+      aspect-ratio:3/4;
+      object-fit:cover;
+      transition:transform .3s;
+    }
+
+    .bp-premium-card:hover .bp-bundle-image {
+      transform:scale(1.025);
+    }
+
+    .bp-bundle-link {
+      display:block;
+      color:inherit;
+      text-decoration:none;
+    }
+
+    .bp-premium-content h2 {
+      font-size:15px;
+      line-height:1.4;
+      margin:12px 0 8px;
+    }
+
+    .bp-premium-price {
+      display:flex;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:9px;
+      margin:10px 0;
+    }
+
+    .bp-premium-price strong {
+      color:#F58200;
+      font-size:17px;
+    }
+
+    .bp-premium-price del {
+      color:#999;
+      font-size:12px;
+    }
+
+    .bp-premium-buy {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      width:100%;
+      border:0;
+      border-radius:9px;
+      padding:11px;
+      background:#F58200;
+      color:white;
+      font-size:13px;
+      font-weight:800;
+      cursor:pointer;
+      transition:background .2s;
+    }
+
+    .bp-premium-buy:hover {
+      background:#db7000;
+    }
+
+    .bp-premium-buy svg {
+      width:17px;
+      height:17px;
+    }
+
+    .bp-bundle-detail {
+      width:min(1400px,92%);
+      margin:35px auto 55px;
+      display:grid;
+      grid-template-columns:minmax(280px,.85fr) minmax(0,1.35fr);
+      gap:45px;
+      align-items:center;
+      min-height:480px;
+    }
+
+    .bp-bundle-detail-image {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      background:#fff;
+      border-radius:15px;
+      box-shadow:0 12px 35px rgba(0,0,0,.12);
+      min-width:0;
+    }
+
+    .bp-bundle-detail-image img {
+      display:block;
+      width:100%;
+      max-width:470px;
+      max-height:570px;
+      object-fit:contain;
+      border-radius:8px;
+    }
+
+    .bp-bundle-detail-info {
+      min-width:0;
+      color:#222;
+    }
+
+    .bp-bundle-detail-info h1 {
+      font-size:clamp(26px,3vw,40px);
+      line-height:1.25;
+      margin:0 0 15px;
+    }
+
+    .bp-bundle-label {
+      display:inline-block;
+      color:#F58200;
+      font-size:12px;
+      font-weight:800;
+      margin-bottom:12px;
+      letter-spacing:.5px;
+    }
+
+    .bp-bundle-description {
+      margin:25px 0;
+      font-size:16px;
+      line-height:1.85;
+      color:#444;
+      white-space:pre-line;
+    }
+
+    .bp-bundle-detail-price {
+      color:#F58200;
+      font-size:34px;
+      font-weight:900;
+      margin:22px 0;
+    }
+
+    .bp-bundle-detail-old {
+      color:#999;
+      font-size:17px;
+      text-decoration:line-through;
+      margin-left:10px;
+    }
+
+    .bp-bundle-detail-info .bp-premium-buy {
+      width:auto;
+      min-width:205px;
+      padding:17px 25px;
+      font-size:16px;
+      border-radius:14px;
+      box-shadow:0 8px 20px rgba(245,130,0,.2);
+    }
+
+    .bp-bundle-back {
+      display:flex;
+      align-items:center;
+      gap:8px;
+      width:max-content;
+      margin-top:30px;
+      color:#F58200;
+      text-decoration:none;
+      font-weight:800;
+    }
+
+    .bp-bundle-back:hover {
+      text-decoration:underline;
+    }
+
+    .bp-bundle-empty {
+      padding:35px 20px;
+      text-align:center;
+      color:#777;
+      border:1px dashed #ddd;
+      border-radius:14px;
+    }
+
+    @media(max-width:1000px) {
       .bp-premium-grid {
-        display:grid;
-        grid-template-columns:repeat(5,minmax(0,1fr));
-        gap:20px;
+        grid-template-columns:repeat(4,minmax(0,1fr));
       }
+    }
 
-      .bp-premium-card {
-        min-width:0;
-        padding:12px;
-        border:1px solid #e8e8e8;
-        border-radius:14px;
-        background:#fff;
-        color:#151515;
-        transition:transform .25s,box-shadow .25s;
-      }
-
-      .bp-premium-card:hover {
-        transform:translateY(-5px);
-        box-shadow:0 12px 28px rgba(0,0,0,.10);
-      }
-
-      .bp-card-top {
-        display:flex;
-        align-items:center;
-        justify-content:space-between;
-        gap:6px;
-        margin-bottom:10px;
-      }
-
-      .bp-card-label {
-        color:#F58200;
-        font-size:10px;
-        font-weight:800;
-      }
-
-      .bp-card-discount {
-        background:#fff0df;
-        color:#e87500;
-        padding:4px 7px;
-        border-radius:6px;
-        font-size:11px;
-        font-weight:800;
-      }
-
-      .bp-premium-preview {
-        overflow:hidden;
-        border-radius:10px;
-      }
-
-      .bp-bundle-image {
-        display:block;
-        width:100%;
-        aspect-ratio:3/4;
-        object-fit:cover;
-        transition:transform .3s;
-      }
-
-      .bp-premium-card:hover .bp-bundle-image {
-        transform:scale(1.025);
-      }
-
-      .bp-bundle-link {
-        display:block;
-        color:inherit;
-        text-decoration:none;
-      }
-
-      .bp-premium-content h2 {
-        font-size:15px;
-        line-height:1.4;
-        margin:12px 0 8px;
-      }
-
-      .bp-premium-price {
-        display:flex;
-        align-items:center;
-        flex-wrap:wrap;
-        gap:9px;
-        margin:10px 0;
-      }
-
-      .bp-premium-price strong {
-        color:#F58200;
-        font-size:17px;
-      }
-
-      .bp-premium-price del {
-        color:#999;
-        font-size:12px;
-      }
-
-      .bp-premium-buy {
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        gap:8px;
-        width:100%;
-        border:0;
-        border-radius:9px;
-        padding:11px;
-        background:#F58200;
-        color:white;
-        font-size:13px;
-        font-weight:800;
-        cursor:pointer;
-        transition:background .2s;
-      }
-
-      .bp-premium-buy:hover {
-        background:#db7000;
-      }
-
-      .bp-premium-buy svg {
-        width:17px;
-        height:17px;
+    @media(max-width:700px) {
+      .bp-premium-grid {
+        grid-template-columns:repeat(3,minmax(0,1fr));
+        gap:12px;
       }
 
       .bp-bundle-detail {
-        width:min(1400px,92%);
-        margin:35px auto 55px;
-        display:grid;
-        grid-template-columns:minmax(280px,.85fr) minmax(0,1.35fr);
-        gap:45px;
-        align-items:center;
-        min-height:480px;
-      }
-
-      .bp-bundle-detail-image {
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        padding:18px;
-        background:#fff;
-        border-radius:15px;
-        box-shadow:0 12px 35px rgba(0,0,0,.12);
+        grid-template-columns:1fr;
+        gap:25px;
+        margin-top:22px;
       }
 
       .bp-bundle-detail-image img {
-        display:block;
-        width:100%;
-        max-width:470px;
-        max-height:570px;
-        object-fit:contain;
-        border-radius:8px;
-      }
-
-      .bp-bundle-detail-info {
-        min-width:0;
-        color:#222;
+        max-height:400px;
       }
 
       .bp-bundle-detail-info h1 {
-        font-size:clamp(26px,3vw,40px);
-        line-height:1.25;
-        margin:0 0 15px;
-      }
-
-      .bp-bundle-label {
-        display:inline-block;
-        color:#F58200;
-        font-size:12px;
-        font-weight:800;
-        margin-bottom:12px;
-        letter-spacing:.5px;
+        font-size:27px;
       }
 
       .bp-bundle-description {
-        margin:25px 0;
-        font-size:16px;
-        line-height:1.85;
-        color:#444;
-        white-space:pre-line;
+        font-size:15px;
       }
+    }
 
-      .bp-bundle-detail-price {
-        color:#F58200;
-        font-size:34px;
-        font-weight:900;
-        margin:22px 0;
+    @media(max-width:440px) {
+      .bp-premium-grid {
+        grid-template-columns:repeat(2,minmax(0,1fr));
       }
+    }
+  `;
 
-      .bp-bundle-detail-old {
-        color:#999;
-        font-size:17px;
-        text-decoration:line-through;
-        margin-left:10px;
-      }
+  document.head.appendChild(style);
+}
 
-      .bp-bundle-detail-info .bp-premium-buy {
-        width:auto;
-        min-width:205px;
-        padding:17px 25px;
-        font-size:16px;
-        border-radius:14px;
-        box-shadow:0 8px 20px rgba(245,130,0,.2);
-      }
+/* ---------- BUNDLE CARD ---------- */
 
-      .bp-bundle-back {
-        display:flex;
-        align-items:center;
-        gap:8px;
-        width:max-content;
-        margin-top:30px;
-        color:#F58200;
-        text-decoration:none;
-        font-weight:800;
-      }
+function bundleCard(bundle) {
+  const name = bundleName(bundle);
+  const price = bundlePrice(bundle);
+  const oldPrice = bundleOriginalPrice(bundle);
+  const image = bundle.image_url || "";
 
-      .bp-bundle-back:hover {
-        text-decoration:underline;
-      }
+  const discount = oldPrice > price && price > 0
+    ? Math.round((1 - price / oldPrice) * 100)
+    : 0;
 
-      .bp-bundle-empty {
-        padding:35px 20px;
-        text-align:center;
-        color:#777;
-        border:1px dashed #ddd;
-        border-radius:14px;
-      }
+  const detailUrl =
+    `bundles.html?id=${encodeURIComponent(bundle.id)}`;
 
-      @media(max-width:1000px) {
-        .bp-premium-grid {
-          grid-template-columns:repeat(4,minmax(0,1fr));
-        }
-      }
+  return `
+    <article class="bp-premium-card">
 
-      @media(max-width:700px) {
-        .bp-premium-grid {
-          grid-template-columns:repeat(3,minmax(0,1fr));
-          gap:12px;
-        }
+      <div class="bp-card-top">
+        <span class="bp-card-label">🎁 НАБОРИ МАХСУС</span>
+        ${discount
+          ? `<span class="bp-card-discount">-${discount}%</span>`
+          : ""}
+      </div>
 
-        .bp-bundle-detail {
-          grid-template-columns:1fr;
-          gap:25px;
-          margin-top:22px;
-        }
+      <a class="bp-bundle-link" href="${detailUrl}">
 
-        .bp-bundle-detail-image img {
-          max-height:400px;
-        }
-
-        .bp-bundle-detail-info h1 {
-          font-size:27px;
-        }
-
-        .bp-bundle-description {
-          font-size:15px;
-        }
-      }
-
-      @media(max-width:440px) {
-        .bp-premium-grid {
-          grid-template-columns:repeat(2,minmax(0,1fr));
-        }
-      }
-    `;
-
-    document.head.appendChild(style);
-  }
-
-  function bundleCard(bundle) {
-    const name = bundleName(bundle);
-    const price = bundlePrice(bundle);
-    const oldPrice = bundleOriginalPrice(bundle);
-    const image = bundle.image_url || "";
-    const discount = oldPrice > price && price > 0
-      ? Math.round((1 - price / oldPrice) * 100)
-      : 0;
-
-    const detailUrl = `bundles.html?id=${encodeURIComponent(bundle.id)}`;
-
-    return `
-      <article class="bp-premium-card">
-
-        <div class="bp-card-top">
-          <span class="bp-card-label">🎁 НАБОРИ МАХСУС</span>
-          ${discount ? `<span class="bp-card-discount">-${discount}%</span>` : ""}
+        <div class="bp-premium-preview">
+          ${
+            image
+              ? `<img class="bp-bundle-image"
+                  src="${esc(image)}"
+                  alt="${esc(name)}"
+                  loading="lazy">`
+              : `<div class="bp-bundle-empty">Сурат нест</div>`
+          }
         </div>
 
-        <a class="bp-bundle-link" href="${detailUrl}">
-          <div class="bp-premium-preview">
+        <div class="bp-premium-content">
+          <h2>${esc(name)}</h2>
+        </div>
+
+      </a>
+
+      <div class="bp-premium-price">
+        <strong>${money(price)}</strong>
+        ${oldPrice > price
+          ? `<del>${money(oldPrice)}</del>`
+          : ""}
+      </div>
+
+      <button
+        class="bp-premium-buy"
+        type="button"
+        data-bundle-add="${esc(bundle.id)}">
+        ${ICON.cart}
+        <span>${t("add")}</span>
+      </button>
+
+    </article>
+  `;
+}
+
+/* ---------- BUNDLE PAGE ---------- */
+
+async function pageBundles() {
+  const root = $("#bundlesRoot") || $("#bundleGrid");
+  if (!root) return;
+
+  addBundleStyles();
+
+  const id = params.get("id");
+
+  root.innerHTML = loader;
+
+  if (!DB) {
+    root.innerHTML = errBox({ message: "cfg" });
+    return;
+  }
+
+  try {
+
+    /* INDIVIDUAL BUNDLE PAGE */
+
+    if (id) {
+      const { data: bundle, error } = await DB
+        .from("book_bundles")
+        .select("*")
+        .eq("id", id)
+        .eq("is_active", true)
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (!bundle) {
+        root.innerHTML = `
+          <div class="bp-bundle-empty">
+            <h2>Набор ёфт нашуд</h2>
+            <a class="bp-bundle-back" href="bundles.html">
+              ${ICON.back} Ба наборҳо
+            </a>
+          </div>
+        `;
+        return;
+      }
+
+      PUBLIC_BUNDLES = [bundle];
+
+      const name = bundleName(bundle);
+      const price = bundlePrice(bundle);
+      const oldPrice = bundleOriginalPrice(bundle);
+      const description = bundle.description || "";
+      const image = bundle.image_url || "";
+
+      document.title = `${name} — KITOBPRIME`;
+
+      root.innerHTML = `
+        <div class="bp-bundle-detail">
+
+          <div class="bp-bundle-detail-image">
             ${
               image
-                ? `<img class="bp-bundle-image"
+                ? `<img
                     src="${esc(image)}"
-                    alt="${esc(name)}"
-                    loading="lazy">`
-                : ""
+                    alt="${esc(name)}">`
+                : `<div class="bp-bundle-empty">Сурат нест</div>`
             }
           </div>
 
-          <div class="bp-premium-content">
-            <h2>${esc(name)}</h2>
-          </div>
-        </a>
+          <div class="bp-bundle-detail-info">
 
-        <div class="bp-premium-price">
-          <strong>${money(price)}</strong>
-          ${oldPrice > price ? `<del>${money(oldPrice)}</del>` : ""}
+            <span class="bp-bundle-label">
+              🎁 НАБОРИ МАХСУС
+            </span>
+
+            <h1>${esc(name)}</h1>
+
+            <div class="bp-bundle-description">
+              ${esc(
+                description ||
+                "Маълумоти ин набор ҳоло илова нашудааст."
+              )}
+            </div>
+
+            <div class="bp-bundle-detail-price">
+              ${money(price)}
+              ${
+                oldPrice > price
+                  ? `<span class="bp-bundle-detail-old">
+                       ${money(oldPrice)}
+                     </span>`
+                  : ""
+              }
+            </div>
+
+            <button
+              class="bp-premium-buy"
+              type="button"
+              data-bundle-add="${esc(bundle.id)}">
+              ${ICON.cart}
+              <span>${t("add")}</span>
+            </button>
+
+            <a href="bundles.html" class="bp-bundle-back">
+              ${ICON.back} Ба наборҳо
+            </a>
+
+          </div>
         </div>
+      `;
 
-        <button
-          class="bp-premium-buy"
-          type="button"
-          data-bundle-add="${esc(bundle.id)}">
-          ${ICON.cart}
-          <span>${t("add")}</span>
-        </button>
-
-      </article>
-    `;
-  }
-
-  async function pageBundles() {
-    const root = $("#bundlesRoot") || $("#bundleGrid");
-    if (!root) return;
-
-    addBundleStyles();
-
-    const id = params.get("id");
-
-    root.innerHTML = loader;
-
-    if (!DB) {
-      root.innerHTML = errBox({ message: "cfg" });
       return;
     }
 
-    try {
-      // SINGLE BUNDLE DETAIL PAGE
-      if (id) {
-        const { data: bundle, error } = await DB
-          .from("book_bundles")
-          .select("*")
-          .eq("id", id)
-          .eq("is_active", true)
-          .maybeSingle();
+    /* BUNDLES CATALOG */
 
-        if (error) throw error;
+    const { data, error } = await DB
+      .from("book_bundles")
+      .select("*")
+      .eq("is_active", true)
+      .order("created_at", { ascending: false });
 
-        if (!bundle) {
-          root.innerHTML = `
-            <div class="bp-bundle-empty">
-              <h2>Набор ёфт нашуд</h2>
-              <a class="bp-bundle-back" href="bundles.html">
-                ${ICON.back} Ба наборҳо
-              </a>
-            </div>
-          `;
-          return;
-        }
+    if (error) throw error;
 
-        PUBLIC_BUNDLES = [bundle];
+    PUBLIC_BUNDLES = data || [];
 
-        const name = bundleName(bundle);
-        const price = bundlePrice(bundle);
-        const oldPrice = bundleOriginalPrice(bundle);
-        const description = bundle.description || "";
-
-        document.title = `${name} — KITOBPRIME`;
-
-        root.innerHTML = `
-          <div class="bp-bundle-detail">
-
-            <div class="bp-bundle-detail-image">
-              <img
-                src="${esc(bundle.image_url || "")}"
-                alt="${esc(name)}">
-            </div>
-
-            <div class="bp-bundle-detail-info">
-
-              <span class="bp-bundle-label">
-                🎁 НАБОРИ МАХСУС
-              </span>
-
-              <h1>${esc(name)}</h1>
-
-              <div class="bp-bundle-description">
-                ${esc(description || "Маълумоти ин набор ҳоло илова нашудааст.")}
-              </div>
-
-              <div class="bp-bundle-detail-price">
-                ${money(price)}
-                ${
-                  oldPrice > price
-                    ? `<span class="bp-bundle-detail-old">${money(oldPrice)}</span>`
-                    : ""
-                }
-              </div>
-
-              <button
-                class="bp-premium-buy"
-                type="button"
-                data-bundle-add="${esc(bundle.id)}">
-                ${ICON.cart}
-                <span>${t("add")}</span>
-              </button>
-
-              <a href="bundles.html" class="bp-bundle-back">
-                ${ICON.back} Ба наборҳо
-              </a>
-
-            </div>
-          </div>
-        `;
-
-        return;
-      }
-
-      // BUNDLES CATALOG PAGE
-      const { data, error } = await DB
-        .from("book_bundles")
-        .select("*")
-        .eq("is_active", true)
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-
-      PUBLIC_BUNDLES = data || [];
-
-      root.innerHTML = PUBLIC_BUNDLES.length
-        ? `<div class="bp-premium-grid">
-             ${PUBLIC_BUNDLES.map(bundleCard).join("")}
-           </div>`
-        : `
-          <div class="bp-bundle-empty">
-            <h2>🎁 Ҳоло набор нест</h2>
-            <p>Наборҳои нав ба зудӣ пайдо мешаванд.</p>
-          </div>
-        `;
-
-    } catch (error) {
-      console.error("BUNDLES ERROR:", error);
-      root.innerHTML = errBox(error);
-    }
-  }
-
-  function addBundleToCart(id) {
-    const bundle = PUBLIC_BUNDLES.find(
-      item => String(item.id) === String(id)
-    );
-
-    if (!bundle) {
-      toast("Набор ёфт нашуд. Саҳифаро нав кунед.");
-      return;
-    }
-
-    const cartId = `bundle:${bundle.id}`;
-    const cart = getCart();
-
-    const existing = cart.find(
-      item =>
-        item.type === "bundle" &&
-        String(item.id) === cartId
-    );
-
-    if (existing) {
-      existing.qty = Number(existing.qty || 0) + 1;
-    } else {
-      cart.push({
-        id: cartId,
-        type: "bundle",
-        bundle_id: bundle.id,
-        title: bundleName(bundle),
-        price: bundlePrice(bundle),
-        old_price: bundleOriginalPrice(bundle),
-        image_url: bundle.image_url || "",
-        books: [],
-        gift: null,
-        qty: 1
-      });
-    }
-
-    setCart(cart);
-    playCartSound("add");
-    toast("Набор ба сабад илова шуд!");
-  }
-
-  /* ---------- LOAD BUNDLES ---------- */
-
-  async function pageBundles() {
-    const root = $("#bundlesRoot") || $("#bundleGrid");
-    if (!root) return;
-
-    root.innerHTML =
-      '<div class="bp-loading">Наборҳо бор шуда истодаанд...</div>';
-
-    if (!DB) {
-      root.innerHTML = errBox({ message: "cfg" });
-      return;
-    }
-
-    try {
-      const { data, error } = await DB
-        .from("book_bundles")
-        .select("*")
-        .eq("is_active", true)
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-
-      PUBLIC_BUNDLES = data || [];
-
-      if (!PUBLIC_BUNDLES.length) {
-        root.innerHTML = `
-          <div class="bp-empty">
-            <span>🎁</span>
-            <h2>Ҳоло набор нест</h2>
-            <p>Наборҳои нав ба зудӣ пайдо мешаванд.</p>
-          </div>
-        `;
-        return;
-      }
-
-      root.innerHTML = `
+    root.innerHTML = PUBLIC_BUNDLES.length
+      ? `
         <div class="bp-premium-grid">
           ${PUBLIC_BUNDLES.map(bundleCard).join("")}
         </div>
-      `;
-
-    } catch (error) {
-      console.error("BUNDLES ERROR:", error);
-
-      root.innerHTML = `
-        <div class="bp-error">
-          Наборҳо бор нашуданд.
-          ${esc(error.message)}
+      `
+      : `
+        <div class="bp-bundle-empty">
+          <h2>🎁 Ҳоло набор нест</h2>
+          <p>Наборҳои нав ба зудӣ пайдо мешаванд.</p>
         </div>
       `;
-    }
+
+  } catch (error) {
+    console.error("BUNDLES ERROR:", error);
+    root.innerHTML = errBox(error);
+  }
+}
+
+/* ---------- ADD BUNDLE TO CART ---------- */
+
+function addBundleToCart(id) {
+  const bundle = PUBLIC_BUNDLES.find(
+    item => String(item.id) === String(id)
+  );
+
+  if (!bundle) {
+    toast("Набор ёфт нашуд. Саҳифаро нав кунед.");
+    return;
   }
 
-  /* ---------- ADD BUNDLE TO CART ---------- */
+  const cartId = `bundle:${bundle.id}`;
+  const cart = getCart();
 
-  function addBundleToCart(id) {
-    const bundle = PUBLIC_BUNDLES.find(
-      item => String(item.id) === String(id)
-    );
+  const existing = cart.find(
+    item =>
+      item.type === "bundle" &&
+      String(item.id) === cartId
+  );
 
-    if (!bundle) return;
-
-    const cartId = `bundle:${bundle.id}`;
-    const cart = getCart();
-
-    const existing = cart.find(
-      item =>
-        item.type === "bundle" &&
-        String(item.id) === cartId
-    );
-
-    if (existing) {
-      existing.qty = Number(existing.qty || 0) + 1;
-    } else {
-      cart.push({
-        id: cartId,
-        type: "bundle",
-        bundle_id: bundle.id,
-        title: bundleName(bundle),
-        price: bundlePrice(bundle),
-        old_price: bundleOriginalPrice(bundle),
-        image_url: bundle.image_url || "",
-        books: [],
-        gift: null,
-        qty: 1
-      });
-    }
-
-    setCart(cart);
-    playCartSound("add");
-    toast("Набор ба сабад илова шуд!");
+  if (existing) {
+    existing.qty = Number(existing.qty || 0) + 1;
+  } else {
+    cart.push({
+      id: cartId,
+      type: "bundle",
+      bundle_id: bundle.id,
+      title: bundleName(bundle),
+      price: bundlePrice(bundle),
+      old_price: bundleOriginalPrice(bundle),
+      image_url: bundle.image_url || "",
+      books: [],
+      gift: null,
+      qty: 1
+    });
   }
+
+  setCart(cart);
+  playCartSound("add");
+  toast("Набор ба сабад илова шуд!");
+}
 
   /* ---------- Cart Page ---------- */
 
