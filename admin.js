@@ -147,7 +147,8 @@
 
     document.body.hidden = false;
 
-    initAdminTabs();
+   initEbookManager();
+   initAdminTabs();
 
     $("#logoutBtn").onclick = async () => {
       await DB.auth.signOut();
@@ -747,150 +748,284 @@
   }
 
   function renderBundleBooks() {
-    // Bundles now use uploaded gallery images, not catalogue selections.
-    updateBundleSelection();
-  }
+   /* ELECTRONIC BOOKS IMAGE GALLERY */
 
-  function updateBundleSelection() {
-    const count = document.querySelectorAll(
-      '#bundleBooksList input[name="bundleBook"]:checked'
-    ).length;
+  async function initEbookManager() {
+    const nav = document.querySelector(".admin-nav");
+    const bundlesPanel = $("#bundlesPanel");
 
-    const counter = $("#bundleSelectionCount");
-    if (counter) counter.textContent = count + " китоб интихоб шудааст";
-  }
-
-  function updateBundlePricePreview() {
-    const oldInput = $("#bundleOldPrice");
-    const priceInput = $("#bundlePrice");
-    const preview = $("#bundlePricePreview");
-
-    if (!oldInput || !priceInput || !preview) return;
-
-    const oldPrice = Number(oldInput.value);
-    const price = Number(priceInput.value);
-
-    if (!(price > 0)) {
-      preview.textContent = "Нархи наборро ворид кун.";
+    if (!nav || !bundlesPanel) {
+      console.error("Admin navigation or bundles panel not found.");
       return;
     }
 
-    if (oldPrice > price) {
-      const discount = Math.round((1 - price / oldPrice) * 100);
+    // Add new tab
+    if (!document.querySelector('[data-tab="ebooksPanel"]')) {
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.className = "admin-tab";
+      tab.dataset.tab = "ebooksPanel";
+      tab.textContent = "📖 Китобҳои электронӣ";
+      nav.appendChild(tab);
+    }
 
-      preview.innerHTML = `
-        <div>
-          <strong>${price.toFixed(2)} сомонӣ</strong>
-          <span style="text-decoration:line-through;margin-left:8px">
-            ${oldPrice.toFixed(2)} сомонӣ
-          </span>
+    // Add new panel
+    if (!$("#ebooksPanel")) {
+      const panel = document.createElement("section");
+      panel.id = "ebooksPanel";
+      panel.className = "admin-panel";
+
+      panel.innerHTML = `
+        <style>
+          .ebook-admin-tools {
+            display:flex;
+            flex-wrap:wrap;
+            align-items:center;
+            gap:12px;
+            margin:18px 0;
+          }
+
+          .ebook-upload-label {
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            padding:12px 18px;
+            border-radius:10px;
+            background:#151515;
+            color:#fff;
+            cursor:pointer;
+            font-weight:600;
+          }
+
+          .ebook-upload-label input {
+            display:none;
+          }
+
+          .ebook-upload-btn {
+            padding:12px 20px;
+            border:0;
+            border-radius:10px;
+            background:#F58200;
+            color:#fff;
+            font-weight:700;
+            cursor:pointer;
+          }
+
+          .ebook-upload-btn:disabled {
+            opacity:.5;
+            cursor:not-allowed;
+          }
+
+          .ebook-admin-grid {
+            display:grid;
+            grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+            gap:15px;
+            margin-top:20px;
+          }
+
+          .ebook-admin-card {
+            position:relative;
+            overflow:hidden;
+            border:1px solid #e5e5e5;
+            border-radius:12px;
+            background:#fff;
+          }
+
+          .ebook-admin-card img {
+            display:block;
+            width:100%;
+            aspect-ratio:3/4;
+            object-fit:cover;
+          }
+
+          .ebook-admin-delete {
+            width:100%;
+            padding:10px;
+            border:0;
+            background:#dc2626;
+            color:white;
+            font-weight:600;
+            cursor:pointer;
+          }
+
+          .ebook-admin-empty {
+            padding:25px;
+            text-align:center;
+            color:#888;
+          }
+
+          .ebook-admin-count {
+            font-weight:700;
+            margin:15px 0;
+          }
+
+          @media(max-width:500px) {
+            .ebook-admin-grid {
+              grid-template-columns:repeat(2,minmax(0,1fr));
+            }
+          }
+
+          .admin-nav {
+            grid-template-columns:repeat(4,minmax(0,1fr));
+          }
+
+          @media(max-width:650px) {
+            .admin-nav {
+              grid-template-columns:repeat(2,minmax(0,1fr));
+            }
+          }
+        </style>
+
+        <h2>📖 Китобҳои электронӣ</h2>
+
+        <p>
+          Суратҳои муқоваи китобҳои электрониро аз галерея интихоб ва боргузорӣ кун.
+        </p>
+
+        <div class="ebook-admin-tools">
+          <label class="ebook-upload-label">
+            ＋ Интихоби суратҳо
+            <input
+              type="file"
+              id="ebookImageFiles"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+            >
+          </label>
+
+          <button
+            type="button"
+            class="ebook-upload-btn"
+            id="ebookUploadBtn"
+          >
+            Боргузорӣ
+          </button>
         </div>
-        <span class="tag-on">−${discount}% тахфиф</span>
+
+        <div id="ebookAdminMsg" class="msg"></div>
+
+        <div class="ebook-admin-count">
+          Ҳамагӣ: <span id="ebookImageCount">0</span> сурат
+        </div>
+
+        <div id="ebookImageLoader" hidden>
+          Бор шуда истодааст...
+        </div>
+
+        <div id="ebookImageGrid" class="ebook-admin-grid"></div>
       `;
-    } else {
-      preview.innerHTML = `<strong>${price.toFixed(2)} сомонӣ</strong>`;
+
+      bundlesPanel.insertAdjacentElement("afterend", panel);
     }
+
+    $("#ebookUploadBtn").addEventListener("click", uploadEbookImages);
+    $("#ebookImageGrid").addEventListener("click", ebookImageClick);
+
+    await loadEbookImages();
   }
 
-  function selectedBundleBookIds() {
-    return [];
+  function showEbook(type, message) {
+    const el = $("#ebookAdminMsg");
+    if (!el) return;
+
+    el.className = "msg " + type;
+    el.textContent = message;
   }
 
-  function resetBundleForm() {
-    $("#bundleForm").reset();
-    $("#bundleId").value = "";
+  async function loadEbookImages() {
+    const loader = $("#ebookImageLoader");
+    const grid = $("#ebookImageGrid");
 
-    if ($("#bundleActive")) {
-      $("#bundleActive").checked = true;
+    if (!grid) return;
+
+    loader.hidden = false;
+
+    const { data, error } = await DB
+      .from("ebook_images")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    loader.hidden = true;
+
+    if (error) {
+      showEbook("err", "Суратҳо бор нашуданд: " + error.message);
+      return;
     }
 
-    bundleImageFiles = [];
-    bundleImageUrls = [];
+    const images = data || [];
 
-    clearBundlePreviewUrls();
-    renderBundleImagePreview();
-    updateBundlePricePreview();
+    $("#ebookImageCount").textContent = images.length;
 
-    $("#bundleSaveBtn").textContent = "💾 Сабти набор";
-    showBundle("", "");
+    grid.innerHTML = images.map(img => `
+      <div class="ebook-admin-card">
+        <img
+          src="${esc(img.image_url)}"
+          alt="Китоби электронӣ"
+          loading="lazy"
+        >
+
+        <button
+          type="button"
+          class="ebook-admin-delete"
+          data-ebook-delete="${esc(img.id)}"
+        >
+          🗑 Нест кардан
+        </button>
+      </div>
+    `).join("") || `
+      <div class="ebook-admin-empty">
+        Ҳоло ягон сурат илова нашудааст.
+      </div>
+    `;
   }
 
-  async function saveBundle(e) {
-    e.preventDefault();
+  async function uploadEbookImages() {
+    const input = $("#ebookImageFiles");
+    const btn = $("#ebookUploadBtn");
+    const files = [...input.files];
 
-    const id = $("#bundleId").value;
-    const name = $("#bundleName").value.trim();
-    const description = $("#bundleDescription").value.trim();
-    const price = Number($("#bundlePrice").value);
-
-    const oldPrice = $("#bundleOldPrice").value
-      ? Number($("#bundleOldPrice").value)
-      : null;
-
-    if (name.length < 2) {
-      return showBundle("err", "Номи наборро ворид кун.");
+    if (!files.length) {
+      return showEbook("err", "Аввал суратҳоро интихоб кун.");
     }
 
-    if (!(price > 0)) {
-      return showBundle("err", "Нархи ҳозира бояд аз 0 калон бошад.");
+    if (files.some(file => !validImage(file))) {
+      return showEbook(
+        "err",
+        "Танҳо JPG, PNG ё WebP то 5 MB қабул мешавад."
+      );
     }
 
-    if (oldPrice !== null && (!(oldPrice > 0) || oldPrice <= price)) {
-      return showBundle("err", "Нархи пешина бояд аз нархи ҳозира калон бошад.");
-    }
-
-    if (!bundleImageUrls.length && !bundleImageFiles.length) {
-      return showBundle("err", "Ақаллан як сурати набор интихоб кун.");
-    }
-
-    const btn = $("#bundleSaveBtn");
     btn.disabled = true;
-    btn.textContent = "Сабт шуда истодааст...";
+    btn.textContent = "Бор шуда истодааст...";
 
     const uploaded = [];
 
     try {
-      for (const file of bundleImageFiles) {
-        uploaded.push(await uploadImage(file));
+      for (const file of files) {
+        const url = await uploadImage(file);
+
+        uploaded.push(url);
+
+        const { error } = await DB
+          .from("ebook_images")
+          .insert({
+            image_url: url,
+            is_active: true
+          });
+
+        if (error) {
+          throw new Error(error.message);
+        }
       }
 
-      const allImages = [...bundleImageUrls, ...uploaded];
+      input.value = "";
 
-      const row = {
-        name,
-        description,
-        price,
-        old_price: oldPrice,
-        book_ids: [],
-        gift_book_id: null,
-        is_active: $("#bundleActive").checked,
-        image_url: allImages[0],
-        gallery_images: allImages
-      };
+      showEbook(
+        "ok",
+        "Суратҳо бомуваффақият илова шуданд!"
+      );
 
-      const result = id
-        ? await DB.from("book_bundles")
-            .update(row)
-            .eq("id", id)
-            .select()
-            .single()
-        : await DB.from("book_bundles")
-            .insert(row)
-            .select()
-            .single();
-
-      if (result.error) throw result.error;
-
-      showBundle("ok", id
-        ? "Набор навсозӣ шуд!"
-        : "Набор бомуваффақият сохта шуд!");
-
-      bundleImageFiles = [];
-      bundleImageUrls = [];
-      clearBundlePreviewUrls();
-
-      resetBundleForm();
-      await loadBundles();
+      await loadEbookImages();
 
     } catch (err) {
       console.error(err);
@@ -899,152 +1034,48 @@
         await deleteUploadedImage(url);
       }
 
-      showBundle("err", "Набор сабт нашуд: " + err.message);
+      showEbook("err", "Хатогӣ: " + err.message);
 
     } finally {
       btn.disabled = false;
-      btn.textContent = $("#bundleId").value
-        ? "Захира кардан"
-        : "💾 Сабти набор";
+      btn.textContent = "Боргузорӣ";
     }
   }
 
-  async function loadBundles() {
-    $("#bundleLoader").hidden = false;
+  async function ebookImageClick(e) {
+    const btn = e.target.closest("[data-ebook-delete]");
+    if (!btn) return;
+
+    const id = btn.dataset.ebookDelete;
+
+    if (!confirm("Ин сурат нест карда шавад?")) return;
+
+    btn.disabled = true;
 
     const { data, error } = await DB
-      .from("book_bundles")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    $("#bundleLoader").hidden = true;
+      .from("ebook_images")
+      .delete()
+      .eq("id", id)
+      .select();
 
     if (error) {
-      $("#bundleLoader").textContent =
-        "Наборҳо бор нашуданд: " + error.message;
+      showEbook("err", "Сурат нест карда нашуд: " + error.message);
+      btn.disabled = false;
       return;
     }
 
-    bundles = data || [];
-    $("#bundleCount").textContent = bundles.length;
+    if (!data || !data.length) {
+      showEbook("err", "Иҷозати нест кардан нест.");
+      btn.disabled = false;
+      return;
+    }
 
-    $("#bundleRows").innerHTML = bundles.map(bundle => {
-      const images = Array.isArray(bundle.gallery_images)
-        ? bundle.gallery_images
-        : (bundle.image_url ? [bundle.image_url] : []);
+    await deleteUploadedImage(data[0].image_url);
 
-      const cover = images[0] || "";
+    showEbook("ok", "Сурат нест карда шуд.");
 
-      return `
-        <tr>
-          <td><b>${esc(bundle.name)}</b></td>
-
-          <td>
-            ${cover ? `
-              <img
-                src="${esc(cover)}"
-                alt="${esc(bundle.name)}"
-                style="width:65px;height:85px;object-fit:cover;border-radius:8px"
-              >
-            ` : "—"}
-            <small>${images.length} сурат</small>
-          </td>
-
-          <td>
-            <b>${Number(bundle.price).toFixed(2)}</b>
-            ${bundle.old_price
-              ? `<br><small style="text-decoration:line-through;color:#a5b0c2">${Number(bundle.old_price).toFixed(2)}</small>`
-              : ""}
-          </td>
-
-          <td>
-            ${bundle.is_active
-              ? '<span class="tag-on">Фаъол</span>'
-              : '<span class="tag-off">Пинҳон</span>'}
-          </td>
-
-          <td>
-            <div class="act">
-              <button class="btn btn-ghost"
-                data-bundle-edit="${esc(bundle.id)}">Таҳрир</button>
-
-              <button class="btn btn-danger"
-                data-bundle-del="${esc(bundle.id)}">Нест</button>
-            </div>
-          </td>
-        </tr>
-      `;
-    }).join("") || '<tr><td colspan="5">Ҳоло наборе сохта нашудааст.</td></tr>';
+    await loadEbookImages();
   }
-
-  function bundleRowClick(e) {
-    const edit = e.target.closest("[data-bundle-edit]");
-    const del = e.target.closest("[data-bundle-del]");
-
-    if (edit) {
-      const bundle = bundles.find(
-        b => String(b.id) === edit.dataset.bundleEdit
-      );
-
-      if (!bundle) return;
-
-      $("#bundleId").value = bundle.id;
-      $("#bundleName").value = bundle.name || "";
-      $("#bundleDescription").value = bundle.description || "";
-      $("#bundleOldPrice").value = bundle.old_price ?? "";
-      $("#bundlePrice").value = bundle.price ?? "";
-
-      if ($("#bundleActive")) {
-        $("#bundleActive").checked = !!bundle.is_active;
-      }
-
-      bundleImageFiles = [];
-
-      bundleImageUrls = Array.isArray(bundle.gallery_images)
-        ? [...bundle.gallery_images]
-        : (bundle.image_url ? [bundle.image_url] : []);
-
-      $("#bundleImages").value = "";
-
-      clearBundlePreviewUrls();
-      renderBundleImagePreview();
-
-      $("#bundleSaveBtn").textContent = "Захира кардани тағйирот";
-      updateBundlePricePreview();
-
-      document.querySelector('[data-tab="bundlesPanel"]').click();
-
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    if (del) {
-      deleteBundle(del.dataset.bundleDel);
-    }
-  }
-
-  async function deleteBundle(id) {
-    const bundle = bundles.find(b => String(b.id) === String(id));
-    if (!bundle) return;
-
-    if (!confirm(`Набори «${bundle.name}» нест карда шавад?`)) return;
-
-    const { error } = await DB
-      .from("book_bundles")
-      .delete()
-      .eq("id", id);
-
-    if (error) {
-      return showBundle("err", "Набор нест карда нашуд: " + error.message);
-    }
-
-    if (String($("#bundleId").value) === String(id)) {
-      resetBundleForm();
-    }
-
-    showBundle("ok", "Набор нест карда шуд.");
-    await loadBundles();
-  }
-
   /* START */
 
   if (page === "admin-login") {
