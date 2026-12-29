@@ -3027,3 +3027,108 @@ body.bp-modal-open {
   color: #888;
   font-size: 14px;
 }
+
+/* =========================================
+   KITOBPRIME — PREMIUM 3D PAGE TRANSITION
+========================================= */
+
+:root {
+  --kp-turn-duration: 650ms;
+  --kp-orange: #F58200;
+}
+
+body {
+  perspective: 1400px;
+  perspective-origin: center;
+}
+
+/* Саҳифа ҳангоми кушодан */
+
+body.kp-page-enter {
+  animation: kpPageEnter var(--kp-turn-duration) cubic-bezier(.2,.75,.25,1) both;
+  transform-origin: left center;
+  backface-visibility: hidden;
+}
+
+@keyframes kpPageEnter {
+  0% {
+    opacity: 0;
+    transform: rotateY(-9deg) translateX(22px) scale(.985);
+    filter: blur(3px);
+  }
+
+  65% {
+    opacity: 1;
+    filter: blur(0);
+  }
+
+  100% {
+    opacity: 1;
+    transform: rotateY(0) translateX(0) scale(1);
+  }
+}
+
+/* Ҳангоми баромадан аз саҳифа */
+
+body.kp-page-leave {
+  animation: kpPageLeave 420ms cubic-bezier(.65,0,.8,.2) both;
+  pointer-events: none;
+  transform-origin: right center;
+}
+
+@keyframes kpPageLeave {
+  0% {
+    opacity: 1;
+    transform: rotateY(0) translateX(0) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: rotateY(12deg) translateX(-25px) scale(.98);
+    filter: blur(3px);
+  }
+}
+
+/* Эффекти нарм барои кортҳо */
+
+.bp-premium-card,
+.book-card,
+.product-card {
+  transform-style: preserve-3d;
+  transition:
+    transform .3s ease,
+    box-shadow .3s ease;
+}
+
+.bp-premium-card:hover,
+.book-card:hover,
+.product-card:hover {
+  transform: translateY(-5px) rotateX(1deg);
+}
+
+/* Телефон */
+
+@media(max-width:700px) {
+  body.kp-page-enter {
+    animation-duration: 450ms;
+  }
+
+  body.kp-page-leave {
+    animation-duration: 300ms;
+  }
+}
+
+/* Агар корбар аниматсияро кам кардан хоҳад */
+
+@media(prefers-reduced-motion:reduce) {
+  body.kp-page-enter,
+  body.kp-page-leave {
+    animation:none !important;
+  }
+
+  .bp-premium-card,
+  .book-card,
+  .product-card {
+    transition:none !important;
+  }
+}
