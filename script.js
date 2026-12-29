@@ -288,6 +288,7 @@
   /* ---------- Cart ---------- */
 
   let BOOKS = [];
+  let EBOOKS = [];
   let PUBLIC_BUNDLES = [];
 
   const getCart = () => {
@@ -317,23 +318,35 @@
   }
 
   function addToCart(id) {
-    const book = BOOKS.find(item => String(item.id) === String(id));
+    const normalBook = BOOKS.find(
+      item => String(item.id) === String(id)
+    );
+
+    const ebook = EBOOKS.find(
+      item => String(item.id) === String(id)
+    );
+
+    const book = ebook || normalBook;
     if (!book) return;
 
+    const type = ebook ? "ebook" : "book";
     const cart = getCart();
+
     const item = cart.find(x =>
-      String(x.id) === String(id) && x.type !== "bundle"
+      String(x.id) === String(id) && x.type === type
     );
 
     if (item) {
-      item.qty++;
+      item.qty = Number(item.qty || 0) + 1;
     } else {
       cart.push({
         id: book.id,
-        type: "book",
-        title: book.title,
-        price: Number(book.price),
-        image_url: book.image_url,
+        type,
+        title: book.title || "",
+        author: book.author || "",
+        description: book.description || "",
+        price: Number(book.price || 0),
+        image_url: book.image_url || "",
         qty: 1
       });
     }
@@ -372,7 +385,6 @@
     </a>`;
   }
 
-  // Create header/footer containers for the ebooks page if missing.
   function ensureEbooksShell() {
     if (page !== "ebooks") return;
 
@@ -708,14 +720,6 @@
     try {
       await loadBooks();
 
-      console.log("RUSSIAN DEBUG:", BOOKS.map(b => ({
-        title: b.title,
-        language: b.language,
-        lang: b.lang,
-        book_language: b.book_language,
-        edition_language: b.edition_language
-      })));
-
       const books = [...BOOKS];
 
       const newest = [...books].sort((a, b) =>
@@ -813,82 +817,264 @@
 
     style.textContent = `
       .ebooks-page {
-        width: min(1400px, 94%);
-        margin: 0 auto;
-        padding: 35px 0 60px;
-        min-height: 55vh;
+        width:min(1400px,94%);
+        margin:0 auto;
+        padding:35px 0 60px;
+        min-height:55vh;
       }
 
       .ebooks-heading {
-        margin: 0 0 25px;
-        font-size: clamp(23px, 3vw, 32px);
-        font-weight: 800;
-        color: inherit;
+        margin:0 0 25px;
+        font-size:clamp(23px,3vw,32px);
+        font-weight:800;
+        color:inherit;
       }
 
       .ebooks-grid {
-        display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 20px;
+        display:grid;
+        grid-template-columns:repeat(5,minmax(0,1fr));
+        gap:20px;
       }
 
-      .ebooks-image {
-        display: block;
-        width: 100%;
-        aspect-ratio: 3 / 4;
-        object-fit: cover;
-        border-radius: 12px;
-        background: #f1f1f1;
-        transition: transform .25s ease, box-shadow .25s ease;
+      .ebooks-card {
+        min-width:0;
+        padding:12px;
+        border:1px solid #e5e5e5;
+        border-radius:14px;
+        background:#fff;
+        color:#151515;
+        transition:transform .25s ease,box-shadow .25s ease;
       }
 
-      .ebooks-image:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 12px 28px rgba(0,0,0,.13);
+      .ebooks-card:hover {
+        transform:translateY(-5px);
+        box-shadow:0 12px 28px rgba(0,0,0,.10);
       }
 
-      .ebooks-item {
-        display: block;
-        overflow: hidden;
-        border-radius: 12px;
+      .ebooks-card-cover {
+        display:block;
+        overflow:hidden;
+        border-radius:10px;
+      }
+
+      .ebooks-card-cover img {
+        display:block;
+        width:100%;
+        aspect-ratio:3/4;
+        object-fit:cover;
+      }
+
+      .ebooks-card h3 {
+        margin:12px 0 6px;
+        font-size:15px;
+        line-height:1.4;
+      }
+
+      .ebooks-card-title {
+        color:inherit;
+        text-decoration:none;
+      }
+
+      .ebooks-card-author {
+        color:#777;
+        font-size:13px;
+        margin-bottom:8px;
+      }
+
+      .ebooks-card-description {
+        color:#777;
+        font-size:12px;
+        line-height:1.5;
+        margin:8px 0;
+        display:-webkit-box;
+        -webkit-line-clamp:2;
+        -webkit-box-orient:vertical;
+        overflow:hidden;
+      }
+
+      .ebooks-card-price {
+        font-weight:800;
+        color:#F58200;
+        margin:10px 0;
+      }
+
+      .ebooks-card .btn {
+        width:100%;
+        justify-content:center;
+      }
+
+      .ebook-detail {
+        display:grid;
+        grid-template-columns:1.2fr .8fr;
+        gap:45px;
+        align-items:start;
+        max-width:1050px;
+        margin:25px auto;
+        padding:25px;
+        border:1px solid #e8e8e8;
+        border-radius:18px;
+        background:#fff;
+        color:#151515;
+      }
+
+      .ebook-detail-info {
+        order:1;
+      }
+
+      .ebook-detail-image {
+        order:2;
+        text-align:center;
+      }
+
+      .ebook-detail-image img {
+        width:100%;
+        max-width:370px;
+        aspect-ratio:3/4;
+        object-fit:cover;
+        border-radius:14px;
+        box-shadow:0 12px 30px rgba(0,0,0,.13);
+      }
+
+      .ebook-detail h1 {
+        font-size:clamp(24px,3vw,34px);
+        margin:0 0 18px;
+        line-height:1.3;
+      }
+
+      .ebook-detail-author {
+        color:#777;
+        margin-bottom:18px;
+      }
+
+      .ebook-detail-description {
+        line-height:1.8;
+        white-space:pre-line;
+        margin:20px 0;
+        color:#444;
+      }
+
+      .ebook-detail-price {
+        font-size:25px;
+        font-weight:900;
+        color:#F58200;
+        margin:22px 0;
+      }
+
+      .ebook-detail .btn {
+        min-width:190px;
+        justify-content:center;
+      }
+
+      .ebook-back {
+        display:inline-flex;
+        align-items:center;
+        gap:8px;
+        margin-top:25px;
+        color:#F58200;
+        text-decoration:none;
+        font-weight:700;
       }
 
       .ebooks-empty {
-        padding: 35px 20px;
-        text-align: center;
-        border: 1px dashed #ccc;
-        border-radius: 14px;
-        color: #777;
-        grid-column: 1 / -1;
+        padding:35px 20px;
+        text-align:center;
+        border:1px dashed #ccc;
+        border-radius:14px;
+        color:#777;
+        grid-column:1/-1;
       }
 
-      @media (max-width: 1000px) {
+      @media(max-width:1000px) {
         .ebooks-grid {
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          gap: 16px;
+          grid-template-columns:repeat(4,minmax(0,1fr));
+          gap:16px;
         }
       }
 
-      @media (max-width: 700px) {
+      @media(max-width:700px) {
         .ebooks-grid {
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 12px;
+          grid-template-columns:repeat(3,minmax(0,1fr));
+          gap:12px;
         }
 
-        .ebooks-page {
-          padding-top: 24px;
+        .ebook-detail {
+          grid-template-columns:1fr;
+          gap:20px;
+          padding:16px;
+        }
+
+        .ebook-detail-info {
+          order:2;
+        }
+
+        .ebook-detail-image {
+          order:1;
+        }
+
+        .ebook-detail-image img {
+          max-width:260px;
         }
       }
 
-      @media (max-width: 440px) {
+      @media(max-width:440px) {
         .ebooks-grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 12px;
+          grid-template-columns:repeat(2,minmax(0,1fr));
         }
       }
     `;
 
     document.head.appendChild(style);
+  }
+
+  function ebookCard(book) {
+    const description = String(book.description || "");
+    const shortDescription = description.length > 95
+      ? description.slice(0, 95) + "..."
+      : description;
+
+    return `
+      <article class="ebooks-card">
+        <a
+          class="ebooks-card-cover"
+          href="ebooks.html?id=${encodeURIComponent(book.id)}">
+          <img
+            src="${esc(book.image_url || "")}"
+            alt="${esc(book.title || "")}"
+            loading="lazy">
+        </a>
+
+        <h3>
+          <a
+            class="ebooks-card-title"
+            href="ebooks.html?id=${encodeURIComponent(book.id)}">
+            ${esc(book.title || "")}
+          </a>
+        </h3>
+
+        ${book.author ? `
+          <div class="ebooks-card-author">
+            ${esc(book.author)}
+          </div>
+        ` : ""}
+
+        ${shortDescription ? `
+          <div class="ebooks-card-description">
+            ${esc(shortDescription)}
+          </div>
+        ` : ""}
+
+        <div class="ebooks-card-price">
+          ${money(book.price)}
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-sm"
+          data-add="${esc(book.id)}">
+          ${ICON.cart}${t("add")}
+        </button>
+      </article>
+    `;
   }
 
   async function pageEbooks() {
@@ -898,69 +1084,119 @@
     addEbooksStyles();
 
     root.classList.add("ebooks-page");
-    root.innerHTML = `
-      <h1 class="ebooks-heading">${t("nav_ebooks")}</h1>
-      <div class="ebooks-grid">${loader}</div>
-    `;
-
-    const grid = $(".ebooks-grid", root);
+    root.innerHTML = loader;
 
     if (!DB) {
-      grid.innerHTML = errBox({ message: "cfg" });
+      root.innerHTML = errBox({ message: "cfg" });
       return;
     }
 
     try {
+      const ebookId = params.get("id");
+
+      // E-BOOK DETAIL PAGE
+      if (ebookId) {
+        const { data, error } = await DB
+          .from("ebook_images")
+          .select("*")
+          .eq("id", ebookId)
+          .eq("is_active", true)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (!data) {
+          root.innerHTML = `
+            <div class="ebooks-empty">${t("not_found")}</div>
+          `;
+          return;
+        }
+
+        EBOOKS = [data];
+        document.title = `${data.title || "Китоби электронӣ"} — KITOBPRIME`;
+
+        root.innerHTML = `
+          <div class="ebook-detail">
+
+            <div class="ebook-detail-info">
+              <h1>${esc(data.title || "")}</h1>
+
+              ${data.author ? `
+                <div class="ebook-detail-author">
+                  ${t("author")}: ${esc(data.author)}
+                </div>
+              ` : ""}
+
+              <div class="ebook-detail-description">
+                ${esc(data.description || "")}
+              </div>
+
+              <div class="ebook-detail-price">
+                ${money(data.price)}
+              </div>
+
+              <button
+                type="button"
+                class="btn"
+                data-add="${esc(data.id)}">
+                ${ICON.cart}${t("add")}
+              </button>
+
+              <br>
+
+              <a href="ebooks.html" class="ebook-back">
+                ${ICON.back}${t("back")}
+              </a>
+            </div>
+
+            <div class="ebook-detail-image">
+              <img
+                src="${esc(data.image_url || "")}"
+                alt="${esc(data.title || "")}">
+            </div>
+
+          </div>
+        `;
+
+        return;
+      }
+
+      // E-BOOKS CATALOG
       const { data, error } = await DB
         .from("ebook_images")
-        .select("id,image_url,created_at")
+        .select("*")
         .eq("is_active", true)
         .order("created_at", { ascending: false });
 
       if (error) throw error;
 
-      const images = (data || []).filter(item => item.image_url);
+      EBOOKS = (data || []).filter(item => item.image_url);
 
-      if (!images.length) {
-        grid.innerHTML = `
-          <div class="ebooks-empty">
-            ${
-              lang === "ru"
-                ? "Электронные книги пока не добавлены."
-                : lang === "en"
-                  ? "No e-book images have been added yet."
-                  : "Ҳоло китобҳои электронӣ илова нашудаанд."
-            }
-          </div>
-        `;
-        return;
-      }
+      root.innerHTML = `
+        <h1 class="ebooks-heading">${t("nav_ebooks")}</h1>
 
-      // Only images are displayed. No title, price or description.
-      grid.innerHTML = images.map(item => `
-        <div class="ebooks-item">
-          <img
-            class="ebooks-image"
-            src="${esc(item.image_url)}"
-            alt=""
-            loading="lazy">
-        </div>
-      `).join("");
-
-    } catch (error) {
-      console.error("EBOOKS PAGE ERROR:", error);
-
-      grid.innerHTML = `
-        <div class="ebooks-empty">
+        <div class="ebooks-grid">
           ${
-            lang === "ru"
-              ? "Не удалось загрузить изображения."
-              : lang === "en"
-                ? "Could not load e-book images."
-                : "Суратҳо бор нашуданд. Пайвастшавиро санҷед."
+            EBOOKS.length
+              ? EBOOKS.map(ebookCard).join("")
+              : `
+                <div class="ebooks-empty">
+                  ${
+                    lang === "ru"
+                      ? "Электронные книги пока не добавлены."
+                      : lang === "en"
+                        ? "No e-books have been added yet."
+                        : "Ҳоло китобҳои электронӣ илова нашудаанд."
+                  }
+                </div>
+              `
           }
         </div>
       `;
+
+    } catch (error) {
+      console.error("EBOOKS PAGE ERROR:", error);
+      root.innerHTML = errBox(error);
     }
   }
 
@@ -1383,13 +1619,18 @@
       return;
     }
 
+    // Электронные книги не учитываются в доставке.
     const bookCount = cart.reduce(
-      (sum, item) => sum + (
-        item.type === "bundle"
-          ? (Array.isArray(item.books) ? item.books.length : 1) *
-            Math.max(0, Number(item.qty) || 0)
-          : Math.max(0, Number(item.qty) || 0)
-      ),
+      (sum, item) => {
+        if (item.type === "ebook") return sum;
+
+        return sum + (
+          item.type === "bundle"
+            ? (Array.isArray(item.books) ? item.books.length : 1) *
+              Math.max(0, Number(item.qty) || 0)
+            : Math.max(0, Number(item.qty) || 0)
+        );
+      },
       0
     );
 
@@ -1445,7 +1686,13 @@
 
                 <div>
                   ${money(item.price)}
-                  ${item.type === "bundle" ? '<span class="cart-bundle-tag">НАБОР</span>' : ""}
+                  ${
+                    item.type === "bundle"
+                      ? '<span class="cart-bundle-tag">НАБОР</span>'
+                      : item.type === "ebook"
+                        ? '<span class="cart-bundle-tag">E-BOOK</span>'
+                        : ""
+                  }
                 </div>
 
                 ${item.type === "bundle" ? `
@@ -1477,48 +1724,63 @@
         </div>
 
         <aside class="summary">
-          <div style="
-            background:#fff4e8;
-            border:1px solid #ffd2a3;
-            border-radius:14px;
-            padding:16px;
-            margin-bottom:18px;
-            color:#222;
-          ">
-            <div style="font-size:17px;font-weight:800;margin-bottom:9px;">
-              🚚 ${deliveryTitle}
-            </div>
-
-            <div style="font-size:14px;margin-bottom:12px;">
-              ${deliveryMessage}
-            </div>
-
-            <div style="height:9px;background:#eadbca;border-radius:20px;overflow:hidden;">
+          ${
+            bookCount > 0 ? `
               <div style="
-                width:${progress}%;
-                height:100%;
-                background:#F58200;
-                border-radius:20px;
-                transition:width .3s;
-              "></div>
-            </div>
+                background:#fff4e8;
+                border:1px solid #ffd2a3;
+                border-radius:14px;
+                padding:16px;
+                margin-bottom:18px;
+                color:#222;
+              ">
+                <div style="font-size:17px;font-weight:800;margin-bottom:9px;">
+                  🚚 ${deliveryTitle}
+                </div>
 
-            <div style="font-size:12px;font-weight:700;margin-top:9px;color:#9b5200;">
-              ${bookCount} / 3 ${countLabel}
-            </div>
+                <div style="font-size:14px;margin-bottom:12px;">
+                  ${deliveryMessage}
+                </div>
 
-            ${freeDelivery ? `
-              <div style="color:#168348;font-weight:800;margin-top:10px;">
-                ✓ ${
-                  lang === "ru"
-                    ? "Доставка бесплатная"
-                    : lang === "en"
-                      ? "Free delivery unlocked"
-                      : "Доставка ройгон шуд!"
-                }
+                <div style="height:9px;background:#eadbca;border-radius:20px;overflow:hidden;">
+                  <div style="
+                    width:${progress}%;
+                    height:100%;
+                    background:#F58200;
+                    border-radius:20px;
+                    transition:width .3s;
+                  "></div>
+                </div>
+
+                <div style="font-size:12px;font-weight:700;margin-top:9px;color:#9b5200;">
+                  ${bookCount} / 3 ${countLabel}
+                </div>
+
+                ${freeDelivery ? `
+                  <div style="color:#168348;font-weight:800;margin-top:10px;">
+                    ✓ ${
+                      lang === "ru"
+                        ? "Доставка бесплатная"
+                        : lang === "en"
+                          ? "Free delivery unlocked"
+                          : "Доставка ройгон шуд!"
+                    }
+                  </div>
+                ` : ""}
               </div>
-            ` : ""}
-          </div>
+            ` : `
+              <div style="
+                background:#fff4e8;
+                border:1px solid #ffd2a3;
+                border-radius:14px;
+                padding:16px;
+                margin-bottom:18px;
+                color:#222;
+              ">
+                📖 Фармоиши китобҳои электронӣ
+              </div>
+            `
+          }
 
           <div class="row">
             <span>${t("total")}</span>
@@ -1566,26 +1828,34 @@
   Нарх: ${Number(item.price || 0) * Number(item.qty || 0)} TJS`;
         }
 
+        if (item.type === "ebook") {
+          return `• КИТОБИ ЭЛЕКТРОНӢ: ${item.title} × ${item.qty} = ${
+            Number(item.price || 0) * Number(item.qty || 0)
+          } TJS`;
+        }
+
         return `• ${item.title} × ${item.qty} = ${
           Number(item.price || 0) * Number(item.qty || 0)
         } TJS`;
       });
 
-      const deliveryLine = freeDelivery
-        ? (
-            lang === "ru"
-              ? "🚚 Доставка: БЕСПЛАТНО"
-              : lang === "en"
-                ? "🚚 Delivery: FREE"
-                : "🚚 Доставка: РОЙГОН"
-          )
-        : (
-            lang === "ru"
-              ? `🚚 До бесплатной доставки осталось ${remaining} книг.`
-              : lang === "en"
-                ? `🚚 Add ${remaining} more book(s) for free delivery.`
-                : `🚚 Барои доставкаи ройгон боз ${remaining} китоб илова кардан лозим аст.`
-          );
+      const deliveryLine = bookCount === 0
+        ? "📖 Фармоиш: танҳо китобҳои электронӣ"
+        : freeDelivery
+          ? (
+              lang === "ru"
+                ? "🚚 Доставка: БЕСПЛАТНО"
+                : lang === "en"
+                  ? "🚚 Delivery: FREE"
+                  : "🚚 Доставка: РОЙГОН"
+            )
+          : (
+              lang === "ru"
+                ? `🚚 До бесплатной доставки осталось ${remaining} книг.`
+                : lang === "en"
+                  ? `🚚 Add ${remaining} more book(s) for free delivery.`
+                  : `🚚 Барои доставкаи ройгон боз ${remaining} китоб илова кардан лозим аст.`
+            );
 
       const orderText =
         `${t("order_hello")}\n${lines.join("\n")}\n${t("total")}: ${total} TJS\n${deliveryLine}`;
