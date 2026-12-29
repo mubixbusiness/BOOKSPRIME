@@ -1,4 +1,3 @@
-
 /* KITOBPRIME — Customer Website Script */
 (function () {
   "use strict";
@@ -2406,6 +2405,4 @@ function addBundleToCart(id) {
 
 })();
 
-  });
-
-
+})();
