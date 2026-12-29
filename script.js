@@ -1,8 +1,8 @@
-/* BOOKSPRIME — Customer Website Script */
+/* KITOBPRIME — Customer Website Script */
 (function () {
   "use strict";
 
-  // BOOKSPRIME — Sound Effects
+  // KITOBPRIME — Sound Effects
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   const soundContext = AudioContextClass ? new AudioContextClass() : null;
 
@@ -40,8 +40,8 @@
   }
 
   // Configuration
-  const C = window.BOOKSPRIME_CONFIG || {};
-  const DB = window.BOOKSPRIME_DB || null;
+  const C = window.KITOBPRIME_CONFIG || {};
+  const DB = window.KITOBPRIME_DB || null;
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -267,7 +267,7 @@
     }
   };
 
-  let lang = localStorage.getItem("BOOKSPRIME_lang");
+  let lang = localStorage.getItem("KITOBPRIME_lang");
   if (!T[lang]) lang = "tj";
 
   const t = key => (T[lang] && T[lang][key]) || T.tj[key] || key;
@@ -284,7 +284,7 @@
 
   const getCart = () => {
     try {
-      const value = JSON.parse(localStorage.getItem("BOOKSPRIME_cart"));
+      const value = JSON.parse(localStorage.getItem("KITOBPRIME_cart"));
       return Array.isArray(value) ? value : [];
     } catch {
       return [];
@@ -292,7 +292,7 @@
   };
 
   const setCart = cart => {
-    localStorage.setItem("BOOKSPRIME_cart", JSON.stringify(cart));
+    localStorage.setItem("KITOBPRIME_cart", JSON.stringify(cart));
     updateCount();
   };
 
@@ -378,7 +378,7 @@
           <a href="index.html" class="logo">
             ${ICON.logo}
             <div>
-              <b>BOOKSPRIME</b>
+              <b>KITOBPRIME</b>
               <small>${t("slogan")}</small>
             </div>
           </a>
@@ -443,7 +443,7 @@
 
     $$("[data-lang]").forEach(button => {
       button.addEventListener("click", () => {
-        localStorage.setItem("BOOKSPRIME_lang", button.dataset.lang);
+        localStorage.setItem("KITOBPRIME_lang", button.dataset.lang);
         location.reload();
       });
     });
@@ -470,7 +470,7 @@
           <a href="index.html" class="logo">
             ${ICON.logo}
             <div>
-              <b>BOOKSPRIME</b>
+              <b>KITOBPRIME</b>
               <small>${t("slogan")}</small>
             </div>
           </a>
@@ -531,7 +531,7 @@
         </div>
 
         <div class="copy">
-          © ${new Date().getFullYear()} BOOKSPRIME. ${t("rights")}
+          © ${new Date().getFullYear()} KITOBPRIME. ${t("rights")}
         </div>
       </footer>
 
@@ -731,7 +731,7 @@ console.log("RUSSIAN DEBUG:", BOOKS.map(b => ({
         if (bundleSec) bundleSec.hidden = false;
       }
     } catch (error) {
-      console.error("BOOKSPRIME HOME ERROR:", error);
+      console.error("KITOBPRIME HOME ERROR:", error);
       newGrid.innerHTML = errBox(error);
       if (bundleGrid) bundleGrid.innerHTML = errBox(error);
       if (russianGrid) russianGrid.innerHTML = errBox(error);
@@ -956,7 +956,7 @@ console.log("RUSSIAN DEBUG:", BOOKS.map(b => ({
     }
 
     BOOKS = [data];
-    document.title = data.title + " — BOOKSPRIME";
+    document.title = data.title + " — KITOBPRIME";
 
     box.innerHTML = `
       <div class="detail">
@@ -993,7 +993,7 @@ console.log("RUSSIAN DEBUG:", BOOKS.map(b => ({
   }
 
 /* =========================================
-   BOOKSPRIME — PREMIUM BUNDLES
+   KITOBPRIME — PREMIUM BUNDLES
    Uses uploaded bundle image from Supabase
 ========================================= */
 

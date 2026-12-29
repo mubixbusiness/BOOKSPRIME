@@ -1,4 +1,4 @@
-# BOOKSPRIME — дастури насб
+# KITOBPRIME — дастури насб
 
 ## Файлҳо
 index.html, catalog.html, book.html, gallery.html, cart.html, admin-login.html, admin.html,

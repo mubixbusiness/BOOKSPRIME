@@ -1,4 +1,4 @@
-/* BOOKSPRIME — рангҳо аз сурат */
+/* KITOBPRIME — рангҳо аз сурат */
 :root{
   --orange:#F58200;
   --orange-d:#e07400;
@@ -280,7 +280,7 @@ details.more summary{cursor:pointer;font-weight:700;margin-bottom:10px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 
-/* BOOKSPRIME — Transparent cart notification */
+/* KITOBPRIME — Transparent cart notification */
 .toast {
   position: fixed;
   bottom: 35px;
@@ -325,7 +325,7 @@ details.more summary{cursor:pointer;font-weight:700;margin-bottom:10px}
   color: inherit;
 }
 
-/* BOOKSPRIME — Premium catalog categories */
+/* KITOBPRIME — Premium catalog categories */
 
 .catalog-chips {
   display: flex;
@@ -377,7 +377,7 @@ details.more summary{cursor:pointer;font-weight:700;margin-bottom:10px}
 }
 
 
-   BOOKSPRIME — PREMIUM BUNDLE ADMIN
+   KITOBPRIME — PREMIUM BUNDLE ADMIN
 ========================================= */
 
 .bundle-admin {
@@ -539,7 +539,7 @@ details.more summary{cursor:pointer;font-weight:700;margin-bottom:10px}
 }
 
 /* =========================================
-   BOOKSPRIME — PREMIUM BUNDLE ADMIN
+   KITOBPRIME — PREMIUM BUNDLE ADMIN
 ========================================= */
 
 .bundle-admin {
@@ -701,7 +701,7 @@ details.more summary{cursor:pointer;font-weight:700;margin-bottom:10px}
 }
 
 /* =========================================
-   BOOKSPRIME — PREMIUM BUNDLE ADMIN
+   KITOBPRIME — PREMIUM BUNDLE ADMIN
 ========================================= */
 
 .bundle-admin {
@@ -863,7 +863,7 @@ details.more summary{cursor:pointer;font-weight:700;margin-bottom:10px}
 }
 
 /* =========================================
-   BOOKSPRIME — PREMIUM 3D BUNDLE SCENE
+   KITOBPRIME — PREMIUM 3D BUNDLE SCENE
 ========================================= */
 
 .bp3d-visual {
@@ -1247,7 +1247,7 @@ details.more summary{cursor:pointer;font-weight:700;margin-bottom:10px}
 }
 
 /* =========================================
-   BOOKSPRIME — COMPACT GIFT BUNDLE CARDS
+   KITOBPRIME — COMPACT GIFT BUNDLE CARDS
 ========================================= */
 
 /* Се набор дар як қатор */
@@ -1601,7 +1601,7 @@ details.more summary{cursor:pointer;font-weight:700;margin-bottom:10px}
   }
 }
 
-/* BOOKSPRIME — FIXED ADMIN WORKSPACE */
+/* KITOBPRIME — FIXED ADMIN WORKSPACE */
 
 /* Саҳифаи админ дар як экран мемонад */
 body[data-page="admin"] {
@@ -1723,7 +1723,7 @@ body[data-page="admin"] {
   }
 }
 
-/* BOOKSPRIME — BOOK LIST SCROLL FIX */
+/* KITOBPRIME — BOOK LIST SCROLL FIX */
 
 @media (min-width: 1001px) {
   .books-workspace {
@@ -1798,7 +1798,7 @@ body[data-page="admin"] {
     overflow: auto;
   }
 }
-/* BOOKSPRIME — SCROLL FIX */
+/* KITOBPRIME — SCROLL FIX */
 
 body[data-page="admin"] {
   min-height: 100vh;
@@ -1885,7 +1885,7 @@ body[data-page="admin"] {
     overflow: auto;
   }
 }
-/* BOOKSPRIME — BOOK OPTIONS */
+/* KITOBPRIME — BOOK OPTIONS */
 
 .book-options {
   display: grid;
@@ -1941,7 +1941,7 @@ body[data-page="admin"] {
     grid-template-columns: 1fr;
   }
 }
-/* BOOKSPRIME — PREMIUM BOOK SWITCHES */
+/* KITOBPRIME — PREMIUM BOOK SWITCHES */
 
 .book-options {
   display: grid;
@@ -2052,7 +2052,7 @@ body[data-page="admin"] {
   transform: translateX(24px);
 }
 /* =================================
-   BOOKSPRIME — PREMIUM BUNDLE GALLERY
+   KITOBPRIME — PREMIUM BUNDLE GALLERY
 ================================= */
 
 .bp-left {
@@ -2218,7 +2218,7 @@ body[data-page="admin"] {
     font-size: 12px;
   }
 }
-/* BOOKSPRIME — Russian page: same layout as Catalog */
+/* KITOBPRIME — Russian page: same layout as Catalog */
 
 #russianRoot.books-grid,
 #russianGrid.books-grid {
@@ -2276,7 +2276,7 @@ body[data-page="admin"] {
     gap: 12px !important;
   }
 }
-/* BOOKSPRIME — Bundle books: same size as Russian catalog */
+/* KITOBPRIME — Bundle books: same size as Russian catalog */
 
 .bp-gallery-grid {
   display: grid;
@@ -2355,7 +2355,7 @@ body[data-page="admin"] {
   outline: 3px solid #ffb45e;
   outline-offset: 3px;
 }
-/* BOOKSPRIME — PREMIUM BUNDLE GALLERY */
+/* KITOBPRIME — PREMIUM BUNDLE GALLERY */
 
 .bp-gallery-grid {
   display: grid;
@@ -2442,7 +2442,7 @@ body[data-page="admin"] {
     gap: 12px;
   }
 }
-/* BOOKSPRIME — Gallery same size as Russian catalog */
+/* KITOBPRIME — Gallery same size as Russian catalog */
 
 .bp-gallery-grid {
   display: grid !important;
@@ -2507,7 +2507,7 @@ body[data-page="admin"] {
 }
 
 /* =================================
-   BOOKSPRIME — PREMIUM BUNDLES UI
+   KITOBPRIME — PREMIUM BUNDLES UI
 ================================= */
 
 #bundlesRoot {
@@ -2902,7 +2902,7 @@ body.bp-modal-open {
     font-size: 21px;
   }
 }
-/* BOOKSPRIME — BUTTON FIX */
+/* KITOBPRIME — BUTTON FIX */
 .bp-premium-buy {
   width: 100%;
   min-height: 46px;
@@ -2969,7 +2969,7 @@ body.bp-modal-open {
   background: #e07400;
 }
 
-/* BOOKSPRIME — LARGE BUNDLE BOOK COVERS */
+/* KITOBPRIME — LARGE BUNDLE BOOK COVERS */
 
 .bp-premium-card .bp-premium-preview {
   width: 100% !important;
@@ -3003,7 +3003,7 @@ body.bp-modal-open {
   }
 }
 
-/* BOOKSPRIME — Uploaded bundle image */
+/* KITOBPRIME — Uploaded bundle image */
 
 .bp-premium-preview {
   width: 100%;

@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BOOKSPRIME — Фикру мулоҳизаҳо</title>
+  <title>KITOBPRIME — Фикру мулоҳизаҳо</title>
   <link rel="stylesheet" href="style.css">
 
   <style>
@@ -383,11 +383,11 @@
   <main class="feedback-page">
 
     <section class="feedback-hero">
-      <span class="feedback-tag">BOOKSPRIME COMMUNITY</span>
+      <span class="feedback-tag">KITOBPRIME COMMUNITY</span>
       <h1>Фикри шумо — <span>арзишманд аст!</span></h1>
       <p>
         Назари худро бо мо мубодила кунед.
-        Ҳар як фикри шумо ба беҳтар шудани BOOKSPRIME кӯмак мекунад.
+        Ҳар як фикри шумо ба беҳтар шудани KITOBPRIME кӯмак мекунад.
       </p>
     </section>
 
@@ -484,7 +484,7 @@
   (function () {
     "use strict";
 
-    const DB = window.BOOKSPRIME_DB;
+    const DB = window.KITOBPRIME_DB;
 
     const list = document.getElementById("feedbackList");
     const form = document.getElementById("feedbackForm");
@@ -512,7 +512,7 @@
     async function loadFeedback() {
       try {
         if (!DB || typeof DB.from !== "function") {
-          throw new Error("BOOKSPRIME_DB дастрас нест.");
+          throw new Error("KITOBPRIME_DB дастрас нест.");
         }
 
         const { data, error } = await DB
@@ -539,7 +539,7 @@
               </div>
               <div>
                 <h3>${esc(item.name)}</h3>
-                <span class="feedback-user-label">Муштарии BOOKSPRIME</span>
+                <span class="feedback-user-label">Муштарии KITOBPRIME</span>
               </div>
             </div>
 

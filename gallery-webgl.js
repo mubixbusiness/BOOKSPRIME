@@ -1,6 +1,6 @@
 
 /* =========================================
-   BOOKSPRIME — 3D GALLERY
+   KITOBPRIME — 3D GALLERY
    ========================================= */
 
 (() => {
@@ -9,7 +9,7 @@
   const grid = document.getElementById("gGrid");
   if (!grid) return;
 
-  const DB = window.BOOKSPRIME_DB;
+  const DB = window.KITOBPRIME_DB;
 
   const esc = value =>
     String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -37,7 +37,7 @@
   function createCard(book, index) {
     const image = getImage(book);
     const title = book.title || book.name || "Китоб";
-    const author = book.author || "BOOKSPRIME";
+    const author = book.author || "KITOBPRIME";
     const price = book.price || 0;
 
     return `
@@ -111,7 +111,7 @@
       enable3DEffect();
 
     } catch (error) {
-      console.error("BOOKSPRIME Gallery:", error);
+      console.error("KITOBPRIME Gallery:", error);
       showMessage("Хатогӣ ҳангоми бор кардани китобҳо. Console-ро санҷед.", "g-error");
     }
   }

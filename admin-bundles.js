@@ -1,10 +1,10 @@
 
-/* BOOKSPRIME — Admin Bundles */
+/* KITOBPRIME — Admin Bundles */
 (async function () {
   "use strict";
 
-  const C = window.BOOKSPRIME_CONFIG;
-  const DB = window.BOOKSPRIME_DB;
+  const C = window.KITOBPRIME_CONFIG;
+  const DB = window.KITOBPRIME_DB;
   const $ = s => document.querySelector(s);
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({

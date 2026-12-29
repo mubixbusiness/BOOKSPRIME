@@ -1,10 +1,10 @@
 
-/* BOOKSPRIME — Admin Dashboard + Bundles + Russian Books */
+/* KITOBPRIME — Admin Dashboard + Bundles + Russian Books */
 (function () {
   "use strict";
 
-  const C = window.BOOKSPRIME_CONFIG;
-  const DB = window.BOOKSPRIME_DB;
+  const C = window.KITOBPRIME_CONFIG;
+  const DB = window.KITOBPRIME_DB;
   const $ = s => document.querySelector(s);
   const page = document.body.dataset.page;
 
