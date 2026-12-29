@@ -2317,7 +2317,7 @@ function addBundleToCart(id) {
   }
 
 /* =========================================
-   KITOBPRIME — 3D PAGE NAVIGATION
+   KITOBPRIME — REALISTIC 3D BOOK PAGE TURN
 ========================================= */
 
 (function () {
@@ -2326,40 +2326,86 @@ function addBundleToCart(id) {
   if (window.__KP_PAGE_TURN__) return;
   window.__KP_PAGE_TURN__ = true;
 
-  // Аниматсияи кушодани саҳифа
-  document.body.classList.add("kp-page-enter");
+  let isTurning = false;
 
-  // Пайвандҳои дохилии сайт
   document.addEventListener("click", function (event) {
-    const link = event.target.closest("a[href]");
+    const target = event.target;
+
+    if (!(target instanceof Element)) return;
+
+    const link = target.closest("a[href]");
 
     if (!link) return;
     if (event.defaultPrevented) return;
     if (event.button !== 0) return;
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    if (link.target === "_blank" || link.hasAttribute("download")) return;
 
-    const url = new URL(link.href, window.location.href);
+    if (
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey
+    ) return;
 
-    if (url.origin !== window.location.origin) return;
+    if (
+      link.target === "_blank" ||
+      link.hasAttribute("download") ||
+      link.hasAttribute("data-no-page-turn")
+    ) return;
+
+    let url;
+
+    try {
+      url = new URL(link.href, window.location.href);
+    } catch {
+      return;
+    }
+
     if (!["http:", "https:"].includes(url.protocol)) return;
-    if (url.pathname === window.location.pathname &&
-        url.search === window.location.search &&
-        url.hash) return;
+    if (url.origin !== window.location.origin) return;
 
-    if (url.pathname === window.location.pathname &&
-        url.search === window.location.search) return;
+    // Танҳо тағйири hash — бе аниматсия
+    if (
+      url.pathname === location.pathname &&
+      url.search === location.search &&
+      url.hash
+    ) return;
+
+    // Агар ҳамон URL бошад
+    if (url.href === location.href) return;
+
+    if (isTurning) {
+      event.preventDefault();
+      return;
+    }
 
     event.preventDefault();
+    isTurning = true;
 
-    document.body.classList.remove("kp-page-enter");
-    document.body.classList.add("kp-page-leave");
+    // Сохтани варақи китоб
+    const overlay = document.createElement("div");
+    overlay.id = "kp-page-turn";
 
-    setTimeout(function () {
-      window.location.href = url.href;
-    }, 420);
+    overlay.innerHTML = `
+      <div class="kp-turn-shadow"></div>
+
+      <div class="kp-turn-sheet">
+        <div class="kp-turn-front"></div>
+        <div class="kp-turn-back"></div>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    // Каме вақт барои пурра иҷро шудани аниматсия
+    const duration = 850;
+
+    window.setTimeout(function () {
+      window.location.assign(url.href);
+    }, duration);
   });
 
 })();
 
-})();
+  });
+
+
