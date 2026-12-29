@@ -1009,18 +1009,16 @@
     await loadBundles();
   }
 
-  /* ELECTRONIC BOOKS IMAGE GALLERY */
+  /* ELECTRONIC BOOK MANAGEMENT */
+
+  let ebookItems = [];
 
   async function initEbookManager() {
     const nav = document.querySelector(".admin-nav");
     const bundlesPanel = $("#bundlesPanel");
 
-    if (!nav || !bundlesPanel) {
-      console.error("Admin navigation or bundles panel not found.");
-      return;
-    }
+    if (!nav || !bundlesPanel) return;
 
-    // Add new tab
     if (!document.querySelector('[data-tab="ebooksPanel"]')) {
       const tab = document.createElement("button");
       tab.type = "button";
@@ -1030,157 +1028,116 @@
       nav.appendChild(tab);
     }
 
-    // Add new panel
     if (!$("#ebooksPanel")) {
       const panel = document.createElement("section");
       panel.id = "ebooksPanel";
       panel.className = "admin-panel";
 
       panel.innerHTML = `
-        <style>
-          .ebook-admin-tools {
-            display:flex;
-            flex-wrap:wrap;
-            align-items:center;
-            gap:12px;
-            margin:18px 0;
-          }
+        <div class="books-workspace">
 
-          .ebook-upload-label {
-            display:inline-flex;
-            align-items:center;
-            justify-content:center;
-            padding:12px 18px;
-            border-radius:10px;
-            background:#151515;
-            color:#fff;
-            cursor:pointer;
-            font-weight:600;
-          }
+          <div class="admin-card">
+            <h2 id="ebookFormTitle">➕ Иловаи китоби электронӣ</h2>
 
-          .ebook-upload-label input {
-            display:none;
-          }
+            <form id="ebookForm">
+              <input type="hidden" id="ebookId">
 
-          .ebook-upload-btn {
-            padding:12px 20px;
-            border:0;
-            border-radius:10px;
-            background:#F58200;
-            color:#fff;
-            font-weight:700;
-            cursor:pointer;
-          }
+              <div class="admin-field">
+                <label for="ebookTitle">Номи китоб</label>
+                <input id="ebookTitle" type="text" required>
+              </div>
 
-          .ebook-upload-btn:disabled {
-            opacity:.5;
-            cursor:not-allowed;
-          }
+              <div class="admin-field">
+                <label for="ebookAuthor">Муаллиф</label>
+                <input id="ebookAuthor" type="text">
+              </div>
 
-          .ebook-admin-grid {
-            display:grid;
-            grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
-            gap:15px;
-            margin-top:20px;
-          }
+              <div class="admin-field">
+                <label for="ebookPrice">Нарх (сомонӣ)</label>
+                <input id="ebookPrice" type="number" min="0" step="0.01" required>
+              </div>
 
-          .ebook-admin-card {
-            position:relative;
-            overflow:hidden;
-            border:1px solid #e5e5e5;
-            border-radius:12px;
-            background:#fff;
-          }
+              <div class="admin-field">
+                <label for="ebookDescription">Тавсифи китоб</label>
+                <textarea id="ebookDescription" required></textarea>
+              </div>
 
-          .ebook-admin-card img {
-            display:block;
-            width:100%;
-            aspect-ratio:3/4;
-            object-fit:cover;
-          }
+              <div class="admin-field">
+                <label for="ebookImage">Расми муқова</label>
+                <input
+                  id="ebookImage"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                >
+                <img
+                  id="ebookPreview"
+                  class="admin-preview"
+                  hidden
+                  alt="Муқоваи китоб"
+                >
+              </div>
 
-          .ebook-admin-delete {
-            width:100%;
-            padding:10px;
-            border:0;
-            background:#dc2626;
-            color:white;
-            font-weight:600;
-            cursor:pointer;
-          }
+              <label class="admin-check">
+                <input id="ebookActive" type="checkbox" checked>
+                Китоб фаъол бошад
+              </label>
 
-          .ebook-admin-empty {
-            padding:25px;
-            text-align:center;
-            color:#888;
-          }
+              <p id="ebookAdminMsg" class="admin-message"></p>
 
-          .ebook-admin-count {
-            font-weight:700;
-            margin:15px 0;
-          }
+              <div class="admin-actions">
+                <button class="admin-btn" id="ebookSaveBtn" type="submit">
+                  Сабт кардани китоб
+                </button>
 
-          @media(max-width:500px) {
-            .ebook-admin-grid {
-              grid-template-columns:repeat(2,minmax(0,1fr));
-            }
-          }
+                <button
+                  class="admin-btn secondary"
+                  id="ebookCancelBtn"
+                  type="button"
+                  hidden
+                >
+                  Бекор кардан
+                </button>
+              </div>
+            </form>
+          </div>
 
-          .admin-nav {
-            grid-template-columns:repeat(4,minmax(0,1fr));
-          }
+          <div class="admin-card">
+            <h2>📚 Рӯйхати китобҳои электронӣ</h2>
 
-          @media(max-width:650px) {
-            .admin-nav {
-              grid-template-columns:repeat(2,minmax(0,1fr));
-            }
-          }
-        </style>
+            <div id="ebookImageLoader" class="admin-loader">
+              Бор шуда истодааст...
+            </div>
 
-        <h2>📖 Китобҳои электронӣ</h2>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Муқова</th>
+                    <th>Ном</th>
+                    <th>Нарх</th>
+                    <th>Вазъият</th>
+                    <th>Амал</th>
+                  </tr>
+                </thead>
+                <tbody id="ebookRows"></tbody>
+              </table>
+            </div>
 
-        <p>
-          Суратҳои муқоваи китобҳои электрониро аз галерея интихоб ва боргузорӣ кун.
-        </p>
+            <p class="admin-muted">
+              Ҳамагӣ: <strong id="ebookImageCount">0</strong>
+            </p>
+          </div>
 
-        <div class="ebook-admin-tools">
-          <label class="ebook-upload-label">
-            ＋ Интихоби суратҳо
-            <input
-              type="file"
-              id="ebookImageFiles"
-              accept="image/jpeg,image/png,image/webp"
-              multiple
-            >
-          </label>
-
-          <button
-            type="button"
-            class="ebook-upload-btn"
-            id="ebookUploadBtn"
-          >
-            Боргузорӣ
-          </button>
         </div>
-
-        <div id="ebookAdminMsg" class="msg"></div>
-
-        <div class="ebook-admin-count">
-          Ҳамагӣ: <span id="ebookImageCount">0</span> сурат
-        </div>
-
-        <div id="ebookImageLoader" hidden>
-          Бор шуда истодааст...
-        </div>
-
-        <div id="ebookImageGrid" class="ebook-admin-grid"></div>
       `;
 
       bundlesPanel.insertAdjacentElement("afterend", panel);
     }
 
-    $("#ebookUploadBtn").addEventListener("click", uploadEbookImages);
-    $("#ebookImageGrid").addEventListener("click", ebookImageClick);
+    $("#ebookForm").addEventListener("submit", saveEbook);
+    $("#ebookCancelBtn").addEventListener("click", resetEbookForm);
+    $("#ebookImage").addEventListener("change", onEbookImagePick);
+    $("#ebookRows").addEventListener("click", ebookRowClick);
 
     await loadEbookImages();
   }
@@ -1189,15 +1146,37 @@
     const el = $("#ebookAdminMsg");
     if (!el) return;
 
-    el.className = "msg " + type;
+    el.className = "admin-message " + type;
     el.textContent = message;
+  }
+
+  function onEbookImagePick() {
+    const file = $("#ebookImage").files[0];
+    const preview = $("#ebookPreview");
+
+    if (!file) return;
+
+    if (!validImage(file)) {
+      showEbook("err", "Танҳо JPG, PNG ё WebP то 5 MB қабул мешавад.");
+      $("#ebookImage").value = "";
+      return;
+    }
+
+    if (preview.dataset.objectUrl) {
+      URL.revokeObjectURL(preview.dataset.objectUrl);
+    }
+
+    const url = URL.createObjectURL(file);
+    preview.dataset.objectUrl = url;
+    preview.src = url;
+    preview.hidden = false;
   }
 
   async function loadEbookImages() {
     const loader = $("#ebookImageLoader");
-    const grid = $("#ebookImageGrid");
+    const rows = $("#ebookRows");
 
-    if (!grid) return;
+    if (!rows) return;
 
     loader.hidden = false;
 
@@ -1209,109 +1188,229 @@
     loader.hidden = true;
 
     if (error) {
-      showEbook("err", "Суратҳо бор нашуданд: " + error.message);
+      showEbook("err", "Китобҳо бор нашуданд: " + error.message);
+      rows.innerHTML = `
+        <tr><td colspan="5">Хатогӣ ҳангоми бор кардани китобҳо.</td></tr>
+      `;
       return;
     }
 
-    const images = data || [];
+    ebookItems = data || [];
+    $("#ebookImageCount").textContent = ebookItems.length;
 
-    $("#ebookImageCount").textContent = images.length;
+    rows.innerHTML = ebookItems.map(book => `
+      <tr>
+        <td>
+          <img src="${esc(book.image_url)}" alt="">
+        </td>
 
-    grid.innerHTML = images.map(img => `
-      <div class="ebook-admin-card">
-        <img
-          src="${esc(img.image_url)}"
-          alt="Китоби электронӣ"
-          loading="lazy"
-        >
+        <td>
+          <strong>${esc(book.title || "Беном")}</strong>
+          <br>
+          <small>${esc(book.author || "")}</small>
+        </td>
 
-        <button
-          type="button"
-          class="ebook-admin-delete"
-          data-ebook-delete="${esc(img.id)}"
-        >
-          🗑 Нест кардан
-        </button>
-      </div>
+        <td>${Number(book.price || 0)} сомонӣ</td>
+
+        <td>
+          ${book.is_active
+            ? '<span class="tag-on">Фаъол</span>'
+            : '<span class="tag-off">Пинҳон</span>'}
+        </td>
+
+        <td>
+          <div class="act">
+            <button
+              type="button"
+              class="btn btn-ghost"
+              data-ebook-edit="${esc(book.id)}"
+            >Таҳрир</button>
+
+            <button
+              type="button"
+              class="btn btn-danger"
+              data-ebook-delete="${esc(book.id)}"
+            >Нест</button>
+          </div>
+        </td>
+      </tr>
     `).join("") || `
-      <div class="ebook-admin-empty">
-        Ҳоло ягон сурат илова нашудааст.
-      </div>
+      <tr><td colspan="5">Ҳоло китоби электронӣ нест.</td></tr>
     `;
   }
 
-  async function uploadEbookImages() {
-    const input = $("#ebookImageFiles");
-    const btn = $("#ebookUploadBtn");
-    const files = [...input.files];
+  function resetEbookForm() {
+    const form = $("#ebookForm");
+    if (form) form.reset();
 
-    if (!files.length) {
-      return showEbook("err", "Аввал суратҳоро интихоб кун.");
+    const preview = $("#ebookPreview");
+
+    if (preview.dataset.objectUrl) {
+      URL.revokeObjectURL(preview.dataset.objectUrl);
+      delete preview.dataset.objectUrl;
     }
 
-    if (files.some(file => !validImage(file))) {
-      return showEbook(
-        "err",
-        "Танҳо JPG, PNG ё WebP то 5 MB қабул мешавад."
+    preview.hidden = true;
+    preview.removeAttribute("src");
+
+    $("#ebookId").value = "";
+    $("#ebookActive").checked = true;
+    $("#ebookFormTitle").textContent = "➕ Иловаи китоби электронӣ";
+    $("#ebookSaveBtn").textContent = "Сабт кардани китоб";
+    $("#ebookCancelBtn").hidden = true;
+
+    showEbook("", "");
+  }
+
+  function ebookRowClick(e) {
+    const editBtn = e.target.closest("[data-ebook-edit]");
+    const deleteBtn = e.target.closest("[data-ebook-delete]");
+
+    if (editBtn) {
+      const book = ebookItems.find(
+        item => String(item.id) === String(editBtn.dataset.ebookEdit)
       );
+
+      if (!book) return;
+
+      $("#ebookId").value = book.id;
+      $("#ebookTitle").value = book.title || "";
+      $("#ebookAuthor").value = book.author || "";
+      $("#ebookPrice").value = book.price ?? "";
+      $("#ebookDescription").value = book.description || "";
+      $("#ebookActive").checked = book.is_active !== false;
+
+      $("#ebookPreview").src = book.image_url;
+      $("#ebookPreview").hidden = false;
+      $("#ebookImage").value = "";
+
+      $("#ebookFormTitle").textContent = "✏️ Таҳрири китоби электронӣ";
+      $("#ebookSaveBtn").textContent = "Захира кардани тағйирот";
+      $("#ebookCancelBtn").hidden = false;
+
+      showEbook("", "");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
     }
 
-    btn.disabled = true;
-    btn.textContent = "Бор шуда истодааст...";
-
-    const uploaded = [];
-
-    try {
-      for (const file of files) {
-        const url = await uploadImage(file);
-
-        uploaded.push(url);
-
-        const { error } = await DB
-          .from("ebook_images")
-          .insert({
-            image_url: url,
-            is_active: true
-          });
-
-        if (error) {
-          throw new Error(error.message);
-        }
-      }
-
-      input.value = "";
-
-      showEbook(
-        "ok",
-        "Суратҳо бомуваффақият илова шуданд!"
-      );
-
-      await loadEbookImages();
-
-    } catch (err) {
-      console.error(err);
-
-      for (const url of uploaded) {
-        await deleteUploadedImage(url);
-      }
-
-      showEbook("err", "Хатогӣ: " + err.message);
-
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "Боргузорӣ";
+    if (deleteBtn) {
+      deleteEbook(deleteBtn.dataset.ebookDelete);
     }
   }
 
-  async function ebookImageClick(e) {
-    const btn = e.target.closest("[data-ebook-delete]");
-    if (!btn) return;
+  async function saveEbook(e) {
+    e.preventDefault();
 
-    const id = btn.dataset.ebookDelete;
+    const id = $("#ebookId").value;
+    const file = $("#ebookImage").files[0];
 
-    if (!confirm("Ин сурат нест карда шавад?")) return;
+    const title = $("#ebookTitle").value.trim();
+    const author = $("#ebookAuthor").value.trim();
+    const description = $("#ebookDescription").value.trim();
+    const price = Number($("#ebookPrice").value);
 
+    if (title.length < 2) {
+      return showEbook("err", "Номи китобро дуруст ворид кун.");
+    }
+
+    if (!(price > 0)) {
+      return showEbook("err", "Нарх бояд аз 0 калон бошад.");
+    }
+
+    if (description.length < 10) {
+      return showEbook("err", "Тавсифи китобро пурратар навис.");
+    }
+
+    if (!id && !file) {
+      return showEbook("err", "Расми муқоваро интихоб кун.");
+    }
+
+    if (file && !validImage(file)) {
+      return showEbook("err", "Танҳо JPG, PNG ё WebP то 5 MB қабул мешавад.");
+    }
+
+    const btn = $("#ebookSaveBtn");
     btn.disabled = true;
+    btn.textContent = "Сабт шуда истодааст...";
+
+    let newUrl = null;
+
+    try {
+      const row = {
+        title,
+        author: author || null,
+        description,
+        price,
+        is_active: $("#ebookActive").checked
+      };
+
+      if (file) {
+        newUrl = await uploadImage(file);
+        row.image_url = newUrl;
+      }
+
+      const result = id
+        ? await DB.from("ebook_images")
+            .update(row)
+            .eq("id", id)
+            .select()
+            .single()
+        : await DB.from("ebook_images")
+            .insert(row)
+            .select()
+            .single();
+
+      if (result.error) {
+        throw new Error(result.error.message);
+      }
+
+      if (id && file) {
+        const oldBook = ebookItems.find(
+          item => String(item.id) === String(id)
+        );
+
+        if (oldBook) {
+          await deleteUploadedImage(oldBook.image_url);
+        }
+      }
+
+      showEbook(
+        "ok",
+        id
+          ? "Китоби электронӣ навсозӣ шуд."
+          : "Китоби электронӣ илова шуд."
+      );
+
+      resetEbookForm();
+      await loadEbookImages();
+
+    } catch (err) {
+      console.error("Ebook save:", err);
+
+      if (newUrl) {
+        await deleteUploadedImage(newUrl);
+      }
+
+      showEbook("err", "Китоб сабт нашуд: " + err.message);
+
+    } finally {
+      btn.disabled = false;
+      btn.textContent = $("#ebookId").value
+        ? "Захира кардани тағйирот"
+        : "Сабт кардани китоб";
+    }
+  }
+
+  async function deleteEbook(id) {
+    const book = ebookItems.find(
+      item => String(item.id) === String(id)
+    );
+
+    if (!book) return;
+
+    if (!confirm(`Китоби «${book.title || "Беном"}» нест карда шавад?`)) {
+      return;
+    }
 
     const { data, error } = await DB
       .from("ebook_images")
@@ -1320,23 +1419,25 @@
       .select();
 
     if (error) {
-      showEbook("err", "Сурат нест карда нашуд: " + error.message);
-      btn.disabled = false;
+      showEbook("err", "Китоб нест карда нашуд: " + error.message);
       return;
     }
 
     if (!data || !data.length) {
       showEbook("err", "Иҷозати нест кардан нест.");
-      btn.disabled = false;
       return;
     }
 
-    await deleteUploadedImage(data[0].image_url);
+    await deleteUploadedImage(book.image_url);
 
-    showEbook("ok", "Сурат нест карда шуд.");
+    if (String($("#ebookId").value) === String(id)) {
+      resetEbookForm();
+    }
 
+    showEbook("ok", "Китоби электронӣ нест карда шуд.");
     await loadEbookImages();
   }
+
 
   /* START */
 
