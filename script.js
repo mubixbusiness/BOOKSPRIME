@@ -415,6 +415,7 @@
             ${navItem("catalog.html", "list", t("nav_catalog"), isCatalog && !filter && !sort)}
             ${navItem("bundles.html", "gift", t("nav_bundles"), page === "bundles")}
             ${navItem("russian.html", "list", t("nav_russian"), page === "russian")}
+            ${navItem("ebooks.html", "book-open", t("nav_ebooks"), page === "ebooks")}
             ${navItem("catalog.html?sort=new", "fire", t("nav_new"), isCatalog && sort === "new")}
             ${navItem("catalog.html?filter=popular", "star", t("nav_pop"), isCatalog && filter === "popular")}
             ${navItem("feedback.html", "chat", t("nav_fb"), page === "feedback")}
