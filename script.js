@@ -2316,4 +2316,50 @@ function addBundleToCart(id) {
     pageEbooks();
   }
 
+/* =========================================
+   KITOBPRIME — 3D PAGE NAVIGATION
+========================================= */
+
+(function () {
+  "use strict";
+
+  if (window.__KP_PAGE_TURN__) return;
+  window.__KP_PAGE_TURN__ = true;
+
+  // Аниматсияи кушодани саҳифа
+  document.body.classList.add("kp-page-enter");
+
+  // Пайвандҳои дохилии сайт
+  document.addEventListener("click", function (event) {
+    const link = event.target.closest("a[href]");
+
+    if (!link) return;
+    if (event.defaultPrevented) return;
+    if (event.button !== 0) return;
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (link.target === "_blank" || link.hasAttribute("download")) return;
+
+    const url = new URL(link.href, window.location.href);
+
+    if (url.origin !== window.location.origin) return;
+    if (!["http:", "https:"].includes(url.protocol)) return;
+    if (url.pathname === window.location.pathname &&
+        url.search === window.location.search &&
+        url.hash) return;
+
+    if (url.pathname === window.location.pathname &&
+        url.search === window.location.search) return;
+
+    event.preventDefault();
+
+    document.body.classList.remove("kp-page-enter");
+    document.body.classList.add("kp-page-leave");
+
+    setTimeout(function () {
+      window.location.href = url.href;
+    }, 420);
+  });
+
+})();
+
 })();
