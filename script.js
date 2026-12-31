@@ -497,8 +497,7 @@
     updateCount();
   }
 
-  function buildFooter() {
-    const footer = $("#site-footer");
+  function buildFooter() {м    const footer = $("#site-footer");
     if (!footer) return;
 
     const whatsapp = String(C.WHATSAPP || "").replace(/\D/g, "");
@@ -997,8 +996,7 @@
         }
 
         .ebook-detail {
-          grid-template-columns:1fr;
-          gap:20px;
+          grid-template-columns:1fr;          gap:20px;
           padding:16px;
         }
 
@@ -1432,11 +1430,7 @@
         </div>
       </div>
     `;
-  }
-
-
- 
-/* =========================================
+  }/* =========================================
    KITOBPRIME — PREMIUM BUNDLES
    Cards + Detail Page + Cart
 ========================================= */
@@ -1993,25 +1987,29 @@ function addBundleToCart(id) {
     }
 
     // Электронные книги не учитываются в доставке.
-    const bookCount = cart.reduce(
-      (sum, item) => {
-        if (item.type === "ebook") return sum;
+    // Каждый набор считается минимум как одна позиция,
+    // даже если массив item.books пустой.
+    const bookCount = cart.reduce((sum, item) => {
+      const qty = Math.max(0, Number(item.qty) || 0);
 
-        return sum + (
-          item.type === "bundle"
-            ? (Array.isArray(item.books) ? item.books.length : 1) *
-              Math.max(0, Number(item.qty) || 0)
-            : Math.max(0, Number(item.qty) || 0)
-        );
-      },
-      0
-    );
+      if (item.type === "ebook") return sum;
+
+      if (item.type === "bundle") {
+        const includedBooks = Array.isArray(item.books)
+          ? item.books.length
+          : 0;
+        return sum + Math.max(1, includedBooks) * qty;
+      }
+
+      return sum + qty;
+    }, 0);
+
+    const onlyEbooks = cart.length > 0 &&
+      cart.every(item => item.type === "ebook");
 
     const freeDelivery = bookCount >= 3;
     const remaining = Math.max(0, 3 - bookCount);
-    const progress = Math.min(100, (bookCount / 3) * 100);
-
-    const deliveryTitle = lang === "ru"
+    const progress = Math.min(100, (bookCount / 3) * 100);    const deliveryTitle = lang === "ru"
       ? "Бесплатная доставка"
       : lang === "en"
         ? "Free delivery"
@@ -2098,7 +2096,7 @@ function addBundleToCart(id) {
 
         <aside class="summary">
           ${
-            bookCount > 0 ? `
+            !onlyEbooks ? `
               <div style="
                 background:#fff4e8;
                 border:1px solid #ffd2a3;
@@ -2212,7 +2210,7 @@ function addBundleToCart(id) {
         } TJS`;
       });
 
-      const deliveryLine = bookCount === 0
+      const deliveryLine = onlyEbooks
         ? "📖 Фармоиш: танҳо китобҳои электронӣ"
         : freeDelivery
           ? (
