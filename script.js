@@ -2212,40 +2212,39 @@ function addBundleToCart(id) {
         } TJS`;
       });
 
-     const hasBundle = cart.some(item => item.type === "bundle");
+      const deliveryLine = bookCount === 0
+        ? "📖 Фармоиш: танҳо китобҳои электронӣ"
+        : freeDelivery
+          ? (
+              lang === "ru"
+                ? "🚚 Доставка: БЕСПЛАТНО"
+                : lang === "en"
+                  ? "🚚 Delivery: FREE"
+                  : "🚚 Доставка: РОЙГОН"
+            )
+          : (
+              lang === "ru"
+                ? `🚚 До бесплатной доставки осталось ${remaining} книг.`
+                : lang === "en"
+                  ? `🚚 Add ${remaining} more book(s) for free delivery.`
+                  : `🚚 Барои доставкаи ройгон боз ${remaining} китоб илова кардан лозим аст.`
+            );
 
-const deliveryLine = bookCount === 0
-  ? hasBundle
-    ? (
-        lang === "ru"
-          ? "🎁 Заказ: книжный набор"
-          : lang === "en"
-            ? "🎁 Order: book bundle"
-            : "🎁 Фармоиш: набори китобӣ"
-      )
-    : (
-        lang === "ru"
-          ? "📖 Заказ: только электронные книги"
-          : lang === "en"
-            ? "📖 Order: e-books only"
-            : "📖 Фармоиш: танҳо китобҳои электронӣ"
-      )
-  : freeDelivery
-    ? (
-        lang === "ru"
-          ? "🚚 Доставка: БЕСПЛАТНО"
-          : lang === "en"
-            ? "🚚 Delivery: FREE"
-            : "🚚 Доставка: РОЙГОН"
-      )
-    : (
-        lang === "ru"
-          ? "🚚 Доставка платная"
-          : lang === "en"
-            ? "🚚 Delivery is paid"
-            : "🚚 Доставка пулакӣ"
-      );
+      const orderText =
+        `${t("order_hello")}\n${lines.join("\n")}\n${t("total")}: ${total} TJS\n${deliveryLine}`;
+
+      const url =
+        `https://wa.me/${encodeURIComponent(whatsapp)}?text=${encodeURIComponent(orderText)}`;
+
+      window.open(url, "_blank", "noopener");
+    };
+
+    $("#clearBtn").onclick = () => {
+      setCart([]);
+      pageCart();
+    };
   }
+
   /* ---------- Global Clicks ---------- */
 
   document.addEventListener("click", event => {
